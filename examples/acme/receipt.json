@@ -1,0 +1,66 @@
+{
+  "spec": "pricebook.md/0.1",
+  "outcome": "quoted",
+  "reason": "ok",
+  "pricebook_digest": "sha256:8a4f96977241d28a5085821b1a0235520b583673f006baec160d473ec1c5f7c3",
+  "request_digest": "sha256:eba1332ea15f4a2678a67a3b2dd97a7fb2b7517b5e9d6ccd3a6a68bb6d182c4c",
+  "seller_origin": "https://acme.example",
+  "serial": 1,
+  "asset": {
+    "code": "USD",
+    "scale": 2
+  },
+  "mode": "final",
+  "evaluated_at": "2027-01-05T18:10:00Z",
+  "expires_at": "2027-01-05T18:25:00Z",
+  "nonce": "p7QEqTZJ6Rj0yc_NGjhTpA",
+  "lines": [
+    {
+      "item": "attest.call",
+      "model": "graduated",
+      "quantity": "2500",
+      "billable_quantity": "2500",
+      "per": "1000",
+      "prior_quantity": "0",
+      "bands": [
+        {
+          "band": 1,
+          "quantity": "1000",
+          "amount": "500"
+        },
+        {
+          "band": 2,
+          "quantity": "1500",
+          "amount": "350"
+        }
+      ],
+      "entitlement": "partner",
+      "gross": "1025",
+      "discount_bps": 1500,
+      "discount": "154",
+      "net": "871"
+    },
+    {
+      "item": "sandbox.second",
+      "model": "per_unit",
+      "quantity": "6000",
+      "billable_quantity": "6000",
+      "per": "100000",
+      "entitlement": "partner",
+      "gross": "2",
+      "discount_bps": 1500,
+      "discount": "0",
+      "net": "2"
+    },
+    {
+      "item": "priority.tx",
+      "model": "fixed",
+      "quantity": "1",
+      "gross": "25",
+      "discount_bps": 0,
+      "discount": "0",
+      "net": "25"
+    }
+  ],
+  "total": "898"
+}

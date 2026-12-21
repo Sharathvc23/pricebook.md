@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+node_modules/
+.venv/
+# Private signing keys never belong in a repository.
+*.private.json

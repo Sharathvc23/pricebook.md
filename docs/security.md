@@ -1,0 +1,50 @@
+# Security model
+
+What you trust when you rely on a price, what the tools check for you, and the limits of this
+version. The normative text is section [12](../SPEC.md#12-security-considerations) of the
+specification; this page is a guide to it.
+
+## What you trust
+
+**The seller's website.** The key set is trusted because the seller's origin serves it over
+HTTPS, the same trust as any `.well-known` file. Whoever can publish files on the seller's
+origin can publish keys and prices. If you need more, pin the key ids you learned some other
+way: a key id is a hash of the key, so no other key can match it.
+
+**The time.** A quote is live between its `evaluated_at`, which the buyer chooses, and its
+`expires_at`. Whoever relies on a quote checks that window against their own clock.
+
+## What is checked for you
+
+| Attack | What stops it |
+|---|---|
+| A price list passed off under someone else's name | The origin check: the price list must name the origin that served the key set (`origin_mismatch`) |
+| A price list altered after signing | The signature (`signature_invalid`) and the canonical form (`non_canonical`) |
+| A stale or mismatched copy beside `PRICEBOOK.md` | The pin (`digest_mismatch`) |
+| An older price list replayed | Serials, for buyers that remember what they accepted (`serial_rollback`) |
+| An expired price revived by backdating | Checking `evaluated_at` against your clock when you rely on a quote |
+| A receipt edited to a lower total | Recomputing it (`check` fails at step 3) |
+| A key that makes any signature valid | Keys of small order are refused (`keys_invalid`), though most signature libraries accept them |
+| A file built to exhaust the parser | Size, depth and count limits enforced before the work |
+
+Each of these is a conformance vector, so every conforming implementation refuses the same
+inputs.
+
+## The known limits
+
+- **A signed price list cannot be withdrawn.** It stays valid until `valid_until`. Keep
+  windows short and see [Change prices safely](change-prices.md).
+- **Claims and prior usage are the buyer's word.** Evaluation trusts them; the evidence and the
+  seller's count are checked separately. See [Discounts that need evidence](discounts.md) and
+  [Prices by band and prior usage](tiered-pricing.md).
+- **The Markdown can lie.** `PRICEBOOK.md` is unsigned prose apart from its pin. A person or a
+  model that reads a price from it has read a claim. Price from the signed file.
+- **Receipts are not proof of payment.** Binding a receipt to a payment, and refusing to settle
+  one twice, is the payment side's job.
+- **A leaked key** is handled only by removing it from the key set. See
+  [Rotate your signing key](rotate-keys.md).
+
+## Reporting a vulnerability
+
+Do not open a public issue. See [`SECURITY.md`](../SECURITY.md) for how to report one
+privately.

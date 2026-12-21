@@ -1,0 +1,17 @@
+{
+  "name": "pricebook-md",
+  "version": "0.1.0",
+  "description": "Reference implementation of pricebook.md: signed pricebooks and recomputable quote receipts",
+  "license": "MIT",
+  "author": "StellarMinds.ai",
+  "homepage": "https://github.com/Sharathvc23/pricebook.md#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/Sharathvc23/pricebook.md.git", "directory": "js" },
+  "bugs": { "url": "https://github.com/Sharathvc23/pricebook.md/issues" },
+  "type": "module",
+  "exports": "./src/index.mjs",
+  "files": ["src"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test"
+  }
+}

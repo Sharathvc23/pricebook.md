@@ -1,0 +1,381 @@
+{
+  "suite": "parse",
+  "spec": "pricebook.md/0.1",
+  "cases": [
+    {
+      "id": "canonical-object",
+      "description": "Already canonical: sorted keys, no white space.",
+      "input_b64": "eyJhIjoxLCJiIjpbdHJ1ZSxmYWxzZSxudWxsXSwiYyI6IngifQ==",
+      "input_text": "{\"a\":1,\"b\":[true,false,null],\"c\":\"x\"}",
+      "expect": {
+        "ok": true,
+        "canonical_b64": "eyJhIjoxLCJiIjpbdHJ1ZSxmYWxzZSxudWxsXSwiYyI6IngifQ==",
+        "digest": "sha256:134a0bdc0f430c1e870c65399637eec4f9543c0d0a44942f3846af621833010a",
+        "is_canonical": true
+      }
+    },
+    {
+      "id": "whitespace-and-key-order",
+      "description": "White space and key order are legal to parse and are removed by canonicalization.",
+      "input_b64": "IHsKICAiYiIgOiAyLAogICJhIiA6IDEKfQo=",
+      "input_text": " {\n  \"b\" : 2,\n  \"a\" : 1\n}\n",
+      "expect": {
+        "ok": true,
+        "canonical_b64": "eyJhIjoxLCJiIjoyfQ==",
+        "digest": "sha256:43258cff783fe7036d8a43033f830adfc60ec037382473548ac742b888292777",
+        "is_canonical": false
+      }
+    },
+    {
+      "id": "key-order-is-by-code-unit",
+      "description": "Upper case sorts before lower case, digits before both.",
+      "input_b64": "eyJiIjowLCJCIjowLCIxIjowLCJhIjowLCJfIjowfQ==",
+      "input_text": "{\"b\":0,\"B\":0,\"1\":0,\"a\":0,\"_\":0}",
+      "expect": {
+        "ok": true,
+        "canonical_b64": "eyIxIjowLCJCIjowLCJfIjowLCJhIjowLCJiIjowfQ==",
+        "digest": "sha256:1148d1fabb382315484d5423af975ee4e481accfc46de5cf25a06ca54d804457",
+        "is_canonical": false
+      }
+    },
+    {
+      "id": "nested-key-order",
+      "description": "Keys are sorted at every level.",
+      "input_b64": "eyJ6Ijp7InkiOjEsIngiOjJ9LCJhIjpbeyJkIjoxLCJjIjoyfV19",
+      "input_text": "{\"z\":{\"y\":1,\"x\":2},\"a\":[{\"d\":1,\"c\":2}]}",
+      "expect": {
+        "ok": true,
+        "canonical_b64": "eyJhIjpbeyJjIjoyLCJkIjoxfV0sInoiOnsieCI6MiwieSI6MX19",
+        "digest": "sha256:19193c50ead68635304bd8806c55581fdadcb60fdc6d19b7629101f9adb4460e",
+        "is_canonical": false
+      }
+    },
+    {
+      "id": "largest-safe-integer",
+      "description": "2^53 - 1 is the largest integer allowed.",
+      "input_b64": "WzkwMDcxOTkyNTQ3NDA5OTEsLTkwMDcxOTkyNTQ3NDA5OTFd",
+      "input_text": "[9007199254740991,-9007199254740991]",
+      "expect": {
+        "ok": true,
+        "canonical_b64": "WzkwMDcxOTkyNTQ3NDA5OTEsLTkwMDcxOTkyNTQ3NDA5OTFd",
+        "digest": "sha256:84bad60c1793654a7cdca854230af90af531ecc8f7656e2c7b2bd91890017b37",
+        "is_canonical": true
+      }
+    },
+    {
+      "id": "integer-above-safe-range",
+      "description": "2^53 is refused: it is where JSON numbers stop being exact everywhere.",
+      "input_b64": "WzkwMDcxOTkyNTQ3NDA5OTJd",
+      "input_text": "[9007199254740992]",
+      "expect": {
+        "ok": false,
+        "reason": "integer_out_of_range"
+      }
+    },
+    {
+      "id": "integer-far-above-safe-range",
+      "description": "A 40-digit integer is refused, not rounded.",
+      "input_b64": "WzEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDEyMzQ1Njc4OTBd",
+      "input_text": "[1234567890123456789012345678901234567890]",
+      "expect": {
+        "ok": false,
+        "reason": "integer_out_of_range"
+      }
+    },
+    {
+      "id": "negative-zero",
+      "description": "-0 parses as the integer 0.",
+      "input_b64": "Wy0wXQ==",
+      "input_text": "[-0]",
+      "expect": {
+        "ok": true,
+        "canonical_b64": "WzBd",
+        "digest": "sha256:d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+        "is_canonical": false
+      }
+    },
+    {
+      "id": "decimal-number",
+      "description": "A decimal number is refused.",
+      "input_b64": "eyJwcmljZSI6MC4wMDV9",
+      "input_text": "{\"price\":0.005}",
+      "expect": {
+        "ok": false,
+        "reason": "non_integer_number"
+      }
+    },
+    {
+      "id": "decimal-number-that-looks-whole",
+      "description": "1.0 is refused. Some schema validators call it an integer; this profile does not.",
+      "input_b64": "eyJwcmljZSI6MS4wfQ==",
+      "input_text": "{\"price\":1.0}",
+      "expect": {
+        "ok": false,
+        "reason": "non_integer_number"
+      }
+    },
+    {
+      "id": "exponent-number",
+      "description": "An exponent is refused even when the value is whole.",
+      "input_b64": "eyJwcmljZSI6MWUzfQ==",
+      "input_text": "{\"price\":1e3}",
+      "expect": {
+        "ok": false,
+        "reason": "non_integer_number"
+      }
+    },
+    {
+      "id": "duplicate-key",
+      "description": "A repeated key is refused. Parsers disagree on which value wins.",
+      "input_b64": "eyJhbW91bnQiOiIxIiwiYW1vdW50IjoiMTAwIn0=",
+      "input_text": "{\"amount\":\"1\",\"amount\":\"100\"}",
+      "expect": {
+        "ok": false,
+        "reason": "duplicate_key"
+      }
+    },
+    {
+      "id": "duplicate-key-nested",
+      "description": "A repeated key is refused at any depth.",
+      "input_b64": "eyJhIjpbeyJrIjoxLCJrIjoyfV19",
+      "input_text": "{\"a\":[{\"k\":1,\"k\":2}]}",
+      "expect": {
+        "ok": false,
+        "reason": "duplicate_key"
+      }
+    },
+    {
+      "id": "duplicate-key-by-escape",
+      "description": "A key spelled with an escape is the same key.",
+      "input_b64": "eyJhIjoxLCJcdTAwNjEiOjJ9",
+      "input_text": "{\"a\":1,\"\\u0061\":2}",
+      "expect": {
+        "ok": false,
+        "reason": "duplicate_key"
+      }
+    },
+    {
+      "id": "proto-key",
+      "description": "__proto__ is an ordinary key and must survive as one.",
+      "input_b64": "eyJfX3Byb3RvX18iOnsieCI6MX0sImEiOjF9",
+      "input_text": "{\"__proto__\":{\"x\":1},\"a\":1}",
+      "expect": {
+        "ok": true,
+        "canonical_b64": "eyJfX3Byb3RvX18iOnsieCI6MX0sImEiOjF9",
+        "digest": "sha256:16f0a6f5823c7470398e5edfba59dfbde97abf692bcffed62a946ee9587d1271",
+        "is_canonical": true
+      }
+    },
+    {
+      "id": "non-ascii-key",
+      "description": "Object keys are ASCII, so key order never depends on UTF-16 against code point order.",
+      "input_b64": "eyJwcml4X+KCrCI6MX0=",
+      "input_text": "{\"prix_€\":1}",
+      "expect": {
+        "ok": false,
+        "reason": "non_ascii_key"
+      }
+    },
+    {
+      "id": "non-ascii-key-by-escape",
+      "description": "A key is judged after its escapes are decoded. This one is ASCII on the wire and not ASCII as a name.",
+      "input_b64": "eyJcdTAwZTkiOjF9",
+      "input_text": "{\"\\u00e9\":1}",
+      "expect": {
+        "ok": false,
+        "reason": "non_ascii_key"
+      }
+    },
+    {
+      "id": "non-ascii-value",
+      "description": "String values may hold any Unicode text and are written as literal UTF-8.",
+      "input_b64": "eyJuYW1lIjoiWm/DqyDkvqHmoLwg8J+StiJ9",
+      "input_text": "{\"name\":\"Zoë 価格 💶\"}",
+      "expect": {
+        "ok": true,
+        "canonical_b64": "eyJuYW1lIjoiWm/DqyDkvqHmoLwg8J+StiJ9",
+        "digest": "sha256:3c68415a605ea102e269dbba4d1dd5eb097c2d73256a92c2c4389e3693708f5e",
+        "is_canonical": true
+      }
+    },
+    {
+      "id": "escapes-normalized",
+      "description": "Escapes that are not required are written literally; upper-case hex becomes the character.",
+      "input_b64": "eyJzIjoiXHUwMEU5XC9cdTAwNDEifQ==",
+      "input_text": "{\"s\":\"\\u00E9\\/\\u0041\"}",
+      "expect": {
+        "ok": true,
+        "canonical_b64": "eyJzIjoiw6kvQSJ9",
+        "digest": "sha256:c8e335b46f9d803fdd13d10d31f9980380252308a9fa8294c67b6a87e14a8fba",
+        "is_canonical": false
+      }
+    },
+    {
+      "id": "control-characters",
+      "description": "Control characters use the short escapes where they exist and lower-case \\u00xx otherwise.",
+      "input_b64": "eyJzIjoiXHUwMDA4XHUwMDA5XHUwMDBBXHUwMDBDXHUwMDBEXHUwMDFGXHUwMDAwXCJcXCJ9",
+      "input_text": "{\"s\":\"\\u0008\\u0009\\u000A\\u000C\\u000D\\u001F\\u0000\\\"\\\\\"}",
+      "expect": {
+        "ok": true,
+        "canonical_b64": "eyJzIjoiXGJcdFxuXGZcclx1MDAxZlx1MDAwMFwiXFwifQ==",
+        "digest": "sha256:d3f5330b319bba2b037fe7c2b2dc21f9d588926e25954459e8c4cff95ff85f6b",
+        "is_canonical": false
+      }
+    },
+    {
+      "id": "delete-and-line-separator",
+      "description": "U+007F and U+2028 are not escaped.",
+      "input_b64": "eyJzIjoiXHUwMDdmXHUyMDI4In0=",
+      "input_text": "{\"s\":\"\\u007f\\u2028\"}",
+      "expect": {
+        "ok": true,
+        "canonical_b64": "eyJzIjoif+KAqCJ9",
+        "digest": "sha256:b596201ce54bd159416894e99a05d06b4151aa267dc833b0ccd3a552a3ca59c1",
+        "is_canonical": false
+      }
+    },
+    {
+      "id": "surrogate-pair-escape",
+      "description": "An escaped surrogate pair becomes one character in UTF-8.",
+      "input_b64": "eyJzIjoiXHVkODNkXHVkY2I2In0=",
+      "input_text": "{\"s\":\"\\ud83d\\udcb6\"}",
+      "expect": {
+        "ok": true,
+        "canonical_b64": "eyJzIjoi8J+StiJ9",
+        "digest": "sha256:cd66d9de7d275660b5359d2674a08323e0cae9ddb1d9eb85d4c583b17a5b30c6",
+        "is_canonical": false
+      }
+    },
+    {
+      "id": "lone-surrogate-in-key",
+      "description": "A member name with an unpaired surrogate is not text. It is reported as an invalid string, not as a non-ASCII key.",
+      "input_b64": "eyJcdWQ4MDAiOjF9",
+      "input_text": "{\"\\ud800\":1}",
+      "expect": {
+        "ok": false,
+        "reason": "invalid_string"
+      }
+    },
+    {
+      "id": "lone-surrogate-escape",
+      "description": "A lone surrogate is not text and is refused.",
+      "input_b64": "eyJzIjoiXHVkODNkIn0=",
+      "input_text": "{\"s\":\"\\ud83d\"}",
+      "expect": {
+        "ok": false,
+        "reason": "invalid_string"
+      }
+    },
+    {
+      "id": "invalid-utf8",
+      "description": "Bytes that are not UTF-8 are refused.",
+      "input_b64": "eyJzIjoi/yJ9",
+      "expect": {
+        "ok": false,
+        "reason": "invalid_utf8"
+      }
+    },
+    {
+      "id": "byte-order-mark",
+      "description": "A byte order mark is refused.",
+      "input_b64": "77u/eyJhIjoxfQ==",
+      "input_text": "﻿{\"a\":1}",
+      "expect": {
+        "ok": false,
+        "reason": "malformed_json"
+      }
+    },
+    {
+      "id": "trailing-comma",
+      "description": "A trailing comma is refused.",
+      "input_b64": "eyJhIjoxLH0=",
+      "input_text": "{\"a\":1,}",
+      "expect": {
+        "ok": false,
+        "reason": "malformed_json"
+      }
+    },
+    {
+      "id": "not-a-number",
+      "description": "NaN is not JSON.",
+      "input_b64": "eyJhIjpOYU59",
+      "input_text": "{\"a\":NaN}",
+      "expect": {
+        "ok": false,
+        "reason": "malformed_json"
+      }
+    },
+    {
+      "id": "leading-zero",
+      "description": "A leading zero is not JSON.",
+      "input_b64": "eyJhIjowMX0=",
+      "input_text": "{\"a\":01}",
+      "expect": {
+        "ok": false,
+        "reason": "malformed_json"
+      }
+    },
+    {
+      "id": "single-quotes",
+      "description": "Single-quoted strings are not JSON.",
+      "input_b64": "eydhJzoxfQ==",
+      "input_text": "{'a':1}",
+      "expect": {
+        "ok": false,
+        "reason": "malformed_json"
+      }
+    },
+    {
+      "id": "raw-control-character",
+      "description": "A raw tab inside a string is not JSON.",
+      "input_b64": "eyJhIjoieAl5In0=",
+      "input_text": "{\"a\":\"x\ty\"}",
+      "expect": {
+        "ok": false,
+        "reason": "malformed_json"
+      }
+    },
+    {
+      "id": "trailing-data",
+      "description": "Anything after the value is refused.",
+      "input_b64": "eyJhIjoxfXsiYiI6Mn0=",
+      "input_text": "{\"a\":1}{\"b\":2}",
+      "expect": {
+        "ok": false,
+        "reason": "malformed_json"
+      }
+    },
+    {
+      "id": "empty-input",
+      "description": "Empty input is refused.",
+      "input_b64": "",
+      "input_text": "",
+      "expect": {
+        "ok": false,
+        "reason": "malformed_json"
+      }
+    },
+    {
+      "id": "depth-at-limit",
+      "description": "32 nested containers are allowed.",
+      "input_b64": "W1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tdXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXQ==",
+      "input_text": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "expect": {
+        "ok": true,
+        "canonical_b64": "W1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tdXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXQ==",
+        "digest": "sha256:0a1731009840e8e7ccd8b1af7a7c61381043f415ae20dfad21a86d7f9f317edb",
+        "is_canonical": true
+      }
+    },
+    {
+      "id": "depth-over-limit",
+      "description": "33 nested containers are refused.",
+      "input_b64": "W1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1d",
+      "input_text": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "expect": {
+        "ok": false,
+        "reason": "too_deep"
+      }
+    }
+  ]
+}

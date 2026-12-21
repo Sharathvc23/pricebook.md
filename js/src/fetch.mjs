@@ -1,0 +1,165 @@
+// Fetch a seller's pricebook and check it, in one call (SPEC.md sections 2, 6 and 10).
+//
+// Everything else in this package works on bytes already in hand. This module is the one that
+// touches the network, through the standard fetch (or one you pass in). It does what a careful
+// buyer would otherwise write by hand:
+//
+//   1. Read the key set from <origin>/.well-known/pricebook-keys.json. Redirects are refused,
+//      so the keys can only come from the origin that was asked.
+//   2. Read the signed file from <origin>/.well-known/pricebook.json.
+//   3. Read <origin>/PRICEBOOK.md if there is one and take the digest it pins. A missing file is
+//      fine. A file that is present and malformed is a refusal, not a skip.
+//   4. Verify: canonical bytes, schema, origin, pinned digest, signature.
+//   5. Compare with the last pricebook accepted from this origin, if you remember one.
+//
+// Nothing is read from a URL that fetched content supplies: the pin's pricebook_url is not
+// followed. Its digest is checked against the file at the well-known address.
+
+import { MAX_BYTES, PricebookError, digest } from './canonical.mjs';
+import { evaluate } from './evaluate.mjs';
+import { parsePin } from './pin.mjs';
+import { ToolError, buildRequest } from './request.mjs';
+import { isOrigin } from './schema.mjs';
+import { checkSuccession } from './succession.mjs';
+import { verifyFile } from './verify.mjs';
+
+export const PRICEBOOK_PATH = '/.well-known/pricebook.json';
+export const KEYS_PATH = '/.well-known/pricebook-keys.json';
+export const PIN_PATH = '/PRICEBOOK.md';
+
+/** The network, not the pricebook, is the problem: no answer, a redirect, an error status. */
+export class FetchError extends ToolError {
+  constructor(message, hint = '') {
+    super(message, hint);
+    this.name = 'FetchError';
+  }
+}
+
+async function readCapped(response) {
+  if (response.body && typeof response.body.getReader === 'function') {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let size = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      size += value.length;
+      if (size > MAX_BYTES) {
+        await reader.cancel();
+        break;
+      }
+    }
+    const out = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) {
+      out.set(chunk, offset);
+      offset += chunk.length;
+    }
+    return out;
+  }
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+async function get(fetchImpl, url, { optional = false } = {}) {
+  let response;
+  try {
+    response = await fetchImpl(url, { redirect: 'error', headers: { accept: 'application/json, text/markdown;q=0.9, */*;q=0.1' } });
+  } catch (error) {
+    throw new FetchError(`could not fetch ${url}: ${error?.cause?.message ?? error.message}`, 'redirects are refused; check the origin and your connection');
+  }
+  if (response.status >= 300 && response.status < 400) {
+    throw new FetchError(`${url} answered with a redirect (${response.status})`, "a seller's files are served by the seller's own origin");
+  }
+  if (response.status === 404 && optional) return null;
+  if (response.status !== 200) {
+    throw new FetchError(`${url} answered ${response.status}`, response.status === 404 ? 'the seller does not publish a pricebook at this origin' : '');
+  }
+  const bytes = await readCapped(response);
+  if (bytes.length > MAX_BYTES) throw new PricebookError('too_large', url);
+  return bytes;
+}
+
+/** Throw ToolError unless `origin` is a seller origin, suggesting the fix for the usual slips. */
+export function checkOrigin(origin) {
+  if (isOrigin(origin)) return origin;
+  let hint = 'an origin is https:// and a lower-case host name, with no path: https://seller.example';
+  if (typeof origin === 'string') {
+    const tidy = origin.trim().replace(/\/+$/, '').toLowerCase();
+    if (isOrigin(tidy)) hint = `did you mean ${tidy} ?`;
+  }
+  throw new ToolError(`\`${origin}\` is not a seller origin`, hint);
+}
+
+/**
+ * Fetch the pricebook that `origin` publishes, verify it, and return
+ * {origin, pricebook, pricebookDigest, keyId, succession, pinned, known, file, keys}.
+ *
+ * `known` is the `known` value an earlier call returned for this origin; pass it back to refuse
+ * a pricebook older than one already accepted. Throws PricebookError (with a reason code) when
+ * the pricebook is refused, FetchError when it could not be fetched.
+ */
+export async function fetchPricebook(origin, { known = null, usePin = true, fetch: fetchImpl = globalThis.fetch } = {}) {
+  checkOrigin(origin);
+  const keys = await get(fetchImpl, origin + KEYS_PATH);
+  const file = await get(fetchImpl, origin + PRICEBOOK_PATH);
+  let pinned = null;
+  if (usePin) {
+    const page = await get(fetchImpl, origin + PIN_PATH, { optional: true });
+    if (page !== null) pinned = parsePin(page).digest;
+  }
+  const result = verifyFile(file, keys, pinned, origin);
+  if (result.result !== 'verified') throw new PricebookError(result.reason, `the pricebook from ${origin} was refused`);
+  const succession = checkSuccession(known, result.pricebook);
+  return {
+    origin,
+    pricebook: result.pricebook,
+    pricebookDigest: result.pricebook_digest,
+    keyId: result.key_id,
+    succession,
+    pinned: pinned !== null,
+    known: { serial: result.pricebook.serial, digest: result.pricebook_digest },
+    file,
+    keys,
+  };
+}
+
+/**
+ * Fetch and verify a seller's pricebook, then price `lines` against it. Returns
+ * {fetched, request, receipt, ok, reason, total, receiptDigest}. A refusal to price is not an
+ * exception: it is a receipt whose outcome is 'rejected', and `ok` is false.
+ */
+export async function fetchQuote(origin, lines, { known = null, usePin = true, fetch: fetchImpl = globalThis.fetch, ...requestOptions } = {}) {
+  const fetched = await fetchPricebook(origin, { known, usePin, fetch: fetchImpl });
+  const request = buildRequest(fetched.pricebook, lines, requestOptions);
+  const receipt = evaluate(fetched.pricebook, request);
+  return {
+    fetched,
+    request,
+    receipt,
+    ok: receipt.outcome === 'quoted',
+    reason: receipt.reason,
+    total: receipt.total ?? null,
+    receiptDigest: digest(receipt),
+  };
+}
+
+/**
+ * A fetch that answers for `origin` from files under `directory`, for trying a pricebook
+ * before uploading it, and for tests. No network is used.
+ */
+export function directoryFetch(origin, directory) {
+  return async (url) => {
+    const { readFile } = await import('node:fs/promises');
+    const { join } = await import('node:path');
+    if (!url.startsWith(`${origin}/`)) throw new Error(`${url} is not under ${origin}`);
+    const relative = url.slice(origin.length);
+    if (![PRICEBOOK_PATH, KEYS_PATH, PIN_PATH].includes(relative)) return new Response(null, { status: 404 });
+    try {
+      return new Response(await readFile(join(directory, relative)), { status: 200 });
+    } catch (error) {
+      if (error.code === 'ENOENT') return new Response(null, { status: 404 });
+      throw error;
+    }
+  };
+}

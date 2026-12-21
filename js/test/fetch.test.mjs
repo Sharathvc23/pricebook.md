@@ -1,0 +1,164 @@
+// The one-call buying path: buildRequest, fetchPricebook and fetchQuote, against fake origins.
+
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import {
+  FetchError,
+  PricebookError,
+  ToolError,
+  buildRequest,
+  canonicalize,
+  checkOrigin,
+  directoryFetch,
+  fetchPricebook,
+  fetchQuote,
+  strictParse,
+} from '../src/index.mjs';
+
+const example = (name) => readFileSync(new URL(`../../examples/acme/${name}`, import.meta.url));
+const ORIGIN = 'https://acme.example';
+const FILES = {
+  '/.well-known/pricebook.json': example('pricebook.json'),
+  '/.well-known/pricebook-keys.json': example('pricebook-keys.json'),
+  '/PRICEBOOK.md': example('PRICEBOOK.md'),
+};
+const body = strictParse(example('pricebook.json')).pricebook;
+const exampleRequest = strictParse(example('request.json'));
+
+/** A fetch that serves `files` for `origin` and records every URL it was asked for. */
+function fakeFetch(files = FILES, origin = ORIGIN, overrides = {}) {
+  const asked = [];
+  const impl = async (url, init) => {
+    asked.push(url);
+    assert.equal(init.redirect, 'error');
+    if (url in overrides) return overrides[url]();
+    const path = url.startsWith(origin) ? url.slice(origin.length) : null;
+    if (path === null || !(path in files)) return new Response(null, { status: 404 });
+    return new Response(files[path], { status: 200 });
+  };
+  impl.asked = asked;
+  return impl;
+}
+
+const reasonOf = async (promise) => {
+  try {
+    await promise;
+  } catch (error) {
+    if (error instanceof PricebookError) return error.reason;
+    throw error;
+  }
+  return null;
+};
+
+test('a request with a typo in an item id is refused before it is sent, with a suggestion', () => {
+  assert.throws(() => buildRequest(body, { 'attest.cal': 1 }), (error) => error instanceof ToolError && error.hint.includes('attest.call'));
+});
+
+test('quantities that are not whole and non-negative are refused', () => {
+  for (const bad of [-1, 1.5, '01', '1e3', 2 ** 53, '1000000000000000000', null]) {
+    assert.throws(() => buildRequest(body, { 'attest.call': bad }), ToolError, String(bad));
+  }
+  assert.equal(buildRequest(body, { 'attest.call': 10n ** 17n }).lines[0].quantity, '100000000000000000');
+});
+
+test('an unknown entitlement claim and prior usage for an item not ordered are refused', () => {
+  assert.throws(() => buildRequest(body, { 'attest.call': 1 }, { claims: { partnr: 'sha256:'.padEnd(71, '0') } }), (e) => e.hint.includes('partner'));
+  assert.throws(() => buildRequest(body, { 'attest.call': 1 }, { prior: { 'sandbox.second': 5 } }), ToolError);
+});
+
+test('a built request matches the example request when given the same time and nonce', () => {
+  const request = buildRequest(
+    body,
+    { 'attest.call': 2500, 'sandbox.second': 6000, 'priority.tx': 1 },
+    { claims: { partner: exampleRequest.entitlements[0].proof_digest }, evaluatedAt: exampleRequest.evaluated_at, nonce: exampleRequest.nonce },
+  );
+  assert.deepEqual(canonicalize(request), canonicalize(exampleRequest));
+  assert.match(buildRequest(body, { 'attest.call': 1 }).nonce, /^[A-Za-z0-9_-]{22}$/);
+});
+
+test('fetchQuote reproduces the worked example receipt byte for byte', async () => {
+  const fetch = fakeFetch();
+  const quote = await fetchQuote(ORIGIN, { 'attest.call': 2500, 'sandbox.second': 6000, 'priority.tx': 1 }, {
+    fetch,
+    claims: { partner: exampleRequest.entitlements[0].proof_digest },
+    evaluatedAt: exampleRequest.evaluated_at,
+    nonce: exampleRequest.nonce,
+  });
+  assert.equal(quote.ok, true);
+  assert.equal(quote.total, '898');
+  assert.deepEqual(canonicalize(quote.receipt), canonicalize(strictParse(example('receipt.json'))));
+  assert.equal(quote.receiptDigest, example('receipt.digest').toString().trim());
+  assert.equal(quote.fetched.pinned, true);
+  assert.deepEqual(fetch.asked, [`${ORIGIN}/.well-known/pricebook-keys.json`, `${ORIGIN}/.well-known/pricebook.json`, `${ORIGIN}/PRICEBOOK.md`]);
+});
+
+test('a refusal to price is a receipt, not an exception', async () => {
+  const quote = await fetchQuote(ORIGIN, { 'priority.tx': 1 }, { fetch: fakeFetch(), evaluatedAt: '2027-02-01T00:00:00Z' });
+  assert.equal(quote.ok, false);
+  assert.equal(quote.reason, 'expired');
+  assert.equal(quote.total, null);
+});
+
+test('a missing PRICEBOOK.md is skipped, a malformed one is refused', async () => {
+  const { '/PRICEBOOK.md': _, ...withoutPin } = FILES;
+  assert.equal((await fetchPricebook(ORIGIN, { fetch: fakeFetch(withoutPin) })).pinned, false);
+  const broken = { ...FILES, '/PRICEBOOK.md': Buffer.from('# no front matter\n') };
+  assert.equal(await reasonOf(fetchPricebook(ORIGIN, { fetch: fakeFetch(broken) })), 'pin_invalid');
+});
+
+test('a PRICEBOOK.md that pins another pricebook is refused', async () => {
+  const stale = { ...FILES, '/PRICEBOOK.md': Buffer.from(FILES['/PRICEBOOK.md'].toString().replace(/sha256:[0-9a-f]{64}/, `sha256:${'0'.repeat(64)}`)) };
+  assert.equal(await reasonOf(fetchPricebook(ORIGIN, { fetch: fakeFetch(stale) })), 'digest_mismatch');
+});
+
+test("another origin serving the seller's files is refused", async () => {
+  assert.equal(await reasonOf(fetchPricebook('https://other.example', { fetch: fakeFetch(FILES, 'https://other.example') })), 'origin_mismatch');
+});
+
+test('an older pricebook than one already accepted is refused', async () => {
+  const fetched = await fetchPricebook(ORIGIN, { fetch: fakeFetch() });
+  assert.deepEqual(fetched.known, { serial: 1, digest: fetched.pricebookDigest });
+  assert.equal((await fetchPricebook(ORIGIN, { fetch: fakeFetch(), known: fetched.known })).succession, 'unchanged');
+  assert.equal(await reasonOf(fetchPricebook(ORIGIN, { fetch: fakeFetch(), known: { serial: 2, digest: fetched.pricebookDigest } })), 'serial_rollback');
+});
+
+test('redirects, error statuses and unreachable hosts are fetch errors, not pricebook refusals', async () => {
+  const keys = `${ORIGIN}/.well-known/pricebook-keys.json`;
+  const redirect = fakeFetch(FILES, ORIGIN, { [keys]: () => new Response(null, { status: 302, headers: { location: 'https://evil.example/' } }) });
+  await assert.rejects(fetchPricebook(ORIGIN, { fetch: redirect }), FetchError);
+  await assert.rejects(fetchPricebook(ORIGIN, { fetch: fakeFetch({}) }), FetchError);
+  const offline = async () => {
+    throw new TypeError('fetch failed');
+  };
+  await assert.rejects(fetchPricebook(ORIGIN, { fetch: offline }), FetchError);
+});
+
+test('a file over the size limit is refused without being read to the end', async () => {
+  let pulled = 0;
+  const endless = new ReadableStream({
+    pull(controller) {
+      pulled += 65536;
+      controller.enqueue(new Uint8Array(65536));
+    },
+  });
+  const huge = fakeFetch(FILES, ORIGIN, { [`${ORIGIN}/.well-known/pricebook-keys.json`]: () => new Response(endless, { status: 200 }) });
+  assert.equal(await reasonOf(fetchPricebook(ORIGIN, { fetch: huge })), 'too_large');
+  assert.ok(pulled < 2 * 1_048_576 + 65536 * 4);
+});
+
+test('an origin with a slip in it is refused with the fix', () => {
+  assert.throws(() => checkOrigin('https://Acme.example/'), (error) => error.hint.includes('https://acme.example'));
+  assert.throws(() => checkOrigin('http://acme.example'), ToolError);
+});
+
+test('directoryFetch serves a site folder laid out as it will be uploaded', async () => {
+  const site = mkdtempSync(join(tmpdir(), 'pricebook-site-'));
+  mkdirSync(join(site, '.well-known'));
+  for (const [path, bytes] of Object.entries(FILES)) writeFileSync(join(site, path), bytes);
+  const fetched = await fetchPricebook(ORIGIN, { fetch: directoryFetch(ORIGIN, site) });
+  assert.equal(fetched.pinned, true);
+  assert.equal(fetched.pricebook.serial, 1);
+});

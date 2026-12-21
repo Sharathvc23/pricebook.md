@@ -1,0 +1,21 @@
+{
+  "warning": "TEST KEYS ONLY. These private keys are public. Never use them to sign a real pricebook.",
+  "keys": [
+    {
+      "label": "one",
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "qnuBj85dMXmuK7FLFj7-J6qvBBLOhtfZUkbCxpeO6Qg",
+      "d": "ZrICQzu8GLh5hTUyh88OdPqEgBAIbrMAQVGbt_iywVQ",
+      "key_id": "8j1A5pqUkgheh6HUF_JA0AVAiq_PuXKwZovT1rUvWHc"
+    },
+    {
+      "label": "two",
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "gDfKyNnr3wTnatL2O5T0iytU94oDFzm0PlOiekC0Uwg",
+      "d": "eKg5vOL3b69Gt_GbiTP5MYaN2Ho2bp67EubFQ6V3Pws",
+      "key_id": "6g56k8LvLMitQt0JcolGaIzlpvBHf5lwxCmDydqQm8k"
+    }
+  ]
+}

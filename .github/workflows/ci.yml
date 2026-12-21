@@ -1,0 +1,104 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      # Node runs the JavaScript snippet in QUICKSTART.md, which the Python suite executes.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install -e "python[test]"
+      - run: python -m pytest python/tests -q
+      - name: The installed command works from a clean folder
+        run: |
+          cd "$RUNNER_TEMP"
+          pricebook init --seller https://ci.example --name CI
+          pricebook build
+          pricebook quote https://ci.example api.call=1000 --from-dir site --save order --explain
+          pricebook check order --origin https://ci.example
+
+  javascript:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ["20", "22"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm test
+        working-directory: js
+
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - run: test -z "$(gofmt -l .)" && go vet ./... && go test ./...
+        working-directory: go
+      - run: go run ./cmd/vectors
+        working-directory: go
+
+  conformance-runner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The runner promises Python 3.9, which the runner images no longer carry, so uv
+      # fetches it. The Python adapter itself needs 3.11 and is run through the runner by
+      # the Python job's tests.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install uv && uv python install 3.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - name: The JavaScript implementation passes through the runner
+        run: uv run --no-project --python 3.9 python conformance/run.py -- node conformance/adapters/node_adapter.mjs
+      - name: The Go implementation passes through the runner
+        run: |
+          (cd go && go build -o "$RUNNER_TEMP/pricebook-adapter" ./cmd/adapter)
+          uv run --no-project --python 3.9 python conformance/run.py -- "$RUNNER_TEMP/pricebook-adapter"
+
+  vectors-and-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - run: pip install -e "python[test]"
+      - name: The committed vectors are exactly what the builder writes
+        run: |
+          python tools/build_vectors.py
+          git diff --exit-code -- vectors examples
+      - name: Python, JavaScript and Go agree on random inputs
+        run: python tools/fuzz_diff.py --cases 50000 --seed "$GITHUB_RUN_NUMBER" --require-go

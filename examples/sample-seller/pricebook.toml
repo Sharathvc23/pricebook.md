@@ -1,0 +1,55 @@
+# The sample price list served at https://pricebook.stellarminds.ai so anyone can try
+# pricebook.md against a live seller. Nothing here is for sale: a quote is real and checkable,
+# but there is no checkout.
+#
+# pricebook.toml: the prices you publish. `pricebook build` compiles and signs this file.
+#
+# Amounts are written the way you would say them. They are read digit by digit, never as
+# binary floating point, so "0.005" is exactly five thousandths.
+
+seller = "https://pricebook.stellarminds.ai"        # the https origin you publish from
+name = "Sample Seller"
+
+asset = "USD"              # what prices are in
+scale = 2                  # decimal places of its smallest unit: 2 for cents, 6 for USDC
+
+valid_from = "2026-12-01T00:00:00Z"
+valid_until = "2028-01-01T00:00:00Z"   # rebuild before this, or quotes start failing with expired
+quote_ttl = "15m"          # how long a quote made from them stays good
+
+# Something sold by the unit. A price finer than the smallest unit is fine:
+# 0.005 USD per call is stored as 5 cents per 10 calls.
+[[item]]
+id = "api.call"
+description = "One API call."
+unit = "call"
+price = "0.005"
+
+# A tier table. `graduated` prices each unit by the band it falls in; `volume` prices every
+# unit at the rate of the band the total reaches. Here prices are per 1,000 tokens.
+[[item]]
+id = "tokens"
+description = "Tokens processed."
+unit = "token"
+per = 1000
+graduated = [
+  { up_to = 1000000, price = "0.50" },
+  { up_to = 10000000, price = "0.35" },
+  { price = "0.20" },      # no up_to: everything above
+]
+
+# Something charged once per order.
+[[item]]
+id = "support.priority"
+description = "Priority support for one month."
+fee = "25.00"
+period = "P1M"
+
+# A discount for buyers who can prove something about themselves. The evaluator applies the
+# largest discount a buyer has proved; checking the proof is up to you.
+[[entitlement]]
+id = "partner"
+description = "Verified partners."
+discount = "15%"
+items = ["api.call", "tokens"]
+proof = "vc"

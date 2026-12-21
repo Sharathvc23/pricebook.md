@@ -1,0 +1,17 @@
+# Changelog
+
+Each version of the format is a `spec` string. Implementations refuse a version they do not
+know, so a new version is never half understood. Drafts before 1.0 may break compatibility.
+
+## pricebook.md/0.1 (draft)
+
+The first public draft.
+
+- The specification: signed price lists, their key set and `PRICEBOOK.md` pin, quote requests,
+  evaluation with integers only, and receipts that anyone can recompute.
+- 329 conformance vectors, 218 of them inputs that must be refused, and a conformance runner
+  for implementations in any language.
+- Three implementations that agree byte for byte: Python with the `pricebook` command,
+  JavaScript for Node.js, and an independent implementation in Go.
+- Documentation in `docs/`, run by CI as written, and a sample seller at
+  `https://pricebook.stellarminds.ai`.

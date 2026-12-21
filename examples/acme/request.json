@@ -1,0 +1,28 @@
+{
+  "spec": "pricebook.md/0.1",
+  "pricebook_digest": "sha256:8a4f96977241d28a5085821b1a0235520b583673f006baec160d473ec1c5f7c3",
+  "asset": "USD",
+  "evaluated_at": "2027-01-05T18:10:00Z",
+  "nonce": "p7QEqTZJ6Rj0yc_NGjhTpA",
+  "mode": "final",
+  "lines": [
+    {
+      "item": "attest.call",
+      "quantity": "2500"
+    },
+    {
+      "item": "sandbox.second",
+      "quantity": "6000"
+    },
+    {
+      "item": "priority.tx",
+      "quantity": "1"
+    }
+  ],
+  "entitlements": [
+    {
+      "id": "partner",
+      "proof_digest": "sha256:7f3fa48ca885678134842fa7456f3ece53a97f843b610185d900ac4e467c7490"
+    }
+  ]
+}

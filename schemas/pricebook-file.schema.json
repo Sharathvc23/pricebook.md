@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pricebook.md/schemas/0.1/pricebook-file.schema.json",
+  "title": "pricebook.md/0.1 signed pricebook file",
+  "description": "Informative. SPEC.md and the conformance vectors are normative. JSON Schema cannot state every rule (strict parsing, canonical bytes, cross-member rules); a document that passes this schema can still be refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "pricebook",
+    "signatures"
+  ],
+  "properties": {
+    "pricebook": {
+      "$ref": "pricebook.schema.json"
+    },
+    "signatures": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "alg",
+          "key_id",
+          "sig"
+        ],
+        "properties": {
+          "alg": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{1,32}$"
+          },
+          "key_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "sig": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,131072}$"
+          }
+        }
+      }
+    }
+  }
+}

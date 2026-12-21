@@ -1,0 +1,294 @@
+{
+  "suite": "pin",
+  "spec": "pricebook.md/0.1",
+  "cases": [
+    {
+      "id": "front-matter",
+      "description": "The three required fields, then Markdown.",
+      "markdown": "---\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\n---\n\n# Prices\n\nSee the signed file.\n",
+      "expect": {
+        "ok": true,
+        "pin": {
+          "url": "https://api.example.com/.well-known/pricebook.json",
+          "digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a"
+        }
+      }
+    },
+    {
+      "id": "front-matter-crlf",
+      "description": "CRLF line endings are accepted.",
+      "markdown": "---\r\npricebook_spec: \"pricebook.md/0.1\"\r\npricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\r\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\r\n---\r\n\r\n# Prices\r\n",
+      "expect": {
+        "ok": true,
+        "pin": {
+          "url": "https://api.example.com/.well-known/pricebook.json",
+          "digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a"
+        }
+      }
+    },
+    {
+      "id": "front-matter-extra-field",
+      "description": "Other well-formed fields are skipped.",
+      "markdown": "---\ntitle: \"Example Vendor\"\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\n---\n",
+      "expect": {
+        "ok": true,
+        "pin": {
+          "url": "https://api.example.com/.well-known/pricebook.json",
+          "digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a"
+        }
+      }
+    },
+    {
+      "id": "prices-in-the-body-are-ignored",
+      "description": "Whatever the Markdown body says about prices, only the pin is read.",
+      "markdown": "---\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\n---\n\n| item | price |\n|---|---|\n| priority.tx | FREE!! |\n",
+      "expect": {
+        "ok": true,
+        "pin": {
+          "url": "https://api.example.com/.well-known/pricebook.json",
+          "digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a"
+        }
+      }
+    },
+    {
+      "id": "no-front-matter",
+      "description": "A file without front matter pins nothing.",
+      "markdown": "# Prices\n\npriority.tx costs 0.25 USD\n",
+      "expect": {
+        "ok": false,
+        "reason": "pin_invalid"
+      }
+    },
+    {
+      "id": "front-matter-not-closed",
+      "description": "The front matter never ends.",
+      "markdown": "---\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\n",
+      "expect": {
+        "ok": false,
+        "reason": "pin_invalid"
+      }
+    },
+    {
+      "id": "unquoted-value",
+      "description": "Every value is a double-quoted string, so nothing is left to YAML type guessing.",
+      "markdown": "---\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\npricebook_digest: sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\n---\n",
+      "expect": {
+        "ok": false,
+        "reason": "pin_invalid"
+      }
+    },
+    {
+      "id": "missing-digest",
+      "description": "The digest is required.",
+      "markdown": "---\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\n---\n",
+      "expect": {
+        "ok": false,
+        "reason": "pin_invalid"
+      }
+    },
+    {
+      "id": "upper-case-digest",
+      "description": "The digest is lower-case hex.",
+      "markdown": "---\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\npricebook_digest: \"sha256:2628ACBBC2DFF228C70AE822E21289B7820E2793469FA7B9B635D39F7033371A\"\n---\n",
+      "expect": {
+        "ok": false,
+        "reason": "pin_invalid"
+      }
+    },
+    {
+      "id": "http-url",
+      "description": "The pricebook URL is https.",
+      "markdown": "---\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"http://api.example.com/.well-known/pricebook.json\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\n---\n",
+      "expect": {
+        "ok": false,
+        "reason": "pin_invalid"
+      }
+    },
+    {
+      "id": "repeated-field",
+      "description": "A field given twice is refused.",
+      "markdown": "---\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\n---\n",
+      "expect": {
+        "ok": false,
+        "reason": "pin_invalid"
+      }
+    },
+    {
+      "id": "unsupported-spec",
+      "description": "A pin for a later spec version.",
+      "markdown": "---\npricebook_spec: \"pricebook.md/1.0\"\npricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\n---\n",
+      "expect": {
+        "ok": false,
+        "reason": "unsupported_spec"
+      }
+    },
+    {
+      "id": "unsupported-spec-and-nothing-else",
+      "description": "The spec field is judged before the others, so a later version may change them.",
+      "markdown": "---\npricebook_spec: \"pricebook.md/1.0\"\nlocation: \"elsewhere\"\n---\n",
+      "expect": {
+        "ok": false,
+        "reason": "unsupported_spec"
+      }
+    },
+    {
+      "id": "missing-url",
+      "description": "The URL is required.",
+      "markdown": "---\npricebook_spec: \"pricebook.md/0.1\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\n---\n",
+      "expect": {
+        "ok": false,
+        "reason": "pin_invalid"
+      }
+    },
+    {
+      "id": "repeated-unknown-field",
+      "description": "A repeated field is refused even when it is one this version skips.",
+      "markdown": "---\ntitle: \"a\"\ntitle: \"b\"\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\n---\n",
+      "expect": {
+        "ok": false,
+        "reason": "pin_invalid"
+      }
+    },
+    {
+      "id": "non-ascii-value",
+      "description": "Skipped fields may hold any text.",
+      "markdown": "---\ntitle: \"Zoë 価格\"\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\n---\n",
+      "expect": {
+        "ok": true,
+        "pin": {
+          "url": "https://api.example.com/.well-known/pricebook.json",
+          "digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a"
+        }
+      }
+    },
+    {
+      "id": "value-2048-characters",
+      "description": "A value of 2,048 characters, counted as Unicode code points.",
+      "markdown": "---\ntitle: \"💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶\"\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\n---\n",
+      "expect": {
+        "ok": true,
+        "pin": {
+          "url": "https://api.example.com/.well-known/pricebook.json",
+          "digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a"
+        }
+      }
+    },
+    {
+      "id": "value-2049-characters",
+      "description": "A value of 2,049 characters is one too many.",
+      "markdown": "---\ntitle: \"💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶\"\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\n---\n",
+      "expect": {
+        "ok": false,
+        "reason": "pin_invalid"
+      }
+    },
+    {
+      "id": "escaped-quote-in-value",
+      "description": "There are no escapes. A backslash in a value is refused.",
+      "markdown": "---\ntitle: \"a\\\"b\"\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\n---\n",
+      "expect": {
+        "ok": false,
+        "reason": "pin_invalid"
+      }
+    },
+    {
+      "id": "mixed-line-endings",
+      "description": "LF and CRLF may be mixed.",
+      "markdown": "---\r\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\n---\n",
+      "expect": {
+        "ok": true,
+        "pin": {
+          "url": "https://api.example.com/.well-known/pricebook.json",
+          "digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a"
+        }
+      }
+    },
+    {
+      "id": "lone-carriage-return",
+      "description": "A carriage return that is not followed by a line feed is a control character inside the line.",
+      "markdown": "---\npricebook_spec: \"pricebook.md/0.1\"\rpricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\n---\n",
+      "expect": {
+        "ok": false,
+        "reason": "pin_invalid"
+      }
+    },
+    {
+      "id": "space-after-closing-quote",
+      "description": "Nothing follows the closing quote.",
+      "markdown": "---\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\" \n---\n",
+      "expect": {
+        "ok": false,
+        "reason": "pin_invalid"
+      }
+    },
+    {
+      "id": "invalid-utf8",
+      "description": "The file is UTF-8, all of it, including the part after the pin.",
+      "markdown_b64": "LS0tCnByaWNlYm9va19zcGVjOiAicHJpY2Vib29rLm1kLzAuMSIKcHJpY2Vib29rX3VybDogImh0dHBzOi8vYXBpLmV4YW1wbGUuY29tLy53ZWxsLWtub3duL3ByaWNlYm9vay5qc29uIgpwcmljZWJvb2tfZGlnZXN0OiAic2hhMjU2OjI2MjhhY2JiYzJkZmYyMjhjNzBhZTgyMmUyMTI4OWI3ODIwZTI3OTM0NjlmYTdiOWI2MzVkMzlmNzAzMzM3MWEiCi0tLQoKIyBQcmljZXMg/wo=",
+      "expect": {
+        "ok": false,
+        "reason": "invalid_utf8"
+      }
+    },
+    {
+      "id": "unsupported-spec-with-unreadable-line",
+      "description": "A later version with a line this version cannot read. The line rules come first, so this is an invalid pin, not an unsupported one.",
+      "markdown": "---\npricebook_spec: \"pricebook.md/1.0\"\npricebook_keys: [a, b]\n---\n",
+      "expect": {
+        "ok": false,
+        "reason": "pin_invalid"
+      }
+    },
+    {
+      "id": "closing-line-without-newline",
+      "description": "The file ends at the closing line with no line ending.",
+      "markdown": "---\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\n---",
+      "expect": {
+        "ok": true,
+        "pin": {
+          "url": "https://api.example.com/.well-known/pricebook.json",
+          "digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a"
+        }
+      }
+    },
+    {
+      "id": "closing-line-with-lone-carriage-return",
+      "description": "The file ends with a carriage return and no line feed. The carriage return is part of the line, which is then not the closing line.",
+      "markdown": "---\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"https://api.example.com/.well-known/pricebook.json\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\n---\r",
+      "expect": {
+        "ok": false,
+        "reason": "pin_invalid"
+      }
+    },
+    {
+      "id": "url-longest",
+      "description": "A URL of https:// and 2,040 more characters.",
+      "markdown": "---\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\n---\n",
+      "expect": {
+        "ok": true,
+        "pin": {
+          "url": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a"
+        }
+      }
+    },
+    {
+      "id": "url-too-long",
+      "description": "One character more.",
+      "markdown": "---\npricebook_spec: \"pricebook.md/0.1\"\npricebook_url: \"https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\npricebook_digest: \"sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a\"\n---\n",
+      "expect": {
+        "ok": false,
+        "reason": "pin_invalid"
+      }
+    },
+    {
+      "id": "byte-order-mark",
+      "description": "A byte order mark means the first line is not ---.",
+      "markdown_b64": "77u/LS0tCnByaWNlYm9va19zcGVjOiAicHJpY2Vib29rLm1kLzAuMSIKcHJpY2Vib29rX3VybDogImh0dHBzOi8vYXBpLmV4YW1wbGUuY29tLy53ZWxsLWtub3duL3ByaWNlYm9vay5qc29uIgpwcmljZWJvb2tfZGlnZXN0OiAic2hhMjU2OjI2MjhhY2JiYzJkZmYyMjhjNzBhZTgyMmUyMTI4OWI3ODIwZTI3OTM0NjlmYTdiOWI2MzVkMzlmNzAzMzM3MWEiCi0tLQo=",
+      "expect": {
+        "ok": false,
+        "reason": "pin_invalid"
+      }
+    }
+  ]
+}
