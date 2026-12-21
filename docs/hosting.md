@@ -30,7 +30,7 @@ Four things go wrong most often:
 ## Two headers
 
 Programs on servers read the files whatever the headers say. Agents and checkers that run in a
-web browser, such as the [playground](https://pricebook.stellarminds.ai/playground/), can read
+web browser, such as the [playground](https://www.pricebook.md/playground/), can read
 them only if the response allows it. The files are public, so allow it:
 
 | Header | Value | Why |
@@ -63,7 +63,7 @@ Put the contents of `site/` in your project's output folder and add this to `ver
 }
 ```
 
-The sample seller of these docs, `https://pricebook.stellarminds.ai`, is served this way.
+The sample seller of these docs, `https://www.pricebook.md`, is served this way.
 
 ## Netlify and Cloudflare Pages
 

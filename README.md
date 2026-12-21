@@ -6,8 +6,8 @@ what the price was.
 
 > Status: draft `pricebook.md/0.1`. Not yet stable. The format will change before 1.0.
 
-**Documentation:** <https://pricebook.stellarminds.ai/docs/>, with a
-[playground](https://pricebook.stellarminds.ai/playground/) that checks price lists and receipts
+**Documentation:** <https://www.pricebook.md/docs/>, with a
+[playground](https://www.pricebook.md/playground/) that checks price lists and receipts
 in your browser. The same pages are in [`docs/`](docs/).
 
 ## The problem
@@ -62,7 +62,7 @@ seller                                             buyer / relying party
 | [`js/`](js/) | A second implementation for Node.js that shares no code with the first |
 | [`go/`](go/) | A third, independent implementation, written from `SPEC.md` |
 | [`examples/acme/`](examples/acme/) | A complete worked example with a real signature |
-| [`examples/sample-seller/`](examples/sample-seller/) | The live sample seller at `https://pricebook.stellarminds.ai` |
+| [`examples/sample-seller/`](examples/sample-seller/) | The live sample seller at `https://www.pricebook.md` |
 | [`docs/REASONS.md`](docs/REASONS.md) | Every reason code, what it means and what to do |
 | [`schemas/`](schemas/) | JSON Schemas (informative) |
 | [`tools/`](tools/) | The vector builder, the cross-implementation fuzzer and the command line reference generator |

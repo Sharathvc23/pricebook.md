@@ -12,7 +12,7 @@ Each page runs in its own empty folder, top to bottom, the way a reader would fo
 * `python`, `js` and `go` blocks run after the shell steps, in the same folder.
 
 In expected output, whitespace runs compare equal and `...` stands for any text. The sample
-seller https://pricebook.stellarminds.ai is answered from examples/sample-seller/site, through
+seller https://www.pricebook.md is answered from examples/sample-seller/site, through
 the same fetch code; see docs_launcher.py.
 
 The links between pages, and from pages to files in this repository, are checked too, anchors
@@ -32,7 +32,7 @@ from conftest import ROOT
 
 DOCS = ROOT / "docs"
 LAUNCHER = Path(__file__).with_name("docs_launcher.py")
-SAMPLE_ORIGIN = "https://pricebook.stellarminds.ai"
+SAMPLE_ORIGIN = "https://www.pricebook.md"
 FENCE = re.compile(r"^```(\S*)[ \t]*(.*?)\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 ENTRY = re.compile(r"^- \[([^\]]+)\]\(([^)]+)\): (.+)$", re.MULTILINE)
 EOF_MARK = "PRICEBOOK_DOCS_EOF"

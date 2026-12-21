@@ -141,4 +141,4 @@ gets the next serial number, so buyers can tell new prices from old. See
 
 - [Host the files](hosting.md)
 - [Get a quote your agent can prove](buy.md), the buyer's side
-- [Try a price list in the playground](https://pricebook.stellarminds.ai/playground/)
+- [Try a price list in the playground](https://www.pricebook.md/playground/)

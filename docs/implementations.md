@@ -72,7 +72,7 @@ useful report this project can get.
 ## Listing yours
 
 Open an issue titled "Implementation: <name>" with a link and your runner report, and it will
-be added to this page and to the [showcase](https://pricebook.stellarminds.ai/showcase/).
+be added to this page and to the [showcase](https://www.pricebook.md/showcase/).
 
 ## Next
 

@@ -20,15 +20,15 @@ A receipt is checked with the four files it was computed from, and it is one of 
 | `receipt.json` | Anyone: the result of pricing the request |
 
 `pricebook quote --save` writes all five into a folder. So does the
-[playground](https://pricebook.stellarminds.ai/playground/).
+[playground](https://www.pricebook.md/playground/).
 
 ## 1. Check a folder
 
 Get a quote from the sample seller and keep it:
 
 ```sh
-pricebook quote https://pricebook.stellarminds.ai api.call=2500 --save order
-pricebook check order --origin https://pricebook.stellarminds.ai
+pricebook quote https://www.pricebook.md api.call=2500 --save order
+pricebook check order --origin https://www.pricebook.md
 ```
 
 ```output
@@ -57,7 +57,7 @@ sed -i.bak 's/"total":"1250"/"total":"1150"/' forged/receipt.json
 ```
 
 ```console
-$ pricebook check forged --origin https://pricebook.stellarminds.ai
+$ pricebook check forged --origin https://www.pricebook.md
 {"asset":{"code":"USD","scale":2},...,"failed_step":3,...,"problem":"the receipt is not what this pricebook and request produce",...,"result":"failed",...}
 ```
 
@@ -66,11 +66,11 @@ before anything is priced:
 
 ```sh
 cp -r order repinned
-sed -i.bak 's/sha256:c/sha256:d/' repinned/PRICEBOOK.md
+sed -i.bak 's/sha256:./sha256:0/' repinned/PRICEBOOK.md
 ```
 
 ```console
-$ pricebook check repinned --origin https://pricebook.stellarminds.ai
+$ pricebook check repinned --origin https://www.pricebook.md
 {"reason":"digest_mismatch","result":"failed"}
 refused: digest_mismatch
   The pricebook is not the one that PRICEBOOK.md pins.
@@ -83,12 +83,12 @@ After that, `check` fails at step 4. An audit asks a different question: was thi
 price when it was quoted? `--historical` answers only that, and gives the same answer forever.
 
 ```console
-$ pricebook check order --origin https://pricebook.stellarminds.ai --now 2030-01-01T00:00:00Z
+$ pricebook check order --origin https://www.pricebook.md --now 2030-01-01T00:00:00Z
 {...,"failed_step":4,...,"problem":"the quote is not live at the time checked: it has expired, or it is dated in the future",...}
 ```
 
 ```sh
-pricebook check order --origin https://pricebook.stellarminds.ai --historical
+pricebook check order --origin https://www.pricebook.md --historical
 ```
 
 ```output
@@ -115,4 +115,4 @@ the seller's records settle ([Prices by band and prior usage](tiered-pricing.md)
 
 - [What a receipt proves](receipts.md)
 - [Check receipts in CI](ci.md)
-- [Check a receipt in the playground](https://pricebook.stellarminds.ai/playground/)
+- [Check a receipt in the playground](https://www.pricebook.md/playground/)

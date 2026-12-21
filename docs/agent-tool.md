@@ -47,7 +47,7 @@ def get_quote(seller: str, items: dict[str, int], keep_in: str = "quotes") -> di
     }
 
 
-print(get_quote("https://pricebook.stellarminds.ai", {"api.call": 2500}))
+print(get_quote("https://www.pricebook.md", {"api.call": 2500}))
 ```
 
 The input schema to give the model:
@@ -59,7 +59,7 @@ The input schema to give the model:
   "input_schema": {
     "type": "object",
     "properties": {
-      "seller": { "type": "string", "description": "The seller's origin, such as https://pricebook.stellarminds.ai" },
+      "seller": { "type": "string", "description": "The seller's origin, such as https://www.pricebook.md" },
       "items": {
         "type": "object",
         "description": "Item id to quantity, such as {\"api.call\": 2500}",
@@ -88,7 +88,7 @@ Each quote is saved in its own folder, named by the start of its receipt fingerp
 with the folder's path:
 
 ```console
-pricebook check quotes/<folder> --origin https://pricebook.stellarminds.ai
+pricebook check quotes/<folder> --origin https://www.pricebook.md
 ```
 
 Send `receipt_digest` with the payment or the order, so the other side can find and check the

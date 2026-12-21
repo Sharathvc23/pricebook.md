@@ -25,8 +25,8 @@ fingerprint. The rest is free Markdown and has no effect on any price.
 ```text
 ---
 pricebook_spec: "pricebook.md/0.1"
-pricebook_url: "https://pricebook.stellarminds.ai/.well-known/pricebook.json"
-pricebook_digest: "sha256:c640c0e4b7595e95717ba431f00254406c20451ba0e53d11c6ed05ca0a405423"
+pricebook_url: "https://www.pricebook.md/.well-known/pricebook.json"
+pricebook_digest: "sha256:7f0eb03f20b7a6bfaa5c99a363417cfb16913c22834aeae3fec4bf46f291e26b"
 ---
 
 # Sample Seller pricebook
@@ -45,7 +45,7 @@ form, one exact sequence of bytes, so the same body always has the same fingerpr
 {
   "pricebook": {
     "spec": "pricebook.md/0.1",
-    "seller": { "origin": "https://pricebook.stellarminds.ai", "name": "Sample Seller" },
+    "seller": { "origin": "https://www.pricebook.md", "name": "Sample Seller" },
     "serial": 1,
     "valid_from": "2026-12-01T00:00:00Z",
     "valid_until": "2028-01-01T00:00:00Z",
@@ -58,7 +58,7 @@ form, one exact sequence of bytes, so the same body always has the same fingerpr
     "entitlements": [ ... ]
   },
   "signatures": [
-    { "alg": "Ed25519", "key_id": "aWmEiHSmv55szO3QAAJcFZd8ZN0hZywpflUenGYmu1Y", "sig": "5_O2Kjj6..." }
+    { "alg": "Ed25519", "key_id": "-I17djzxz7LQuRS37gb-9nv6GCNk5D5JB1Cwkt9kQ2o", "sig": "MnGW_tXI..." }
   ]
 }
 ```
@@ -75,7 +75,7 @@ The seller's public keys, as a JWK Set. A key's id is computed from the key, nev
 ```json
 {
   "keys": [
-    { "kty": "OKP", "crv": "Ed25519", "x": "XGzD2hPxiSbxSy51k-iy9_hVESWW6lVzhrZg-oODGhk" }
+    { "kty": "OKP", "crv": "Ed25519", "x": "j4YXr15oZAQvjjePWd8NjcZQUUyxjgEIJ8kTdv9YtYE" }
   ]
 }
 ```
@@ -91,7 +91,7 @@ nonce that makes the request unique.
 ```json
 {
   "spec": "pricebook.md/0.1",
-  "pricebook_digest": "sha256:c640c0e4b7595e95717ba431f00254406c20451ba0e53d11c6ed05ca0a405423",
+  "pricebook_digest": "sha256:7f0eb03f20b7a6bfaa5c99a363417cfb16913c22834aeae3fec4bf46f291e26b",
   "asset": "USD",
   "evaluated_at": "2026-12-21T22:33:44Z",
   "nonce": "1VXdnVRZbPd9I3DYTZlvlA",
@@ -115,7 +115,7 @@ from by digest, and every line, band and discount:
   "reason": "ok",
   "pricebook_digest": "sha256:c640c0e4...",
   "request_digest": "sha256:853775f0...",
-  "seller_origin": "https://pricebook.stellarminds.ai",
+  "seller_origin": "https://www.pricebook.md",
   "serial": 1,
   "asset": { "code": "USD", "scale": 2 },
   "mode": "final",

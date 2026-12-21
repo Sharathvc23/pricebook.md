@@ -14,4 +14,4 @@ The first public draft.
 - Three implementations that agree byte for byte: Python with the `pricebook` command,
   JavaScript for Node.js, and an independent implementation in Go.
 - Documentation in `docs/`, run by CI as written, and a sample seller at
-  `https://pricebook.stellarminds.ai`.
+  `https://www.pricebook.md`.

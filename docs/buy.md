@@ -7,7 +7,7 @@ order. The result is a receipt that anyone can recompute.
 **At the end you will have** a quote for 2,500 API calls from a live seller, a folder holding
 the five files behind it, and a command that proves it still holds.
 
-This page uses the sample seller at `https://pricebook.stellarminds.ai`. Its prices are real
+This page uses the sample seller at `https://www.pricebook.md`. Its prices are real
 and signed, and nothing there is for sale, so you can try anything.
 
 ## Install
@@ -28,13 +28,13 @@ npm install ./pricebook.md/js
 ## 1. Ask for a quote
 
 ```sh
-pricebook quote https://pricebook.stellarminds.ai api.call=2500 --explain
+pricebook quote https://www.pricebook.md api.call=2500 --explain
 ```
 
 ```python
 from pricebook.fetch import fetch_quote
 
-quote = fetch_quote("https://pricebook.stellarminds.ai", {"api.call": 2500})
+quote = fetch_quote("https://www.pricebook.md", {"api.call": 2500})
 if not quote.ok:
     raise SystemExit(quote.reason)
 print(quote.total_text)        # 12.50 USD
@@ -44,7 +44,7 @@ print(quote.receipt_digest)    # sha256:...
 ```js
 import { fetchQuote } from 'pricebook-md';
 
-const quote = await fetchQuote('https://pricebook.stellarminds.ai', { 'api.call': 2500 });
+const quote = await fetchQuote('https://www.pricebook.md', { 'api.call': 2500 });
 if (!quote.ok) throw new Error(quote.reason);
 console.log(quote.total);          // "1250", in cents
 console.log(quote.receiptDigest);  // sha256:...
@@ -53,8 +53,8 @@ console.log(quote.receiptDigest);  // sha256:...
 The command prints:
 
 ```output
-verified https://pricebook.stellarminds.ai: serial 1 (first), matches its PRICEBOOK.md
-Sample Seller (https://pricebook.stellarminds.ai), pricebook serial 1, prices in USD
+verified https://www.pricebook.md: serial 1 (first), matches its PRICEBOOK.md
+Sample Seller (https://www.pricebook.md), pricebook serial 1, prices in USD
   api.call  2,500 call at 0.005 USD/call  12.50
   Total                                   12.50 USD
 Quote (final) good from ... until ...
@@ -72,7 +72,7 @@ into a number.
 ## 2. If something is wrong, the message says what to do
 
 ```console
-$ pricebook quote https://pricebook.stellarminds.ai api.cal=1
+$ pricebook quote https://www.pricebook.md api.cal=1
 error: the pricebook has no item `api.cal`
   hint: did you mean `api.call`?
 ```
@@ -91,8 +91,8 @@ verifies but cannot price this order, for example because it has expired, does n
 set, `PRICEBOOK.md`, the request and the receipt.
 
 ```sh
-pricebook quote https://pricebook.stellarminds.ai api.call=2500 --save order
-pricebook check order --origin https://pricebook.stellarminds.ai
+pricebook quote https://www.pricebook.md api.call=2500 --save order
+pricebook check order --origin https://www.pricebook.md
 ```
 
 ```output
@@ -121,4 +121,4 @@ All options are in the [command line reference](cli.md).
 
 - [Check a receipt someone hands you](check.md)
 - [Give your agent a quote tool](agent-tool.md)
-- [Open this quote in the playground](https://pricebook.stellarminds.ai/playground/?site=https://pricebook.stellarminds.ai)
+- [Open this quote in the playground](https://www.pricebook.md/playground/?site=https://www.pricebook.md)

@@ -41,7 +41,7 @@ Everything else works offline, on files you already have. This recomputes a save
 hand, which is what `pricebook check` does. First save one:
 
 ```sh
-pricebook quote https://pricebook.stellarminds.ai api.call=2500 --save order
+pricebook quote https://www.pricebook.md api.call=2500 --save order
 ```
 
 Then, in the folder that holds `order/`:
@@ -57,7 +57,7 @@ result = verify_file(
     (folder / "pricebook.json").read_bytes(),
     (folder / "pricebook-keys.json").read_bytes(),
     pin,
-    "https://pricebook.stellarminds.ai",
+    "https://www.pricebook.md",
 )
 if result["result"] != "verified":
     raise SystemExit(result["reason"])
@@ -73,7 +73,7 @@ import { canonicalize, evaluate, parsePin, strictParse, verifyFile } from 'price
 
 const read = (name) => readFile(`order/${name}`);
 const pin = parsePin(await read('PRICEBOOK.md')).digest;
-const result = verifyFile(await read('pricebook.json'), await read('pricebook-keys.json'), pin, 'https://pricebook.stellarminds.ai');
+const result = verifyFile(await read('pricebook.json'), await read('pricebook-keys.json'), pin, 'https://www.pricebook.md');
 if (result.result !== 'verified') throw new Error(result.reason);
 const receipt = evaluate(result.pricebook, strictParse(await read('request.json')));
 const saved = (await read('receipt.json')).toString('utf8').replace(/[\r\n]+$/, '');
@@ -106,7 +106,7 @@ func main() {
 	if refusal != nil {
 		panic(refusal)
 	}
-	origin := "https://pricebook.stellarminds.ai"
+	origin := "https://www.pricebook.md"
 	if _, refusal := pricebook.Verify(file, keys, &origin, &pin.Digest); refusal != nil {
 		fmt.Println("refused:", refusal.Reason)
 		os.Exit(1)

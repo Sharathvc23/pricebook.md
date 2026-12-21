@@ -29,8 +29,8 @@ exit $status
 Try it with two saved quotes from the sample seller:
 
 ```sh
-pricebook quote https://pricebook.stellarminds.ai api.call=2500 --save receipts/calls
-pricebook quote https://pricebook.stellarminds.ai support.priority=1 --save receipts/support
+pricebook quote https://www.pricebook.md api.call=2500 --save receipts/calls
+pricebook quote https://www.pricebook.md support.priority=1 --save receipts/support
 sh check-receipts.sh
 ```
 

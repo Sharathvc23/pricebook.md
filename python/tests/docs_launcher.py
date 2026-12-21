@@ -1,11 +1,11 @@
 """Run the pricebook command, or a snippet, with the documentation's sample seller offline.
 
-The pages in docs/ quote against https://pricebook.stellarminds.ai, the sample seller the
+The pages in docs/ quote against https://www.pricebook.md, the sample seller the
 website serves from examples/sample-seller/site. Here that origin is answered from those files
 through the same fetch code and the same checks; every other https address is refused, so a
 test can never reach the network.
 
-    python docs_launcher.py quote https://pricebook.stellarminds.ai api.call=1
+    python docs_launcher.py quote https://www.pricebook.md api.call=1
     python docs_launcher.py --snippet file.py
 """
 
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SAMPLE_ORIGIN = "https://pricebook.stellarminds.ai"
+SAMPLE_ORIGIN = "https://www.pricebook.md"
 SAMPLE_SITE = ROOT / "examples" / "sample-seller" / "site"
 
 sys.path.insert(0, str(ROOT / "python"))

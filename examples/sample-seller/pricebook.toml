@@ -1,4 +1,4 @@
-# The sample price list served at https://pricebook.stellarminds.ai so anyone can try
+# The sample price list served at https://www.pricebook.md so anyone can try
 # pricebook.md against a live seller. Nothing here is for sale: a quote is real and checkable,
 # but there is no checkout.
 #
@@ -7,7 +7,7 @@
 # Amounts are written the way you would say them. They are read digit by digit, never as
 # binary floating point, so "0.005" is exactly five thousandths.
 
-seller = "https://pricebook.stellarminds.ai"        # the https origin you publish from
+seller = "https://www.pricebook.md"        # the https origin you publish from
 name = "Sample Seller"
 
 asset = "USD"              # what prices are in

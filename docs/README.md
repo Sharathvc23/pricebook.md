@@ -1,11 +1,11 @@
 # pricebook.md documentation
 
-Read these pages online at <https://pricebook.stellarminds.ai/docs/>, where you can also
+Read these pages online at <https://www.pricebook.md/docs/>, where you can also
 try every example in your browser. This file is the table of contents: the website builds its
 navigation from it, and a test checks that every page in this folder is listed here.
 
 Every command on these pages is run by CI, against the live sample seller at
-`https://pricebook.stellarminds.ai` or against files the page has just written, and the
+`https://www.pricebook.md` or against files the page has just written, and the
 output shown is compared with what the command prints. A page that stops working fails the
 build.
 

@@ -29,7 +29,7 @@ The first million tokens of a billing period cost 0.50 per thousand, the next ni
 used this period already: its **prior usage**.
 
 ```sh
-pricebook quote https://pricebook.stellarminds.ai tokens=1500000 --prior tokens=800000 --explain
+pricebook quote https://www.pricebook.md tokens=1500000 --prior tokens=800000 --explain
 ```
 
 ```output
@@ -52,8 +52,8 @@ So `check` lists a graduated line under `outstanding` until the seller's figure 
 seller checks a receipt before accepting it by giving its own count with `--prior`:
 
 ```sh
-pricebook quote https://pricebook.stellarminds.ai tokens=1500000 --prior tokens=800000 --save usage
-pricebook check usage --origin https://pricebook.stellarminds.ai --prior tokens=800000
+pricebook quote https://www.pricebook.md tokens=1500000 --prior tokens=800000 --save usage
+pricebook check usage --origin https://www.pricebook.md --prior tokens=800000
 ```
 
 ```output
@@ -63,7 +63,7 @@ holds: 555.00 USD, final
 With a different count, the price differs and the receipt fails:
 
 ```console
-$ pricebook check usage --origin https://pricebook.stellarminds.ai --prior tokens=900000
+$ pricebook check usage --origin https://www.pricebook.md --prior tokens=900000
 {...,"failed_step":6,...,"problem":"prior usage of tokens: the receipt states 800000, the seller's figure is 900000, which prices the line at 54000, not 55500 (SPEC.md 9.6)",...}
 ```
 

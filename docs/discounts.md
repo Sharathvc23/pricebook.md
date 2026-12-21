@@ -31,7 +31,7 @@ seller says what evidence it accepts.
 ```sh
 printf '{"partner":"example-co"}' > evidence.json
 EVIDENCE="sha256:$(shasum -a 256 evidence.json | cut -d' ' -f1)"
-pricebook quote https://pricebook.stellarminds.ai api.call=2500 --claim "partner=$EVIDENCE" --explain
+pricebook quote https://www.pricebook.md api.call=2500 --claim "partner=$EVIDENCE" --explain
 ```
 
 ```output
@@ -50,11 +50,11 @@ partner, so `check` lists the claim under `outstanding` and the result is `incom
 status 3:
 
 ```sh
-pricebook quote https://pricebook.stellarminds.ai api.call=2500 --claim "partner=$EVIDENCE" --save claimed
+pricebook quote https://www.pricebook.md api.call=2500 --claim "partner=$EVIDENCE" --save claimed
 ```
 
 ```console
-$ pricebook check claimed --origin https://pricebook.stellarminds.ai
+$ pricebook check claimed --origin https://www.pricebook.md
 {...,"outstanding":[{"check":"entitlement_evidence","entitlement":"partner","proof_digest":"sha256:..."}],...,"result":"incomplete",...}
 incomplete: 10.62 USD, final
 ```

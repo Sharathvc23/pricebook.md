@@ -1,6 +1,6 @@
 # Sample seller
 
-The price list served at <https://pricebook.stellarminds.ai>, so that anyone can try
+The price list served at <https://www.pricebook.md>, so that anyone can try
 pricebook.md against a live seller. Every quote command in [`docs/`](../../docs/) uses it.
 Nothing here is for sale: quotes are real and can be checked, but there is no checkout.
 
