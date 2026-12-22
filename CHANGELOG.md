@@ -13,5 +13,6 @@ The first public draft.
   for implementations in any language.
 - Three implementations that agree byte for byte: Python with the `pricebook` command,
   JavaScript for Node.js, and an independent implementation in Go.
+- The Python package, `pricebook-md` 0.1.0, for Python 3.11 to 3.13.
 - Documentation in `docs/`, whose examples CI runs as written, and a sample seller at
   `https://www.pricebook.md`.

@@ -26,7 +26,7 @@ from .pin import parse_pin
 from .prior import check_prior_usage
 from .reasons import REASONS, closest, diagnose, explain, render_reasons_markdown
 from .render import format_amount, render_markdown, render_receipt
-from .schema import _Fail, format_time, parse_time, validate_file, validate_pricebook, validate_request
+from .schema import SPEC, _Fail, format_time, parse_time, validate_file, validate_pricebook, validate_request
 from .verify import sign_pricebook, verify_file
 
 SOURCE = "pricebook.toml"
@@ -613,6 +613,9 @@ def _parser() -> argparse.ArgumentParser:
         description="Publish a signed price list, or get a quote you can prove. Spec pricebook.md/0.1.",
         epilog="Start here: pricebook init (to sell), or pricebook quote https://seller.example item=1 (to buy).",
     )
+    from . import __version__
+
+    parser.add_argument("--version", action="version", version=f"pricebook {__version__} (spec {SPEC})")
     commands = parser.add_subparsers(dest="command", required=True, metavar="command")
 
     def verification(sub: argparse.ArgumentParser, keys_required: bool) -> None:

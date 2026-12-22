@@ -1,20 +1,39 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "pricebook-md"
 version = "0.1.0"
-description = "Reference implementation of pricebook.md: signed pricebooks and recomputable quote receipts"
+description = "Reference implementation of pricebook.md: signed price lists and quote receipts anyone can recompute"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "StellarMinds.ai" }]
+keywords = ["pricing", "price list", "quote", "receipt", "ai agents", "ed25519", "signed json"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial",
+    "Topic :: Security :: Cryptography",
+    "Typing :: Typed",
+]
 dependencies = ["cryptography>=42"]
 
 [project.urls]
-Homepage = "https://github.com/Sharathvc23/pricebook.md"
-Specification = "https://github.com/Sharathvc23/pricebook.md/blob/main/SPEC.md"
+Homepage = "https://www.pricebook.md"
+Documentation = "https://www.pricebook.md/docs/"
+Specification = "https://www.pricebook.md/spec/"
+Source = "https://github.com/Sharathvc23/pricebook.md"
+Changelog = "https://github.com/Sharathvc23/pricebook.md/blob/main/CHANGELOG.md"
 Issues = "https://github.com/Sharathvc23/pricebook.md/issues"
 
 [project.optional-dependencies]
@@ -25,6 +44,9 @@ pricebook = "pricebook.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["pricebook*"]
+
+[tool.setuptools.package-data]
+pricebook = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

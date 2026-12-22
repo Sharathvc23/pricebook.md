@@ -1,0 +1,3 @@
+# The tests need the whole repository (vectors, docs, examples), so the source download
+# leaves them out; run them from a clone.
+prune tests

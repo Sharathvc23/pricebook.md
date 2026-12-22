@@ -1,0 +1,110 @@
+name: release
+
+# Builds the Python package, tests the built wheel, and uploads it with PyPI trusted
+# publishing, so no token is stored anywhere.
+#
+# Run this workflow by hand (Actions > release > Run workflow) to upload to TestPyPI.
+# Publish a GitHub release whose tag is python-v<version>, for example python-v0.1.0,
+# to upload that version to PyPI. The tag must match the version in python/pyproject.toml.
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'python-v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: The tag names the version being built
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(python -c "import tomllib; print(tomllib.load(open('python/pyproject.toml', 'rb'))['project']['version'])")
+          if [ "$TAG" != "python-v$version" ]; then
+            echo "the tag $TAG does not match python/pyproject.toml, which says $version"
+            exit 1
+          fi
+      - run: pip install build twine
+      - run: python -m build python --outdir dist
+      - run: twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      # Node runs the JavaScript snippet in QUICKSTART.md, which the Python suite executes.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      # Without the source, every test, the conformance adapter included, imports the wheel.
+      - run: rm -rf python/pricebook
+      - run: pip install dist/*.whl "pytest>=8" "jsonschema>=4.18"
+      - run: python -m pytest python/tests -q -p no:cacheprovider
+      - name: The installed command works from a clean folder
+        run: |
+          cd "$RUNNER_TEMP"
+          pricebook --version
+          pricebook init --seller https://ci.example --name CI
+          pricebook build
+          pricebook quote https://ci.example api.call=1000 --from-dir site --save order --explain
+          pricebook check order --origin https://ci.example
+
+  testpypi:
+    if: github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/pricebook-md
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  pypi:
+    if: github.event_name == 'release'
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pricebook-md
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
