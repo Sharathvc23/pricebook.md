@@ -223,4 +223,4 @@ and [`SECURITY.md`](SECURITY.md) how to report a vulnerability privately.
 
 ## License
 
-MIT. Copyright (c) 2026 StellarMinds.ai. See [`LICENSE`](LICENSE).
+MIT license. Copyright (c) 2026 StellarMinds.ai. See [`LICENSE`](LICENSE).
