@@ -149,9 +149,9 @@ func minBig(a, b *big.Int) *big.Int {
 
 // grossLine implements SPEC 8.3. It fills the receipt line and returns the
 // gross amount, or a rejection reason.
-func grossLine(it *Item, ln reqLine, mode string, out *Value) (*big.Int, string) {
+func grossLine(it *Item, ln reqLine, mode string, usage bool, out *Value) (*big.Int, string) {
 	// 1
-	if ln.Prior != nil && it.Model != "graduated" {
+	if ln.Prior != nil && (!usage || it.Model != "graduated") {
 		return nil, "prior_quantity_not_applicable"
 	}
 	// 2
@@ -207,7 +207,9 @@ func grossLine(it *Item, ln reqLine, mode string, out *Value) (*big.Int, string)
 				lower = bd.UpTo
 			}
 		}
-		out.set("prior_quantity", Str(s.String()))
+		if usage {
+			out.set("prior_quantity", Str(s.String()))
+		}
 	case "volume":
 		if b.Sign() != 0 {
 			last := it.Bands[len(it.Bands)-1]
@@ -309,7 +311,7 @@ func Evaluate(bodyV, reqV *Value) (*Value, *Refusal) {
 		}
 		seen[ln.Item] = true
 		out := obj("item", Str(it.ID), "model", Str(it.Model), "quantity", Str(ln.QtyStr))
-		gross, reason := grossLine(it, ln, req.Mode, out)
+		gross, reason := grossLine(it, ln, req.Mode, body.Usage, out)
 		if reason != "" {
 			return reject(reason)
 		}
@@ -327,6 +329,11 @@ func Evaluate(bodyV, reqV *Value) (*Value, *Refusal) {
 		}
 		discount := roundHalfUp(new(big.Int).Mul(gross, big.NewInt(bps)), big.NewInt(10000))
 		net := new(big.Int).Sub(gross, discount)
+		// No line nets below its minimum charge; gross >= MinCharge, so discount >= 0.
+		if it.MinCharge != nil && net.Cmp(it.MinCharge) < 0 {
+			net = new(big.Int).Set(it.MinCharge)
+			discount = new(big.Int).Sub(gross, net)
+		}
 		if entID != "" {
 			out.set("entitlement", Str(entID))
 		}

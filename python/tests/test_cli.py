@@ -89,7 +89,7 @@ def test_rejected_quote_exits_nonzero(published, capsys):
 
 
 def test_malformed_request_is_a_refusal_not_a_receipt(published, capsys):
-    (published / "request.json").write_text('{"spec": "pricebook.md/0.1", "lines": [{"item": "priority.tx", "quantity": 1}]}')
+    (published / "request.json").write_text('{"spec": "pricebook.md/0.2", "lines": [{"item": "priority.tx", "quantity": 1}]}')
     assert main(["quote", str(published / "pricebook.json"), str(published / "request.json"), "--keys", str(published / "keys.json")]) == 1
     captured = capsys.readouterr()
     assert captured.out == "" and "request_invalid" in captured.err

@@ -49,7 +49,7 @@ func refused(r *pb.Refusal) reply { return reply{"ok": false, "reason": r.Reason
 func handle(req *pb.Value) reply {
 	switch str(req, "op") {
 	case "hello":
-		return reply{"name": "pricebook.md/go", "spec": "pricebook.md/0.1"}
+		return reply{"name": "pricebook.md/go", "spec": "pricebook.md/0.2"}
 	case "parse":
 		in := unb64(req, "bytes_b64")
 		parse := pb.Parse
@@ -71,9 +71,9 @@ func handle(req *pb.Value) reply {
 		var res *pb.Verified
 		var r *pb.Refusal
 		if req.Get("keys_b64") != nil {
-			res, r = pb.Verify(unb64(req, "file_b64"), unb64(req, "keys_b64"), optStr(req, "origin"), optStr(req, "pin"))
+			res, r = pb.Verify(unb64(req, "file_b64"), unb64(req, "keys_b64"), optStr(req, "origin"), optStr(req, "book"), optStr(req, "pin"))
 		} else {
-			res, r = pb.VerifyParsed(unb64(req, "file_b64"), req.Get("keys"), optStr(req, "origin"), optStr(req, "pin"))
+			res, r = pb.VerifyParsed(unb64(req, "file_b64"), req.Get("keys"), optStr(req, "origin"), optStr(req, "book"), optStr(req, "pin"))
 		}
 		if r != nil {
 			return refused(r)

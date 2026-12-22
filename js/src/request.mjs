@@ -72,6 +72,12 @@ export function buildRequest(pricebook, lines, { mode = 'final', claims = null, 
     }
     const line = { item, quantity: quantity(count, `item \`${item}\``) };
     if (remaining.has(item)) {
+      if (!(pricebook.profiles ?? []).includes('usage')) {
+        throw new ToolError(
+          `prior usage was given for \`${item}\`, but this pricebook does not count usage`,
+          'its tiers apply within one order; prior usage needs a pricebook with the usage profile (SPEC.md 4.9)',
+        );
+      }
       line.prior_quantity = quantity(remaining.get(item), `prior quantity of \`${item}\``);
       remaining.delete(item);
     }

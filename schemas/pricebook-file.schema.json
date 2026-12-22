@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://pricebook.md/schemas/0.1/pricebook-file.schema.json",
-  "title": "pricebook.md/0.1 signed pricebook file",
+  "title": "pricebook.md/0.2 signed pricebook file",
   "description": "Informative. SPEC.md and the conformance vectors are normative. JSON Schema cannot state every rule (strict parsing, canonical bytes, cross-member rules); a document that passes this schema can still be refused.",
   "type": "object",
   "additionalProperties": false,

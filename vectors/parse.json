@@ -1,6 +1,6 @@
 {
   "suite": "parse",
-  "spec": "pricebook.md/0.1",
+  "spec": "pricebook.md/0.2",
   "cases": [
     {
       "id": "canonical-object",

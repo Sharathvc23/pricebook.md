@@ -9,6 +9,7 @@ import {
   FetchError,
   PricebookError,
   ToolError,
+  bookPath,
   buildRequest,
   canonicalize,
   checkOrigin,
@@ -161,4 +162,31 @@ test('directoryFetch serves a site folder laid out as it will be uploaded', asyn
   const fetched = await fetchPricebook(ORIGIN, { fetch: directoryFetch(ORIGIN, site) });
   assert.equal(fetched.pinned, true);
   assert.equal(fetched.pricebook.serial, 1);
+});
+
+test('each book is fetched from its own path, and a book served at another book\'s path is refused', async () => {
+  const files = { ...FILES, '/.well-known/pricebook/usdc.json': FILES['/.well-known/pricebook.json'] };
+  const fetched = await fetchPricebook(ORIGIN, { fetch: fakeFetch(files) });
+  assert.equal(fetched.book, 'default');
+  const asked = fakeFetch(files);
+  assert.equal(await reasonOf(fetchPricebook(ORIGIN, { book: 'usdc', fetch: asked })), 'book_mismatch');
+  assert.ok(asked.asked.includes(`${ORIGIN}/.well-known/pricebook/usdc.json`));
+  assert.ok(!asked.asked.includes(`${ORIGIN}/PRICEBOOK.md`), 'the pin covers the default book only');
+  assert.throws(() => bookPath('USDC'), ToolError);
+  assert.equal(bookPath(), '/.well-known/pricebook.json');
+});
+
+test('min_serial in the key set withdraws the default book, and a malformed one is keys_invalid', async () => {
+  const keys = JSON.parse(FILES['/.well-known/pricebook-keys.json'].toString());
+  const serve = (minSerial) => fakeFetch({ ...FILES, '/.well-known/pricebook-keys.json': Buffer.from(JSON.stringify({ ...keys, min_serial: minSerial })) });
+  assert.equal(await reasonOf(fetchPricebook(ORIGIN, { fetch: serve({ default: 2 }) })), 'serial_revoked');
+  assert.equal((await fetchPricebook(ORIGIN, { fetch: serve({ default: 1, usdc: 9 }) })).pricebook.serial, 1);
+  assert.equal(await reasonOf(fetchPricebook(ORIGIN, { fetch: serve({ default: '2' }) })), 'keys_invalid');
+});
+
+test('prior usage needs a pricebook with the usage profile', () => {
+  const { profiles, ...perOrder } = body;
+  assert.deepEqual(profiles, ['usage']);
+  assert.throws(() => buildRequest(perOrder, { 'attest.call': 5 }, { prior: { 'attest.call': 1 } }), ToolError);
+  assert.equal(buildRequest(body, { 'attest.call': 5 }, { prior: { 'attest.call': 1 } }).lines[0].prior_quantity, '1');
 });

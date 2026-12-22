@@ -37,4 +37,4 @@ vulnerabilities, but a better design for any of them is welcome as an ordinary i
 
 ## Supported versions
 
-Only the latest draft, `pricebook.md/0.1`, and the code on the `main` branch are supported.
+Only the latest draft, `pricebook.md/0.2`, and the code on the `main` branch are supported.

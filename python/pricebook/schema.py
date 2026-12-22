@@ -14,7 +14,7 @@ from typing import Any
 from .canonical import MAX_SAFE_INTEGER
 from .errors import PricebookError
 
-SPEC = "pricebook.md/0.1"
+SPEC = "pricebook.md/0.2"
 
 _ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")
 _AMOUNT = re.compile(r"0|[1-9][0-9]{0,29}")
@@ -30,6 +30,7 @@ _NONCE = re.compile(r"[A-Za-z0-9_-]{22,86}")
 _KEY_ID = re.compile(r"[A-Za-z0-9_-]{43}")
 _ALG = re.compile(r"[A-Za-z0-9-]{1,32}")
 _SIG = re.compile(r"[A-Za-z0-9_-]{1,131072}")
+_BOOK = re.compile(r"[a-z0-9][a-z0-9-]{0,31}")
 
 MODELS = ("fixed", "per_unit", "graduated", "volume")
 MAX_ITEMS = 1024
@@ -38,6 +39,9 @@ MAX_ENTITLEMENTS = 64
 MAX_LINES = 256
 MAX_SIGNATURES = 8
 MAX_TTL_SECONDS = 2_592_000
+MAX_PROFILES = 8
+PROFILES = ("usage",)
+DEFAULT_BOOK = "default"
 
 
 class _Fail(Exception):
@@ -168,7 +172,7 @@ def _body(body: Any) -> None:
         body,
         "pricebook",
         ("spec", "seller", "serial", "valid_from", "valid_until", "quote_ttl_seconds", "asset", "items"),
-        ("previous", "entitlements", "extensions"),
+        ("previous", "entitlements", "extensions", "book", "profiles"),
     )
     if body["spec"] != SPEC:
         _fail("spec: not the version string")
@@ -218,10 +222,36 @@ def _body(body: Any) -> None:
             _text(entitlement["description"], f"{where}.description", 500)
     if "extensions" in body and not isinstance(body["extensions"], dict):
         _fail("extensions: not an object")
+    if "book" in body:
+        if _match(body["book"], _BOOK, "book") == DEFAULT_BOOK:
+            _fail("book: the default book is written by leaving book out")
+    if "profiles" in body:
+        named: set[str] = set()
+        for profile in _list(body["profiles"], "profiles", 1, MAX_PROFILES):
+            if profile not in PROFILES or profile in named:
+                _fail("profiles: unknown or repeated profile")
+            named.add(profile)
+
+
+def book_of(body: dict[str, Any]) -> str:
+    """The book a valid body belongs to (SPEC.md 4.8): its ``book``, or ``default``."""
+    book = body.get("book", DEFAULT_BOOK)
+    assert isinstance(book, str)
+    return book
+
+
+def has_profile(body: dict[str, Any], profile: str) -> bool:
+    """Whether a valid body uses ``profile`` (SPEC.md 4.9)."""
+    return profile in body.get("profiles", [])
+
+
+def is_book_name(value: Any) -> bool:
+    """Whether ``value`` names a book: ``default``, or a ``book`` a body may carry (SPEC.md 4.8)."""
+    return isinstance(value, str) and _BOOK.fullmatch(value) is not None
 
 
 def validate_pricebook(body: Any) -> None:
-    """Raise ``unsupported_spec`` or ``schema_invalid`` unless ``body`` is a valid v0.1 pricebook."""
+    """Raise ``unsupported_spec`` or ``schema_invalid`` unless ``body`` is a valid pricebook of this version."""
     if isinstance(body, dict) and isinstance(body.get("spec"), str) and body["spec"] != SPEC:
         raise PricebookError("unsupported_spec", body["spec"][:64])
     try:
@@ -246,7 +276,7 @@ def validate_file(document: Any) -> None:
 
 
 def validate_request(request: Any) -> None:
-    """Raise ``request_invalid`` unless ``request`` is a valid v0.1 quote request."""
+    """Raise ``request_invalid`` unless ``request`` is a valid quote request of this version."""
     try:
         _obj(
             request,

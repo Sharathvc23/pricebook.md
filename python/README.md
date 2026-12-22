@@ -1,7 +1,7 @@
 # pricebook-md
 
 The reference implementation of [pricebook.md](https://www.pricebook.md), spec
-`pricebook.md/0.1`. A seller publishes a signed price list at a fixed address; anyone can get a
+`pricebook.md/0.2`. A seller publishes a signed price list at a fixed address; anyone can get a
 quote from it and later recompute that quote to check it. This package is the Python library
 and the `pricebook` command. Python 3.11 or later.
 

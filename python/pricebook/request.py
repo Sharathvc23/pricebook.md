@@ -64,6 +64,11 @@ def build_request(
             raise ToolError(f"the pricebook has no item `{item}`", f"did you mean `{guess}`?" if guess else "it has: " + ", ".join(sorted(items)))
         line = {"item": item, "quantity": _quantity(quantity, f"item `{item}`")}
         if item in prior:
+            if "usage" not in pricebook.get("profiles", []):
+                raise ToolError(
+                    f"prior usage was given for `{item}`, but this pricebook does not count usage",
+                    "its tiers apply within one order; prior usage needs a pricebook with the usage profile (SPEC.md 4.9)",
+                )
             line["prior_quantity"] = _quantity(prior.pop(item), f"prior quantity of `{item}`")
         out_lines.append(line)
     if prior:

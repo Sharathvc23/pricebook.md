@@ -1,16 +1,19 @@
 {
   "suite": "schema",
-  "spec": "pricebook.md/0.1",
+  "spec": "pricebook.md/0.2",
   "cases": [
     {
       "id": "valid-base",
       "description": "The pricebook used by the evaluation vectors.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -154,18 +157,21 @@
       },
       "expect": {
         "ok": true,
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a"
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde"
       }
     },
     {
       "id": "valid-first-serial",
       "description": "Serial 1 has no previous digest.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 1,
         "valid_from": "2026-10-01T00:00:00Z",
         "valid_until": "2026-10-08T00:00:00Z",
@@ -308,18 +314,21 @@
       },
       "expect": {
         "ok": true,
-        "pricebook_digest": "sha256:f76df5e20d0daa746d56ef55d9cbde2d337215c546110029b1d0dd6638ae1a0e"
+        "pricebook_digest": "sha256:f1588b038e9a743958b29ebcca74fffda0593fabee3b4650023bfe8a64ba8283"
       }
     },
     {
       "id": "valid-extensions",
       "description": "The extensions object is signed and otherwise ignored.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -469,18 +478,21 @@
       },
       "expect": {
         "ok": true,
-        "pricebook_digest": "sha256:2e89889a0924cf02b9a93b97d63ba2794a81d0ab58e8f09e9e06b4f841ddb593"
+        "pricebook_digest": "sha256:285e4751cdfd688cd959a4b18730dca34b699e4d418b759dbd92cb412dd7d12a"
       }
     },
     {
       "id": "valid-no-entitlements",
       "description": "Entitlements are optional.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -598,7 +610,2223 @@
       },
       "expect": {
         "ok": true,
-        "pricebook_digest": "sha256:ba0ee8e1e8e6fd732a3a49b4e2ccb4042776fd23b9d0769193b62daeecc24c8d"
+        "pricebook_digest": "sha256:087fb1e6f17cad36a47ffe6170f2ac0a575181f2187aaf1027fda674b976529b"
+      }
+    },
+    {
+      "id": "valid-no-profiles",
+      "description": "profiles is optional. Without it the pricebook prices each request on its own.",
+      "pricebook": {
+        "spec": "pricebook.md/0.2",
+        "seller": {
+          "origin": "https://api.example.com",
+          "name": "Example Vendor"
+        },
+        "serial": 3,
+        "previous": "sha256:abababababababababababababababababababababababababababababababab",
+        "valid_from": "2026-10-01T00:00:00Z",
+        "valid_until": "2026-10-08T00:00:00Z",
+        "quote_ttl_seconds": 900,
+        "asset": {
+          "code": "USD",
+          "scale": 2
+        },
+        "items": [
+          {
+            "id": "attest.call",
+            "model": "graduated",
+            "unit": "call",
+            "per": "1000",
+            "bands": [
+              {
+                "up_to": "1000",
+                "amount": "500"
+              },
+              {
+                "up_to": "10000",
+                "amount": "350"
+              },
+              {
+                "up_to": null,
+                "amount": "200"
+              }
+            ]
+          },
+          {
+            "id": "sandbox.second",
+            "model": "per_unit",
+            "unit": "second",
+            "per": "100000",
+            "amount": "25",
+            "minimum_quantity": "60"
+          },
+          {
+            "id": "priority.tx",
+            "model": "fixed",
+            "amount": "25"
+          },
+          {
+            "id": "bulk.export",
+            "model": "volume",
+            "unit": "record",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "10"
+              },
+              {
+                "up_to": "1000",
+                "amount": "8"
+              },
+              {
+                "up_to": null,
+                "amount": "5"
+              }
+            ]
+          },
+          {
+            "id": "free.ping",
+            "model": "per_unit",
+            "per": "1",
+            "amount": "0"
+          },
+          {
+            "id": "retainer.month",
+            "model": "fixed",
+            "amount": "200000",
+            "period": "P1M"
+          },
+          {
+            "id": "sns.request",
+            "model": "per_unit",
+            "unit": "request",
+            "per": "1000000",
+            "amount": "50"
+          },
+          {
+            "id": "scan.page",
+            "model": "per_unit",
+            "unit": "page",
+            "per": "1",
+            "amount": "3",
+            "minimum_charge": "50",
+            "maximum_charge": "5000"
+          },
+          {
+            "id": "trial.call",
+            "model": "graduated",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "0"
+              }
+            ]
+          },
+          {
+            "id": "tiny.volume",
+            "model": "volume",
+            "per": "3",
+            "bands": [
+              {
+                "up_to": "10",
+                "amount": "1"
+              }
+            ]
+          }
+        ],
+        "entitlements": [
+          {
+            "id": "partner",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call",
+              "sandbox.second"
+            ],
+            "proof": "vc"
+          },
+          {
+            "id": "edu",
+            "discount_bps": 2500,
+            "items": [
+              "attest.call",
+              "bulk.export"
+            ]
+          },
+          {
+            "id": "launch",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "pricebook_digest": "sha256:9e6d9b426bd272e8bba4731c4d3093efb43197d64ee616f0de11529c5744ba22"
+      }
+    },
+    {
+      "id": "valid-book",
+      "description": "A named book.",
+      "pricebook": {
+        "spec": "pricebook.md/0.2",
+        "seller": {
+          "origin": "https://api.example.com",
+          "name": "Example Vendor"
+        },
+        "profiles": [
+          "usage"
+        ],
+        "serial": 3,
+        "previous": "sha256:abababababababababababababababababababababababababababababababab",
+        "valid_from": "2026-10-01T00:00:00Z",
+        "valid_until": "2026-10-08T00:00:00Z",
+        "quote_ttl_seconds": 900,
+        "asset": {
+          "code": "USD",
+          "scale": 2
+        },
+        "items": [
+          {
+            "id": "attest.call",
+            "model": "graduated",
+            "unit": "call",
+            "per": "1000",
+            "bands": [
+              {
+                "up_to": "1000",
+                "amount": "500"
+              },
+              {
+                "up_to": "10000",
+                "amount": "350"
+              },
+              {
+                "up_to": null,
+                "amount": "200"
+              }
+            ]
+          },
+          {
+            "id": "sandbox.second",
+            "model": "per_unit",
+            "unit": "second",
+            "per": "100000",
+            "amount": "25",
+            "minimum_quantity": "60"
+          },
+          {
+            "id": "priority.tx",
+            "model": "fixed",
+            "amount": "25"
+          },
+          {
+            "id": "bulk.export",
+            "model": "volume",
+            "unit": "record",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "10"
+              },
+              {
+                "up_to": "1000",
+                "amount": "8"
+              },
+              {
+                "up_to": null,
+                "amount": "5"
+              }
+            ]
+          },
+          {
+            "id": "free.ping",
+            "model": "per_unit",
+            "per": "1",
+            "amount": "0"
+          },
+          {
+            "id": "retainer.month",
+            "model": "fixed",
+            "amount": "200000",
+            "period": "P1M"
+          },
+          {
+            "id": "sns.request",
+            "model": "per_unit",
+            "unit": "request",
+            "per": "1000000",
+            "amount": "50"
+          },
+          {
+            "id": "scan.page",
+            "model": "per_unit",
+            "unit": "page",
+            "per": "1",
+            "amount": "3",
+            "minimum_charge": "50",
+            "maximum_charge": "5000"
+          },
+          {
+            "id": "trial.call",
+            "model": "graduated",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "0"
+              }
+            ]
+          },
+          {
+            "id": "tiny.volume",
+            "model": "volume",
+            "per": "3",
+            "bands": [
+              {
+                "up_to": "10",
+                "amount": "1"
+              }
+            ]
+          }
+        ],
+        "entitlements": [
+          {
+            "id": "partner",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call",
+              "sandbox.second"
+            ],
+            "proof": "vc"
+          },
+          {
+            "id": "edu",
+            "discount_bps": 2500,
+            "items": [
+              "attest.call",
+              "bulk.export"
+            ]
+          },
+          {
+            "id": "launch",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call"
+            ]
+          }
+        ],
+        "book": "usdc"
+      },
+      "expect": {
+        "ok": true,
+        "pricebook_digest": "sha256:9c911ad987fd573f2d92585dd08df6fe45b5280a5c501d43f7514ed4cd30aa89"
+      }
+    },
+    {
+      "id": "valid-book-longest",
+      "description": "A book name of 32 characters.",
+      "pricebook": {
+        "spec": "pricebook.md/0.2",
+        "seller": {
+          "origin": "https://api.example.com",
+          "name": "Example Vendor"
+        },
+        "profiles": [
+          "usage"
+        ],
+        "serial": 3,
+        "previous": "sha256:abababababababababababababababababababababababababababababababab",
+        "valid_from": "2026-10-01T00:00:00Z",
+        "valid_until": "2026-10-08T00:00:00Z",
+        "quote_ttl_seconds": 900,
+        "asset": {
+          "code": "USD",
+          "scale": 2
+        },
+        "items": [
+          {
+            "id": "attest.call",
+            "model": "graduated",
+            "unit": "call",
+            "per": "1000",
+            "bands": [
+              {
+                "up_to": "1000",
+                "amount": "500"
+              },
+              {
+                "up_to": "10000",
+                "amount": "350"
+              },
+              {
+                "up_to": null,
+                "amount": "200"
+              }
+            ]
+          },
+          {
+            "id": "sandbox.second",
+            "model": "per_unit",
+            "unit": "second",
+            "per": "100000",
+            "amount": "25",
+            "minimum_quantity": "60"
+          },
+          {
+            "id": "priority.tx",
+            "model": "fixed",
+            "amount": "25"
+          },
+          {
+            "id": "bulk.export",
+            "model": "volume",
+            "unit": "record",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "10"
+              },
+              {
+                "up_to": "1000",
+                "amount": "8"
+              },
+              {
+                "up_to": null,
+                "amount": "5"
+              }
+            ]
+          },
+          {
+            "id": "free.ping",
+            "model": "per_unit",
+            "per": "1",
+            "amount": "0"
+          },
+          {
+            "id": "retainer.month",
+            "model": "fixed",
+            "amount": "200000",
+            "period": "P1M"
+          },
+          {
+            "id": "sns.request",
+            "model": "per_unit",
+            "unit": "request",
+            "per": "1000000",
+            "amount": "50"
+          },
+          {
+            "id": "scan.page",
+            "model": "per_unit",
+            "unit": "page",
+            "per": "1",
+            "amount": "3",
+            "minimum_charge": "50",
+            "maximum_charge": "5000"
+          },
+          {
+            "id": "trial.call",
+            "model": "graduated",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "0"
+              }
+            ]
+          },
+          {
+            "id": "tiny.volume",
+            "model": "volume",
+            "per": "3",
+            "bands": [
+              {
+                "up_to": "10",
+                "amount": "1"
+              }
+            ]
+          }
+        ],
+        "entitlements": [
+          {
+            "id": "partner",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call",
+              "sandbox.second"
+            ],
+            "proof": "vc"
+          },
+          {
+            "id": "edu",
+            "discount_bps": 2500,
+            "items": [
+              "attest.call",
+              "bulk.export"
+            ]
+          },
+          {
+            "id": "launch",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call"
+            ]
+          }
+        ],
+        "book": "a-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0z"
+      },
+      "expect": {
+        "ok": true,
+        "pricebook_digest": "sha256:18436d07be004dee9271e30da21dcc57497722d46af1843ede58bc24e65de776"
+      }
+    },
+    {
+      "id": "book-named-default",
+      "description": "The default book is written by leaving book out, so one book has one spelling.",
+      "pricebook": {
+        "spec": "pricebook.md/0.2",
+        "seller": {
+          "origin": "https://api.example.com",
+          "name": "Example Vendor"
+        },
+        "profiles": [
+          "usage"
+        ],
+        "serial": 3,
+        "previous": "sha256:abababababababababababababababababababababababababababababababab",
+        "valid_from": "2026-10-01T00:00:00Z",
+        "valid_until": "2026-10-08T00:00:00Z",
+        "quote_ttl_seconds": 900,
+        "asset": {
+          "code": "USD",
+          "scale": 2
+        },
+        "items": [
+          {
+            "id": "attest.call",
+            "model": "graduated",
+            "unit": "call",
+            "per": "1000",
+            "bands": [
+              {
+                "up_to": "1000",
+                "amount": "500"
+              },
+              {
+                "up_to": "10000",
+                "amount": "350"
+              },
+              {
+                "up_to": null,
+                "amount": "200"
+              }
+            ]
+          },
+          {
+            "id": "sandbox.second",
+            "model": "per_unit",
+            "unit": "second",
+            "per": "100000",
+            "amount": "25",
+            "minimum_quantity": "60"
+          },
+          {
+            "id": "priority.tx",
+            "model": "fixed",
+            "amount": "25"
+          },
+          {
+            "id": "bulk.export",
+            "model": "volume",
+            "unit": "record",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "10"
+              },
+              {
+                "up_to": "1000",
+                "amount": "8"
+              },
+              {
+                "up_to": null,
+                "amount": "5"
+              }
+            ]
+          },
+          {
+            "id": "free.ping",
+            "model": "per_unit",
+            "per": "1",
+            "amount": "0"
+          },
+          {
+            "id": "retainer.month",
+            "model": "fixed",
+            "amount": "200000",
+            "period": "P1M"
+          },
+          {
+            "id": "sns.request",
+            "model": "per_unit",
+            "unit": "request",
+            "per": "1000000",
+            "amount": "50"
+          },
+          {
+            "id": "scan.page",
+            "model": "per_unit",
+            "unit": "page",
+            "per": "1",
+            "amount": "3",
+            "minimum_charge": "50",
+            "maximum_charge": "5000"
+          },
+          {
+            "id": "trial.call",
+            "model": "graduated",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "0"
+              }
+            ]
+          },
+          {
+            "id": "tiny.volume",
+            "model": "volume",
+            "per": "3",
+            "bands": [
+              {
+                "up_to": "10",
+                "amount": "1"
+              }
+            ]
+          }
+        ],
+        "entitlements": [
+          {
+            "id": "partner",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call",
+              "sandbox.second"
+            ],
+            "proof": "vc"
+          },
+          {
+            "id": "edu",
+            "discount_bps": 2500,
+            "items": [
+              "attest.call",
+              "bulk.export"
+            ]
+          },
+          {
+            "id": "launch",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call"
+            ]
+          }
+        ],
+        "book": "default"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "schema_invalid"
+      }
+    },
+    {
+      "id": "book-too-long",
+      "description": "A book name of 33 characters.",
+      "pricebook": {
+        "spec": "pricebook.md/0.2",
+        "seller": {
+          "origin": "https://api.example.com",
+          "name": "Example Vendor"
+        },
+        "profiles": [
+          "usage"
+        ],
+        "serial": 3,
+        "previous": "sha256:abababababababababababababababababababababababababababababababab",
+        "valid_from": "2026-10-01T00:00:00Z",
+        "valid_until": "2026-10-08T00:00:00Z",
+        "quote_ttl_seconds": 900,
+        "asset": {
+          "code": "USD",
+          "scale": 2
+        },
+        "items": [
+          {
+            "id": "attest.call",
+            "model": "graduated",
+            "unit": "call",
+            "per": "1000",
+            "bands": [
+              {
+                "up_to": "1000",
+                "amount": "500"
+              },
+              {
+                "up_to": "10000",
+                "amount": "350"
+              },
+              {
+                "up_to": null,
+                "amount": "200"
+              }
+            ]
+          },
+          {
+            "id": "sandbox.second",
+            "model": "per_unit",
+            "unit": "second",
+            "per": "100000",
+            "amount": "25",
+            "minimum_quantity": "60"
+          },
+          {
+            "id": "priority.tx",
+            "model": "fixed",
+            "amount": "25"
+          },
+          {
+            "id": "bulk.export",
+            "model": "volume",
+            "unit": "record",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "10"
+              },
+              {
+                "up_to": "1000",
+                "amount": "8"
+              },
+              {
+                "up_to": null,
+                "amount": "5"
+              }
+            ]
+          },
+          {
+            "id": "free.ping",
+            "model": "per_unit",
+            "per": "1",
+            "amount": "0"
+          },
+          {
+            "id": "retainer.month",
+            "model": "fixed",
+            "amount": "200000",
+            "period": "P1M"
+          },
+          {
+            "id": "sns.request",
+            "model": "per_unit",
+            "unit": "request",
+            "per": "1000000",
+            "amount": "50"
+          },
+          {
+            "id": "scan.page",
+            "model": "per_unit",
+            "unit": "page",
+            "per": "1",
+            "amount": "3",
+            "minimum_charge": "50",
+            "maximum_charge": "5000"
+          },
+          {
+            "id": "trial.call",
+            "model": "graduated",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "0"
+              }
+            ]
+          },
+          {
+            "id": "tiny.volume",
+            "model": "volume",
+            "per": "3",
+            "bands": [
+              {
+                "up_to": "10",
+                "amount": "1"
+              }
+            ]
+          }
+        ],
+        "entitlements": [
+          {
+            "id": "partner",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call",
+              "sandbox.second"
+            ],
+            "proof": "vc"
+          },
+          {
+            "id": "edu",
+            "discount_bps": 2500,
+            "items": [
+              "attest.call",
+              "bulk.export"
+            ]
+          },
+          {
+            "id": "launch",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call"
+            ]
+          }
+        ],
+        "book": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "schema_invalid"
+      }
+    },
+    {
+      "id": "book-upper-case",
+      "description": "Book names are lower case.",
+      "pricebook": {
+        "spec": "pricebook.md/0.2",
+        "seller": {
+          "origin": "https://api.example.com",
+          "name": "Example Vendor"
+        },
+        "profiles": [
+          "usage"
+        ],
+        "serial": 3,
+        "previous": "sha256:abababababababababababababababababababababababababababababababab",
+        "valid_from": "2026-10-01T00:00:00Z",
+        "valid_until": "2026-10-08T00:00:00Z",
+        "quote_ttl_seconds": 900,
+        "asset": {
+          "code": "USD",
+          "scale": 2
+        },
+        "items": [
+          {
+            "id": "attest.call",
+            "model": "graduated",
+            "unit": "call",
+            "per": "1000",
+            "bands": [
+              {
+                "up_to": "1000",
+                "amount": "500"
+              },
+              {
+                "up_to": "10000",
+                "amount": "350"
+              },
+              {
+                "up_to": null,
+                "amount": "200"
+              }
+            ]
+          },
+          {
+            "id": "sandbox.second",
+            "model": "per_unit",
+            "unit": "second",
+            "per": "100000",
+            "amount": "25",
+            "minimum_quantity": "60"
+          },
+          {
+            "id": "priority.tx",
+            "model": "fixed",
+            "amount": "25"
+          },
+          {
+            "id": "bulk.export",
+            "model": "volume",
+            "unit": "record",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "10"
+              },
+              {
+                "up_to": "1000",
+                "amount": "8"
+              },
+              {
+                "up_to": null,
+                "amount": "5"
+              }
+            ]
+          },
+          {
+            "id": "free.ping",
+            "model": "per_unit",
+            "per": "1",
+            "amount": "0"
+          },
+          {
+            "id": "retainer.month",
+            "model": "fixed",
+            "amount": "200000",
+            "period": "P1M"
+          },
+          {
+            "id": "sns.request",
+            "model": "per_unit",
+            "unit": "request",
+            "per": "1000000",
+            "amount": "50"
+          },
+          {
+            "id": "scan.page",
+            "model": "per_unit",
+            "unit": "page",
+            "per": "1",
+            "amount": "3",
+            "minimum_charge": "50",
+            "maximum_charge": "5000"
+          },
+          {
+            "id": "trial.call",
+            "model": "graduated",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "0"
+              }
+            ]
+          },
+          {
+            "id": "tiny.volume",
+            "model": "volume",
+            "per": "3",
+            "bands": [
+              {
+                "up_to": "10",
+                "amount": "1"
+              }
+            ]
+          }
+        ],
+        "entitlements": [
+          {
+            "id": "partner",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call",
+              "sandbox.second"
+            ],
+            "proof": "vc"
+          },
+          {
+            "id": "edu",
+            "discount_bps": 2500,
+            "items": [
+              "attest.call",
+              "bulk.export"
+            ]
+          },
+          {
+            "id": "launch",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call"
+            ]
+          }
+        ],
+        "book": "USDC"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "schema_invalid"
+      }
+    },
+    {
+      "id": "book-leading-hyphen",
+      "description": "A book name starts with a letter or digit.",
+      "pricebook": {
+        "spec": "pricebook.md/0.2",
+        "seller": {
+          "origin": "https://api.example.com",
+          "name": "Example Vendor"
+        },
+        "profiles": [
+          "usage"
+        ],
+        "serial": 3,
+        "previous": "sha256:abababababababababababababababababababababababababababababababab",
+        "valid_from": "2026-10-01T00:00:00Z",
+        "valid_until": "2026-10-08T00:00:00Z",
+        "quote_ttl_seconds": 900,
+        "asset": {
+          "code": "USD",
+          "scale": 2
+        },
+        "items": [
+          {
+            "id": "attest.call",
+            "model": "graduated",
+            "unit": "call",
+            "per": "1000",
+            "bands": [
+              {
+                "up_to": "1000",
+                "amount": "500"
+              },
+              {
+                "up_to": "10000",
+                "amount": "350"
+              },
+              {
+                "up_to": null,
+                "amount": "200"
+              }
+            ]
+          },
+          {
+            "id": "sandbox.second",
+            "model": "per_unit",
+            "unit": "second",
+            "per": "100000",
+            "amount": "25",
+            "minimum_quantity": "60"
+          },
+          {
+            "id": "priority.tx",
+            "model": "fixed",
+            "amount": "25"
+          },
+          {
+            "id": "bulk.export",
+            "model": "volume",
+            "unit": "record",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "10"
+              },
+              {
+                "up_to": "1000",
+                "amount": "8"
+              },
+              {
+                "up_to": null,
+                "amount": "5"
+              }
+            ]
+          },
+          {
+            "id": "free.ping",
+            "model": "per_unit",
+            "per": "1",
+            "amount": "0"
+          },
+          {
+            "id": "retainer.month",
+            "model": "fixed",
+            "amount": "200000",
+            "period": "P1M"
+          },
+          {
+            "id": "sns.request",
+            "model": "per_unit",
+            "unit": "request",
+            "per": "1000000",
+            "amount": "50"
+          },
+          {
+            "id": "scan.page",
+            "model": "per_unit",
+            "unit": "page",
+            "per": "1",
+            "amount": "3",
+            "minimum_charge": "50",
+            "maximum_charge": "5000"
+          },
+          {
+            "id": "trial.call",
+            "model": "graduated",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "0"
+              }
+            ]
+          },
+          {
+            "id": "tiny.volume",
+            "model": "volume",
+            "per": "3",
+            "bands": [
+              {
+                "up_to": "10",
+                "amount": "1"
+              }
+            ]
+          }
+        ],
+        "entitlements": [
+          {
+            "id": "partner",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call",
+              "sandbox.second"
+            ],
+            "proof": "vc"
+          },
+          {
+            "id": "edu",
+            "discount_bps": 2500,
+            "items": [
+              "attest.call",
+              "bulk.export"
+            ]
+          },
+          {
+            "id": "launch",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call"
+            ]
+          }
+        ],
+        "book": "-usdc"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "schema_invalid"
+      }
+    },
+    {
+      "id": "book-empty",
+      "description": "An empty book name.",
+      "pricebook": {
+        "spec": "pricebook.md/0.2",
+        "seller": {
+          "origin": "https://api.example.com",
+          "name": "Example Vendor"
+        },
+        "profiles": [
+          "usage"
+        ],
+        "serial": 3,
+        "previous": "sha256:abababababababababababababababababababababababababababababababab",
+        "valid_from": "2026-10-01T00:00:00Z",
+        "valid_until": "2026-10-08T00:00:00Z",
+        "quote_ttl_seconds": 900,
+        "asset": {
+          "code": "USD",
+          "scale": 2
+        },
+        "items": [
+          {
+            "id": "attest.call",
+            "model": "graduated",
+            "unit": "call",
+            "per": "1000",
+            "bands": [
+              {
+                "up_to": "1000",
+                "amount": "500"
+              },
+              {
+                "up_to": "10000",
+                "amount": "350"
+              },
+              {
+                "up_to": null,
+                "amount": "200"
+              }
+            ]
+          },
+          {
+            "id": "sandbox.second",
+            "model": "per_unit",
+            "unit": "second",
+            "per": "100000",
+            "amount": "25",
+            "minimum_quantity": "60"
+          },
+          {
+            "id": "priority.tx",
+            "model": "fixed",
+            "amount": "25"
+          },
+          {
+            "id": "bulk.export",
+            "model": "volume",
+            "unit": "record",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "10"
+              },
+              {
+                "up_to": "1000",
+                "amount": "8"
+              },
+              {
+                "up_to": null,
+                "amount": "5"
+              }
+            ]
+          },
+          {
+            "id": "free.ping",
+            "model": "per_unit",
+            "per": "1",
+            "amount": "0"
+          },
+          {
+            "id": "retainer.month",
+            "model": "fixed",
+            "amount": "200000",
+            "period": "P1M"
+          },
+          {
+            "id": "sns.request",
+            "model": "per_unit",
+            "unit": "request",
+            "per": "1000000",
+            "amount": "50"
+          },
+          {
+            "id": "scan.page",
+            "model": "per_unit",
+            "unit": "page",
+            "per": "1",
+            "amount": "3",
+            "minimum_charge": "50",
+            "maximum_charge": "5000"
+          },
+          {
+            "id": "trial.call",
+            "model": "graduated",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "0"
+              }
+            ]
+          },
+          {
+            "id": "tiny.volume",
+            "model": "volume",
+            "per": "3",
+            "bands": [
+              {
+                "up_to": "10",
+                "amount": "1"
+              }
+            ]
+          }
+        ],
+        "entitlements": [
+          {
+            "id": "partner",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call",
+              "sandbox.second"
+            ],
+            "proof": "vc"
+          },
+          {
+            "id": "edu",
+            "discount_bps": 2500,
+            "items": [
+              "attest.call",
+              "bulk.export"
+            ]
+          },
+          {
+            "id": "launch",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call"
+            ]
+          }
+        ],
+        "book": ""
+      },
+      "expect": {
+        "ok": false,
+        "reason": "schema_invalid"
+      }
+    },
+    {
+      "id": "book-with-slash",
+      "description": "A book name is one path segment.",
+      "pricebook": {
+        "spec": "pricebook.md/0.2",
+        "seller": {
+          "origin": "https://api.example.com",
+          "name": "Example Vendor"
+        },
+        "profiles": [
+          "usage"
+        ],
+        "serial": 3,
+        "previous": "sha256:abababababababababababababababababababababababababababababababab",
+        "valid_from": "2026-10-01T00:00:00Z",
+        "valid_until": "2026-10-08T00:00:00Z",
+        "quote_ttl_seconds": 900,
+        "asset": {
+          "code": "USD",
+          "scale": 2
+        },
+        "items": [
+          {
+            "id": "attest.call",
+            "model": "graduated",
+            "unit": "call",
+            "per": "1000",
+            "bands": [
+              {
+                "up_to": "1000",
+                "amount": "500"
+              },
+              {
+                "up_to": "10000",
+                "amount": "350"
+              },
+              {
+                "up_to": null,
+                "amount": "200"
+              }
+            ]
+          },
+          {
+            "id": "sandbox.second",
+            "model": "per_unit",
+            "unit": "second",
+            "per": "100000",
+            "amount": "25",
+            "minimum_quantity": "60"
+          },
+          {
+            "id": "priority.tx",
+            "model": "fixed",
+            "amount": "25"
+          },
+          {
+            "id": "bulk.export",
+            "model": "volume",
+            "unit": "record",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "10"
+              },
+              {
+                "up_to": "1000",
+                "amount": "8"
+              },
+              {
+                "up_to": null,
+                "amount": "5"
+              }
+            ]
+          },
+          {
+            "id": "free.ping",
+            "model": "per_unit",
+            "per": "1",
+            "amount": "0"
+          },
+          {
+            "id": "retainer.month",
+            "model": "fixed",
+            "amount": "200000",
+            "period": "P1M"
+          },
+          {
+            "id": "sns.request",
+            "model": "per_unit",
+            "unit": "request",
+            "per": "1000000",
+            "amount": "50"
+          },
+          {
+            "id": "scan.page",
+            "model": "per_unit",
+            "unit": "page",
+            "per": "1",
+            "amount": "3",
+            "minimum_charge": "50",
+            "maximum_charge": "5000"
+          },
+          {
+            "id": "trial.call",
+            "model": "graduated",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "0"
+              }
+            ]
+          },
+          {
+            "id": "tiny.volume",
+            "model": "volume",
+            "per": "3",
+            "bands": [
+              {
+                "up_to": "10",
+                "amount": "1"
+              }
+            ]
+          }
+        ],
+        "entitlements": [
+          {
+            "id": "partner",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call",
+              "sandbox.second"
+            ],
+            "proof": "vc"
+          },
+          {
+            "id": "edu",
+            "discount_bps": 2500,
+            "items": [
+              "attest.call",
+              "bulk.export"
+            ]
+          },
+          {
+            "id": "launch",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call"
+            ]
+          }
+        ],
+        "book": "a/b"
+      },
+      "expect": {
+        "ok": false,
+        "reason": "schema_invalid"
+      }
+    },
+    {
+      "id": "book-not-a-string",
+      "description": "book is a string.",
+      "pricebook": {
+        "spec": "pricebook.md/0.2",
+        "seller": {
+          "origin": "https://api.example.com",
+          "name": "Example Vendor"
+        },
+        "profiles": [
+          "usage"
+        ],
+        "serial": 3,
+        "previous": "sha256:abababababababababababababababababababababababababababababababab",
+        "valid_from": "2026-10-01T00:00:00Z",
+        "valid_until": "2026-10-08T00:00:00Z",
+        "quote_ttl_seconds": 900,
+        "asset": {
+          "code": "USD",
+          "scale": 2
+        },
+        "items": [
+          {
+            "id": "attest.call",
+            "model": "graduated",
+            "unit": "call",
+            "per": "1000",
+            "bands": [
+              {
+                "up_to": "1000",
+                "amount": "500"
+              },
+              {
+                "up_to": "10000",
+                "amount": "350"
+              },
+              {
+                "up_to": null,
+                "amount": "200"
+              }
+            ]
+          },
+          {
+            "id": "sandbox.second",
+            "model": "per_unit",
+            "unit": "second",
+            "per": "100000",
+            "amount": "25",
+            "minimum_quantity": "60"
+          },
+          {
+            "id": "priority.tx",
+            "model": "fixed",
+            "amount": "25"
+          },
+          {
+            "id": "bulk.export",
+            "model": "volume",
+            "unit": "record",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "10"
+              },
+              {
+                "up_to": "1000",
+                "amount": "8"
+              },
+              {
+                "up_to": null,
+                "amount": "5"
+              }
+            ]
+          },
+          {
+            "id": "free.ping",
+            "model": "per_unit",
+            "per": "1",
+            "amount": "0"
+          },
+          {
+            "id": "retainer.month",
+            "model": "fixed",
+            "amount": "200000",
+            "period": "P1M"
+          },
+          {
+            "id": "sns.request",
+            "model": "per_unit",
+            "unit": "request",
+            "per": "1000000",
+            "amount": "50"
+          },
+          {
+            "id": "scan.page",
+            "model": "per_unit",
+            "unit": "page",
+            "per": "1",
+            "amount": "3",
+            "minimum_charge": "50",
+            "maximum_charge": "5000"
+          },
+          {
+            "id": "trial.call",
+            "model": "graduated",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "0"
+              }
+            ]
+          },
+          {
+            "id": "tiny.volume",
+            "model": "volume",
+            "per": "3",
+            "bands": [
+              {
+                "up_to": "10",
+                "amount": "1"
+              }
+            ]
+          }
+        ],
+        "entitlements": [
+          {
+            "id": "partner",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call",
+              "sandbox.second"
+            ],
+            "proof": "vc"
+          },
+          {
+            "id": "edu",
+            "discount_bps": 2500,
+            "items": [
+              "attest.call",
+              "bulk.export"
+            ]
+          },
+          {
+            "id": "launch",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call"
+            ]
+          }
+        ],
+        "book": 1
+      },
+      "expect": {
+        "ok": false,
+        "reason": "schema_invalid"
+      }
+    },
+    {
+      "id": "profiles-empty",
+      "description": "An empty profiles list is refused; leave it out instead.",
+      "pricebook": {
+        "spec": "pricebook.md/0.2",
+        "seller": {
+          "origin": "https://api.example.com",
+          "name": "Example Vendor"
+        },
+        "profiles": [],
+        "serial": 3,
+        "previous": "sha256:abababababababababababababababababababababababababababababababab",
+        "valid_from": "2026-10-01T00:00:00Z",
+        "valid_until": "2026-10-08T00:00:00Z",
+        "quote_ttl_seconds": 900,
+        "asset": {
+          "code": "USD",
+          "scale": 2
+        },
+        "items": [
+          {
+            "id": "attest.call",
+            "model": "graduated",
+            "unit": "call",
+            "per": "1000",
+            "bands": [
+              {
+                "up_to": "1000",
+                "amount": "500"
+              },
+              {
+                "up_to": "10000",
+                "amount": "350"
+              },
+              {
+                "up_to": null,
+                "amount": "200"
+              }
+            ]
+          },
+          {
+            "id": "sandbox.second",
+            "model": "per_unit",
+            "unit": "second",
+            "per": "100000",
+            "amount": "25",
+            "minimum_quantity": "60"
+          },
+          {
+            "id": "priority.tx",
+            "model": "fixed",
+            "amount": "25"
+          },
+          {
+            "id": "bulk.export",
+            "model": "volume",
+            "unit": "record",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "10"
+              },
+              {
+                "up_to": "1000",
+                "amount": "8"
+              },
+              {
+                "up_to": null,
+                "amount": "5"
+              }
+            ]
+          },
+          {
+            "id": "free.ping",
+            "model": "per_unit",
+            "per": "1",
+            "amount": "0"
+          },
+          {
+            "id": "retainer.month",
+            "model": "fixed",
+            "amount": "200000",
+            "period": "P1M"
+          },
+          {
+            "id": "sns.request",
+            "model": "per_unit",
+            "unit": "request",
+            "per": "1000000",
+            "amount": "50"
+          },
+          {
+            "id": "scan.page",
+            "model": "per_unit",
+            "unit": "page",
+            "per": "1",
+            "amount": "3",
+            "minimum_charge": "50",
+            "maximum_charge": "5000"
+          },
+          {
+            "id": "trial.call",
+            "model": "graduated",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "0"
+              }
+            ]
+          },
+          {
+            "id": "tiny.volume",
+            "model": "volume",
+            "per": "3",
+            "bands": [
+              {
+                "up_to": "10",
+                "amount": "1"
+              }
+            ]
+          }
+        ],
+        "entitlements": [
+          {
+            "id": "partner",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call",
+              "sandbox.second"
+            ],
+            "proof": "vc"
+          },
+          {
+            "id": "edu",
+            "discount_bps": 2500,
+            "items": [
+              "attest.call",
+              "bulk.export"
+            ]
+          },
+          {
+            "id": "launch",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "reason": "schema_invalid"
+      }
+    },
+    {
+      "id": "profiles-unknown",
+      "description": "A profile this version does not define is refused: a pricebook is never half understood.",
+      "pricebook": {
+        "spec": "pricebook.md/0.2",
+        "seller": {
+          "origin": "https://api.example.com",
+          "name": "Example Vendor"
+        },
+        "profiles": [
+          "usage",
+          "metered"
+        ],
+        "serial": 3,
+        "previous": "sha256:abababababababababababababababababababababababababababababababab",
+        "valid_from": "2026-10-01T00:00:00Z",
+        "valid_until": "2026-10-08T00:00:00Z",
+        "quote_ttl_seconds": 900,
+        "asset": {
+          "code": "USD",
+          "scale": 2
+        },
+        "items": [
+          {
+            "id": "attest.call",
+            "model": "graduated",
+            "unit": "call",
+            "per": "1000",
+            "bands": [
+              {
+                "up_to": "1000",
+                "amount": "500"
+              },
+              {
+                "up_to": "10000",
+                "amount": "350"
+              },
+              {
+                "up_to": null,
+                "amount": "200"
+              }
+            ]
+          },
+          {
+            "id": "sandbox.second",
+            "model": "per_unit",
+            "unit": "second",
+            "per": "100000",
+            "amount": "25",
+            "minimum_quantity": "60"
+          },
+          {
+            "id": "priority.tx",
+            "model": "fixed",
+            "amount": "25"
+          },
+          {
+            "id": "bulk.export",
+            "model": "volume",
+            "unit": "record",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "10"
+              },
+              {
+                "up_to": "1000",
+                "amount": "8"
+              },
+              {
+                "up_to": null,
+                "amount": "5"
+              }
+            ]
+          },
+          {
+            "id": "free.ping",
+            "model": "per_unit",
+            "per": "1",
+            "amount": "0"
+          },
+          {
+            "id": "retainer.month",
+            "model": "fixed",
+            "amount": "200000",
+            "period": "P1M"
+          },
+          {
+            "id": "sns.request",
+            "model": "per_unit",
+            "unit": "request",
+            "per": "1000000",
+            "amount": "50"
+          },
+          {
+            "id": "scan.page",
+            "model": "per_unit",
+            "unit": "page",
+            "per": "1",
+            "amount": "3",
+            "minimum_charge": "50",
+            "maximum_charge": "5000"
+          },
+          {
+            "id": "trial.call",
+            "model": "graduated",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "0"
+              }
+            ]
+          },
+          {
+            "id": "tiny.volume",
+            "model": "volume",
+            "per": "3",
+            "bands": [
+              {
+                "up_to": "10",
+                "amount": "1"
+              }
+            ]
+          }
+        ],
+        "entitlements": [
+          {
+            "id": "partner",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call",
+              "sandbox.second"
+            ],
+            "proof": "vc"
+          },
+          {
+            "id": "edu",
+            "discount_bps": 2500,
+            "items": [
+              "attest.call",
+              "bulk.export"
+            ]
+          },
+          {
+            "id": "launch",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "reason": "schema_invalid"
+      }
+    },
+    {
+      "id": "profiles-repeated",
+      "description": "A profile named twice.",
+      "pricebook": {
+        "spec": "pricebook.md/0.2",
+        "seller": {
+          "origin": "https://api.example.com",
+          "name": "Example Vendor"
+        },
+        "profiles": [
+          "usage",
+          "usage"
+        ],
+        "serial": 3,
+        "previous": "sha256:abababababababababababababababababababababababababababababababab",
+        "valid_from": "2026-10-01T00:00:00Z",
+        "valid_until": "2026-10-08T00:00:00Z",
+        "quote_ttl_seconds": 900,
+        "asset": {
+          "code": "USD",
+          "scale": 2
+        },
+        "items": [
+          {
+            "id": "attest.call",
+            "model": "graduated",
+            "unit": "call",
+            "per": "1000",
+            "bands": [
+              {
+                "up_to": "1000",
+                "amount": "500"
+              },
+              {
+                "up_to": "10000",
+                "amount": "350"
+              },
+              {
+                "up_to": null,
+                "amount": "200"
+              }
+            ]
+          },
+          {
+            "id": "sandbox.second",
+            "model": "per_unit",
+            "unit": "second",
+            "per": "100000",
+            "amount": "25",
+            "minimum_quantity": "60"
+          },
+          {
+            "id": "priority.tx",
+            "model": "fixed",
+            "amount": "25"
+          },
+          {
+            "id": "bulk.export",
+            "model": "volume",
+            "unit": "record",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "10"
+              },
+              {
+                "up_to": "1000",
+                "amount": "8"
+              },
+              {
+                "up_to": null,
+                "amount": "5"
+              }
+            ]
+          },
+          {
+            "id": "free.ping",
+            "model": "per_unit",
+            "per": "1",
+            "amount": "0"
+          },
+          {
+            "id": "retainer.month",
+            "model": "fixed",
+            "amount": "200000",
+            "period": "P1M"
+          },
+          {
+            "id": "sns.request",
+            "model": "per_unit",
+            "unit": "request",
+            "per": "1000000",
+            "amount": "50"
+          },
+          {
+            "id": "scan.page",
+            "model": "per_unit",
+            "unit": "page",
+            "per": "1",
+            "amount": "3",
+            "minimum_charge": "50",
+            "maximum_charge": "5000"
+          },
+          {
+            "id": "trial.call",
+            "model": "graduated",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "0"
+              }
+            ]
+          },
+          {
+            "id": "tiny.volume",
+            "model": "volume",
+            "per": "3",
+            "bands": [
+              {
+                "up_to": "10",
+                "amount": "1"
+              }
+            ]
+          }
+        ],
+        "entitlements": [
+          {
+            "id": "partner",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call",
+              "sandbox.second"
+            ],
+            "proof": "vc"
+          },
+          {
+            "id": "edu",
+            "discount_bps": 2500,
+            "items": [
+              "attest.call",
+              "bulk.export"
+            ]
+          },
+          {
+            "id": "launch",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "reason": "schema_invalid"
+      }
+    },
+    {
+      "id": "profiles-not-a-list",
+      "description": "profiles is an array.",
+      "pricebook": {
+        "spec": "pricebook.md/0.2",
+        "seller": {
+          "origin": "https://api.example.com",
+          "name": "Example Vendor"
+        },
+        "profiles": "usage",
+        "serial": 3,
+        "previous": "sha256:abababababababababababababababababababababababababababababababab",
+        "valid_from": "2026-10-01T00:00:00Z",
+        "valid_until": "2026-10-08T00:00:00Z",
+        "quote_ttl_seconds": 900,
+        "asset": {
+          "code": "USD",
+          "scale": 2
+        },
+        "items": [
+          {
+            "id": "attest.call",
+            "model": "graduated",
+            "unit": "call",
+            "per": "1000",
+            "bands": [
+              {
+                "up_to": "1000",
+                "amount": "500"
+              },
+              {
+                "up_to": "10000",
+                "amount": "350"
+              },
+              {
+                "up_to": null,
+                "amount": "200"
+              }
+            ]
+          },
+          {
+            "id": "sandbox.second",
+            "model": "per_unit",
+            "unit": "second",
+            "per": "100000",
+            "amount": "25",
+            "minimum_quantity": "60"
+          },
+          {
+            "id": "priority.tx",
+            "model": "fixed",
+            "amount": "25"
+          },
+          {
+            "id": "bulk.export",
+            "model": "volume",
+            "unit": "record",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "10"
+              },
+              {
+                "up_to": "1000",
+                "amount": "8"
+              },
+              {
+                "up_to": null,
+                "amount": "5"
+              }
+            ]
+          },
+          {
+            "id": "free.ping",
+            "model": "per_unit",
+            "per": "1",
+            "amount": "0"
+          },
+          {
+            "id": "retainer.month",
+            "model": "fixed",
+            "amount": "200000",
+            "period": "P1M"
+          },
+          {
+            "id": "sns.request",
+            "model": "per_unit",
+            "unit": "request",
+            "per": "1000000",
+            "amount": "50"
+          },
+          {
+            "id": "scan.page",
+            "model": "per_unit",
+            "unit": "page",
+            "per": "1",
+            "amount": "3",
+            "minimum_charge": "50",
+            "maximum_charge": "5000"
+          },
+          {
+            "id": "trial.call",
+            "model": "graduated",
+            "per": "1",
+            "bands": [
+              {
+                "up_to": "100",
+                "amount": "0"
+              }
+            ]
+          },
+          {
+            "id": "tiny.volume",
+            "model": "volume",
+            "per": "3",
+            "bands": [
+              {
+                "up_to": "10",
+                "amount": "1"
+              }
+            ]
+          }
+        ],
+        "entitlements": [
+          {
+            "id": "partner",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call",
+              "sandbox.second"
+            ],
+            "proof": "vc"
+          },
+          {
+            "id": "edu",
+            "discount_bps": 2500,
+            "items": [
+              "attest.call",
+              "bulk.export"
+            ]
+          },
+          {
+            "id": "launch",
+            "discount_bps": 1500,
+            "items": [
+              "attest.call"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "reason": "schema_invalid"
       }
     },
     {
@@ -610,6 +2838,9 @@
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -761,11 +2992,14 @@
       "id": "missing-amount",
       "description": "A missing price is an error. It is never read as zero and never filled from another field.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -915,11 +3149,14 @@
       "id": "amount-is-a-number",
       "description": "Money is a digit string. A JSON number is refused, integer or not.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -1070,11 +3307,14 @@
       "id": "amount-decimal-string",
       "description": "A decimal point in an amount is refused.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -1225,11 +3465,14 @@
       "id": "amount-negative",
       "description": "A sign in an amount is refused.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -1380,11 +3623,14 @@
       "id": "amount-leading-zero",
       "description": "A leading zero in an amount is refused.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -1535,11 +3781,14 @@
       "id": "amount-empty",
       "description": "An empty amount is refused.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -1690,11 +3939,14 @@
       "id": "amount-too-long",
       "description": "An amount of more than 30 digits is refused.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -1845,11 +4097,14 @@
       "id": "unknown-item-member",
       "description": "A platform fee has no place in a seller's price list. Unknown members are refused, not ignored.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -2001,11 +4256,14 @@
       "id": "unknown-top-level-member",
       "description": "Unknown top-level members are refused.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -2157,11 +4415,14 @@
       "id": "unknown-model",
       "description": "The bare word 'tiered' means different things to different vendors and is not a model.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -2312,11 +4573,14 @@
       "id": "fixed-with-per",
       "description": "A fixed item has no 'per'.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -2468,11 +4732,14 @@
       "id": "per-zero",
       "description": "'per' is at least 1.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -2623,11 +4890,14 @@
       "id": "per-unit-with-bands",
       "description": "A per_unit item has no bands.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -2784,11 +5054,14 @@
       "id": "bands-empty",
       "description": "A banded item needs at least one band.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -2926,11 +5199,14 @@
       "id": "bands-not-increasing",
       "description": "Band limits must strictly increase.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -3081,11 +5357,14 @@
       "id": "bands-open-band-not-last",
       "description": "Only the last band may be open.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -3236,11 +5515,14 @@
       "id": "band-up-to-zero",
       "description": "A band limit is at least 1.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -3391,11 +5673,14 @@
       "id": "band-up-to-is-a-number",
       "description": "A band limit is a digit string or null.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -3546,11 +5831,14 @@
       "id": "band-unknown-member",
       "description": "A band has exactly up_to and amount.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -3702,11 +5990,14 @@
       "id": "minimum-above-maximum",
       "description": "minimum_charge may not exceed maximum_charge.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -3857,11 +6148,14 @@
       "id": "duplicate-item-id",
       "description": "Item ids are unique.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -4012,11 +6306,14 @@
       "id": "item-id-upper-case",
       "description": "Item ids are lower case.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -4167,11 +6464,14 @@
       "id": "no-items",
       "description": "A pricebook has at least one item.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -4192,11 +6492,14 @@
       "id": "entitlement-unknown-item",
       "description": "An entitlement may only name items in this pricebook.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -4346,11 +6649,14 @@
       "id": "entitlement-zero-discount",
       "description": "A discount is between 1 and 10,000 basis points.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -4501,11 +6807,14 @@
       "id": "entitlement-discount-above-100-percent",
       "description": "A discount above 10,000 basis points is refused.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -4656,11 +6965,14 @@
       "id": "entitlement-discount-is-a-string",
       "description": "Basis points are a JSON integer.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -4811,11 +7123,14 @@
       "id": "entitlement-discount-is-true",
       "description": "A boolean is not an integer.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -4966,11 +7281,14 @@
       "id": "duplicate-entitlement-id",
       "description": "Entitlement ids are unique.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -5121,11 +7439,14 @@
       "id": "serial-one-with-previous",
       "description": "Serial 1 must not name a previous pricebook.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 1,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -5276,11 +7597,14 @@
       "id": "serial-above-one-without-previous",
       "description": "Every serial after 1 names the digest it replaces.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "valid_from": "2026-10-01T00:00:00Z",
         "valid_until": "2026-10-08T00:00:00Z",
@@ -5430,11 +7754,14 @@
       "id": "serial-zero",
       "description": "Serials start at 1.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 0,
         "valid_from": "2026-10-01T00:00:00Z",
         "valid_until": "2026-10-08T00:00:00Z",
@@ -5584,11 +7911,14 @@
       "id": "window-empty",
       "description": "valid_from must be before valid_until.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -5739,11 +8069,14 @@
       "id": "window-offset-timestamp",
       "description": "Timestamps are UTC with a literal Z.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00+00:00",
@@ -5894,11 +8227,14 @@
       "id": "ttl-zero",
       "description": "A quote lives for at least one second.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -6049,11 +8385,14 @@
       "id": "ttl-too-long",
       "description": "A quote lives for at most 30 days.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -6204,11 +8543,14 @@
       "id": "origin-http",
       "description": "The seller origin is https.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "http://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -6359,11 +8701,14 @@
       "id": "origin-with-path",
       "description": "The seller origin has no path.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com/pricing",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -6514,11 +8859,14 @@
       "id": "origin-upper-case",
       "description": "The seller origin is lower case.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://API.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -6669,11 +9017,14 @@
       "id": "asset-scale-too-large",
       "description": "The asset scale is between 0 and 30.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -6824,11 +9175,14 @@
       "id": "asset-code-lower-case",
       "description": "The asset code is upper case.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -6979,11 +9333,14 @@
       "id": "asset-missing-scale",
       "description": "The scale is stated, never assumed from the code.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -7133,11 +9490,14 @@
       "id": "period-on-per-unit",
       "description": "period belongs to fixed items only. An item has the members of its own model and no others.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -7289,11 +9649,14 @@
       "id": "amount-on-graduated",
       "description": "A graduated item prices by bands. An item-level amount is refused.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -7445,11 +9808,14 @@
       "id": "extensions-not-an-object",
       "description": "extensions is an object.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -7601,11 +9967,14 @@
       "id": "entitlement-item-repeated",
       "description": "An entitlement lists an item once.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -7757,11 +10126,14 @@
       "id": "entitlement-item-not-a-string",
       "description": "An entitlement's items are item ids.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -7911,11 +10283,14 @@
       "id": "window-year-1999",
       "description": "Years before 2000 are refused.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "1999-12-31T23:59:59Z",
@@ -8066,11 +10441,14 @@
       "id": "window-year-9999",
       "description": "Year 9999 is refused.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -8221,11 +10599,14 @@
       "id": "window-latest-valid-until",
       "description": "The last second of year 9998 is the latest valid_until.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -8369,18 +10750,21 @@
       },
       "expect": {
         "ok": true,
-        "pricebook_digest": "sha256:7796d85babec280bebfc57cd99b9de489b415705826f4af99f3a6e3d933a748d"
+        "pricebook_digest": "sha256:253e75623ada1e9cd04e625696236fc060ac03387ae5f6736d15ce24c5fe4e6d"
       }
     },
     {
       "id": "valid-origin-with-port",
       "description": "An origin with a port other than 443.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com:8443",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -8524,18 +10908,21 @@
       },
       "expect": {
         "ok": true,
-        "pricebook_digest": "sha256:1d5a9b02775d6e497da0396fb0e5365e4586c58fe2545452dae22baadca9a3d8"
+        "pricebook_digest": "sha256:a4346d2c88d161901eed92984e8037816c9554f93ff6c7a9c3660499ef805220"
       }
     },
     {
       "id": "origin-default-port",
       "description": "Port 443 is the default and must be left out, so that one origin has one spelling.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com:443",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -8686,11 +11073,14 @@
       "id": "origin-port-above-65535",
       "description": "There is no port 65536.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com:65536",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -8841,11 +11231,14 @@
       "id": "origin-empty-label",
       "description": "Two dots in a row leave an empty host label.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api..example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -8996,11 +11389,14 @@
       "id": "origin-label-starts-with-hyphen",
       "description": "A host label starts and ends with a letter or digit.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://-api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -9151,11 +11547,14 @@
       "id": "origin-trailing-dot",
       "description": "A trailing dot is refused.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com.",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -9306,11 +11705,14 @@
       "id": "valid-name-200-characters",
       "description": "Text limits count Unicode code points. 200 characters outside the Basic Multilingual Plane are 200 characters, 400 UTF-16 units and 800 bytes.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -9454,18 +11856,21 @@
       },
       "expect": {
         "ok": true,
-        "pricebook_digest": "sha256:849b4de538d269ea314dd7f60378f0063a773041c421d597170f04465889d502"
+        "pricebook_digest": "sha256:a521e9833f2f8c177e09a0afa87a725841d752d5c5d827366886957643ce360e"
       }
     },
     {
       "id": "name-201-characters",
       "description": "201 characters is one too many.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶💶"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -9621,6 +12026,9 @@
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -9776,6 +12184,9 @@
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -9927,12 +12338,15 @@
       "description": "An array holding the version string is not the version string.",
       "pricebook": {
         "spec": [
-          "pricebook.md/0.1"
+          "pricebook.md/0.2"
         ],
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -10083,11 +12497,14 @@
       "id": "unit-upper-case",
       "description": "unit is lower-case letters, digits and underscores.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -10238,11 +12655,14 @@
       "id": "period-lower-case",
       "description": "A period is written P, a count, and one of D, W, M, Y.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -10393,11 +12813,14 @@
       "id": "period-zero",
       "description": "A period of zero length is refused.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -10548,11 +12971,14 @@
       "id": "entitlement-proof-not-an-identifier",
       "description": "proof is an identifier.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -10703,11 +13129,14 @@
       "id": "minimum-charge-on-fixed",
       "description": "A fixed item has no limits: its amount is its price.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -10859,11 +13288,14 @@
       "id": "valid-origin-host-253-characters",
       "description": "A host of exactly 253 characters.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -11007,18 +13439,21 @@
       },
       "expect": {
         "ok": true,
-        "pricebook_digest": "sha256:e8aacc1153f5a9806dec1355a30bb6af1d6299e9f8e1b69807deec12a7c21724"
+        "pricebook_digest": "sha256:325fad8dfedcbf727b194cf8f20f6dbec239680ea2f2626aaba08d2a553c1b42"
       }
     },
     {
       "id": "origin-host-254-characters",
       "description": "A host of 254 characters is one too many.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -11169,11 +13604,14 @@
       "id": "origin-label-64-characters",
       "description": "A host label is at most 63 characters.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -11324,11 +13762,14 @@
       "id": "origin-port-leading-zero",
       "description": "A port has no leading zero.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com:08443",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -11479,11 +13920,14 @@
       "id": "bands-65",
       "description": "At most 64 bands.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -11882,11 +14326,14 @@
       "id": "entitlements-65",
       "description": "At most 64 entitlements.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -12468,11 +14915,14 @@
       "id": "items-1025",
       "description": "At most 1,024 items.",
       "pricebook": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",

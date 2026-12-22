@@ -51,7 +51,7 @@ func run(record *pb.Value) (want, got string, readingOnly bool) {
 	kind := str(record, "kind")
 	if kind == "verify" {
 		origin := str(record, "origin")
-		res, r := pb.VerifyParsed(raw(record, "file_b64"), record.Get("keys"), &origin, nil)
+		res, r := pb.VerifyParsed(raw(record, "file_b64"), record.Get("keys"), &origin, nil, nil)
 		if r != nil {
 			got = "failed " + r.Reason
 		} else {

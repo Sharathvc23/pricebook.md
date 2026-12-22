@@ -3,7 +3,7 @@ name: release
 # Builds the Python package, tests the built wheel, and uploads it with PyPI trusted
 # publishing, so no token is stored anywhere.
 #
-# Publish a GitHub release whose tag is python-v<version>, for example python-v0.1.0,
+# Publish a GitHub release whose tag is python-v<version>, for example python-v0.2.0,
 # to upload that version to PyPI. The tag must match the version in python/pyproject.toml.
 # Run it by hand (Actions > release > Run workflow) to build and test without uploading.
 

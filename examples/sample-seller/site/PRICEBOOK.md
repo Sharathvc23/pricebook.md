@@ -1,7 +1,7 @@
 ---
-pricebook_spec: "pricebook.md/0.1"
+pricebook_spec: "pricebook.md/0.2"
 pricebook_url: "https://www.pricebook.md/.well-known/pricebook.json"
-pricebook_digest: "sha256:7f0eb03f20b7a6bfaa5c99a363417cfb16913c22834aeae3fec4bf46f291e26b"
+pricebook_digest: "sha256:eeb8eb2cf39425acd49ed1b6ef2cfb67df2a52f932d15e66128608870a88db29"
 ---
 
 # Sample Seller pricebook
@@ -11,7 +11,7 @@ file named in the front matter above, and a quote is whatever a conforming evalu
 from that file. If this page and that file disagree, the file is right.
 
 - Seller: `https://www.pricebook.md`
-- Serial: 1
+- Serial: 2
 - Valid from 2026-12-01T00:00:00Z until 2028-01-01T00:00:00Z (exclusive)
 - Asset: USD, amounts in units of 10^-2
 - A quote stays good for 900 seconds

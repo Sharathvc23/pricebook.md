@@ -36,7 +36,7 @@ _DURATION = re.compile(r"([1-9][0-9]{0,8})([smhdw])")
 _SECONDS = {"s": 1, "m": 60, "h": 3600, "d": 86400, "w": 604800}
 _PERCENT = re.compile(r"(0|[1-9][0-9]{0,2})(?:\.([0-9]{1,2}))?%")
 
-_TOP = ("seller", "name", "asset", "scale", "asset_ref", "valid_from", "valid_until", "valid_for", "quote_ttl", "item", "entitlement", "extensions")
+_TOP = ("seller", "name", "book", "usage", "asset", "scale", "asset_ref", "valid_from", "valid_until", "valid_for", "quote_ttl", "item", "entitlement", "extensions")
 _PRICING = ("fee", "price", "graduated", "volume")
 _ITEM = ("id", "description", "unit", "per", "period", "minimum_quantity", "minimum_charge", "maximum_charge", *_PRICING)
 _BAND = ("up_to", "price")
@@ -323,6 +323,18 @@ def compile_source(source: dict[str, Any] | str | bytes, *, now: int, previous: 
         raise SourceError("pricebook.toml: write each entitlement under its own [[entitlement]] heading")
     if entitlements:
         body["entitlements"] = [_entitlement(table, index) for index, table in enumerate(entitlements)]
+    if "book" in source:
+        if not isinstance(source["book"], str) or source["book"] == "default" or re.fullmatch(r"[a-z0-9][a-z0-9-]{0,31}", source["book"]) is None:
+            raise SourceError(
+                "pricebook.toml: `book` is a short lower-case name such as \"usdc\"",
+                "letters, digits and hyphens, at most 32; leave `book` out for the origin's default book",
+            )
+        body["book"] = source["book"]
+    if "usage" in source:
+        if not isinstance(source["usage"], bool):
+            raise SourceError("pricebook.toml: `usage` is true or false")
+        if source["usage"]:
+            body["profiles"] = ["usage"]
     if "extensions" in source:
         body["extensions"] = _plain(source["extensions"], "extensions")
     if previous is not None:
@@ -330,6 +342,11 @@ def compile_source(source: dict[str, Any] | str | bytes, *, now: int, previous: 
             raise SourceError(
                 f"the pricebook being replaced belongs to {previous['seller']['origin']}, not {seller['origin']}",
                 "a pricebook replaces an earlier one from the same seller only",
+            )
+        if previous.get("book", "default") != body.get("book", "default"):
+            raise SourceError(
+                f"the pricebook being replaced is book `{previous.get('book', 'default')}`, not `{body.get('book', 'default')}`",
+                "each book has its own serials; replace a pricebook of the same book",
             )
         body["serial"] = previous["serial"] + 1
         body["previous"] = digest(previous)
@@ -398,6 +415,10 @@ scale = 2                  # decimal places of its smallest unit: 2 for cents, 6
 
 valid_for = "30d"          # how long these prices stand, counted from each build
 quote_ttl = "15m"          # how long a quote made from them stays good
+
+usage = true               # tiers count the buyer's usage this billing period, not one order;
+                           # leave it out and every order starts from the first band
+# book = "usdc"            # a second price list at the same origin, for example in another asset
 
 # Something sold by the unit. A price finer than the smallest unit is fine:
 # 0.005 USD per call is stored as 5 cents per 10 calls.

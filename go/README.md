@@ -1,6 +1,6 @@
 # pricebook.md (Go)
 
-A third implementation of [pricebook.md](../README.md), spec `pricebook.md/0.1`. Go 1.24 or
+A third implementation of [pricebook.md](../README.md), spec `pricebook.md/0.2`. Go 1.24 or
 later, standard library only.
 
 ## Why it exists

@@ -2,6 +2,7 @@
 
 import datetime
 import functools
+import re
 import http.server
 import shutil
 import ssl
@@ -112,7 +113,10 @@ def test_a_missing_pin_is_skipped_and_a_malformed_one_refused():
 
 
 def test_a_stale_pin_is_refused():
-    stale = FILES["/PRICEBOOK.md"].replace(b"sha256:8a4f", b"sha256:0a4f")
+    page = FILES["/PRICEBOOK.md"]
+    pinned = re.search(rb"sha256:([0-9a-f])", page)
+    assert pinned is not None
+    stale = page.replace(pinned.group(0), b"sha256:" + (b"1" if pinned.group(1) == b"0" else b"0"), 1)
     assert reason(lambda: fetch_pricebook(ORIGIN, transport=fake({**FILES, "/PRICEBOOK.md": stale}))) == "digest_mismatch"
 
 

@@ -30,7 +30,7 @@ from collections import deque
 from pathlib import Path
 from typing import Any, Optional
 
-SPEC = "pricebook.md/0.1"
+SPEC = "pricebook.md/0.2"
 VECTORS = Path(__file__).resolve().parent.parent / "vectors"
 SUITES = ["parse", "schema", "verify", "pin", "succession", "evaluate", "large"]
 SECTIONS = {
@@ -285,7 +285,7 @@ def run_case(adapter: Adapter, suite: str, case: dict[str, Any], books: dict[str
             request["keys_b64"] = case["keys_b64"]
         else:
             request["keys"] = case["keys"]
-        for name in ("pin", "origin"):
+        for name in ("pin", "origin", "book"):
             if name in case:
                 request[name] = case[name]
         verified = expect["result"] == "verified"

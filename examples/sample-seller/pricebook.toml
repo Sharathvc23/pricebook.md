@@ -17,6 +17,9 @@ valid_from = "2026-12-01T00:00:00Z"
 valid_until = "2028-01-01T00:00:00Z"   # rebuild before this, or quotes start failing with expired
 quote_ttl = "15m"          # how long a quote made from them stays good
 
+usage = true               # tiers count the buyer's usage this billing period, not one order;
+                           # leave it out and every order starts from the first band
+
 # Something sold by the unit. A price finer than the smallest unit is fine:
 # 0.005 USD per call is stored as 5 cents per 10 calls.
 [[item]]

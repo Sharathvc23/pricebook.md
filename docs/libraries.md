@@ -1,7 +1,7 @@
 # Libraries
 
 There are three implementations of pricebook.md, in Python, JavaScript and Go. They share no
-code and agree byte for byte on all 329 conformance vectors. Pick the one that fits your
+code and agree byte for byte on all 369 conformance vectors. Pick the one that fits your
 program; [Implementations and conformance](implementations.md) says how they are tested.
 
 | | Python | JavaScript | Go |
@@ -29,8 +29,8 @@ are the only functions that touch the network, and they never follow a redirect.
 
 | Python | JavaScript | Returns |
 |---|---|---|
-| `fetch_pricebook(origin, *, known=None)` | `fetchPricebook(origin, { known })` | the verified price list, its digest and key id, and `known` to pass next time |
-| `fetch_quote(origin, lines, mode=, claims=, prior=, known=)` | `fetchQuote(origin, lines, { mode, claims, prior, known })` | `ok`, the `request`, the `receipt`, its digest, and what was fetched |
+| `fetch_pricebook(origin, *, book=, known=None)` | `fetchPricebook(origin, { book, known })` | the verified price list, its digest and key id, and `known` to pass next time |
+| `fetch_quote(origin, lines, mode=, claims=, prior=, book=, known=)` | `fetchQuote(origin, lines, { mode, claims, prior, book, known })` | `ok`, the `request`, the `receipt`, its digest, and what was fetched |
 
 A price list that is refused or cannot be fetched raises `PricebookError` or `FetchError`. An
 order that names an item or discount the price list does not have, or a quantity that is not a
@@ -110,7 +110,8 @@ func main() {
 		panic(refusal)
 	}
 	origin := "https://www.pricebook.md"
-	if _, refusal := pricebook.Verify(file, keys, &origin, &pin.Digest); refusal != nil {
+	book := pricebook.DefaultBook
+	if _, refusal := pricebook.Verify(file, keys, &origin, &book, &pin.Digest); refusal != nil {
 		fmt.Println("refused:", refusal.Reason)
 		os.Exit(1)
 	}
@@ -142,11 +143,11 @@ Python names are shown; JavaScript uses the same names in camelCase (`verifyFile
 | `strict_parse(bytes)` | Read JSON under the strict profile: no floats, no repeated keys, size and depth limits | [3.1](../SPEC.md#31-the-strict-profile) |
 | `canonicalize(value)`, `digest(value)` | The canonical bytes of a value, and its `sha256:` digest | [3.2](../SPEC.md#32-canonical-form) |
 | `parse_pin(bytes)` | The URL and digest a `PRICEBOOK.md` pins | [2.1](../SPEC.md#21-pricebookmd) |
-| `verify_file(file, keys, pin, origin)` | Verify a signed price list; returns the body or a reason | [6](../SPEC.md#6-verification) |
+| `verify_file(file, keys, pin, origin, book)` | Verify a signed price list; returns the body or a reason | [6](../SPEC.md#6-verification) |
 | `build_request(pricebook, lines, ...)` | A quote request, with the time and a random nonce | [7](../SPEC.md#7-the-quote-request) |
 | `evaluate(pricebook, request)` | Price a request: pure, integer-only, no clock, no network | [8](../SPEC.md#8-evaluation) |
 | `check_succession(known, pricebook)` | Refuse an older price list than one already accepted | [10](../SPEC.md#10-replacing-a-pricebook) |
-| `check_prior_usage(...)` | The seller's check of a graduated line's prior usage (Python only) | [9.6](../SPEC.md#96-prior-usage) |
+| `check_prior_usage(...)` | The seller's check of a graduated line's prior usage (Python only) | [9.6](../SPEC.md#96-prior-usage-usage-profile) |
 | `sign_pricebook(body, seed)` | Sign a price list body (Python only) | [5.2](../SPEC.md#52-what-is-signed) |
 
 A function that refuses raises `PricebookError` (in Go, returns a `*Refusal`) whose `reason`

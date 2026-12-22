@@ -12,8 +12,8 @@ from .canonical import canonicalize, digest, strict_parse
 from .curve import decode as decode_point
 from .curve import has_small_order
 from .errors import PricebookError
-from .keys import b64url_decode, b64url_encode, trusted_keys
-from .schema import SPEC, validate_file
+from .keys import b64url_decode, b64url_encode, min_serials, trusted_keys
+from .schema import SPEC, book_of, validate_file
 
 SIGNING_CONTEXT = (SPEC + "/pricebook\n").encode("ascii")
 
@@ -42,8 +42,12 @@ def _ed25519_verify(public_key: bytes, signature: bytes, message: bytes) -> bool
     return True
 
 
-def sign_pricebook(body: Any, private_seed: bytes) -> bytes:
-    """Return the canonical bytes of a signed pricebook file for ``body`` (publisher side)."""
+def sign_pricebook(body: Any, private_seed: bytes, *more_seeds: bytes) -> bytes:
+    """Return the canonical bytes of a signed pricebook file for ``body`` (publisher side).
+
+    ``more_seeds`` add a signature each, in order, after the first: during a key rotation the
+    outgoing and the incoming key both sign one pricebook (SPEC.md 5.3). At most eight in all.
+    """
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
@@ -51,19 +55,27 @@ def sign_pricebook(body: Any, private_seed: bytes) -> bytes:
     from .schema import validate_pricebook
 
     validate_pricebook(body)
-    key = Ed25519PrivateKey.from_private_bytes(private_seed)
-    public = key.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
-    signature = {"alg": "Ed25519", "key_id": key_id(b64url_encode(public)), "sig": b64url_encode(key.sign(signing_input(body)))}
-    return canonicalize({"pricebook": body, "signatures": [signature]})
+    seeds = (private_seed, *more_seeds)
+    if len(seeds) > 8:
+        raise ValueError("a pricebook file holds at most eight signatures")
+    message = signing_input(body)
+    signatures = []
+    for seed in seeds:
+        key = Ed25519PrivateKey.from_private_bytes(seed)
+        public = key.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+        signatures.append({"alg": "Ed25519", "key_id": key_id(b64url_encode(public)), "sig": b64url_encode(key.sign(message))})
+    return canonicalize({"pricebook": body, "signatures": signatures})
 
 
-def verify_file(data: bytes, jwks: Any, pin: str | None = None, origin: str | None = None) -> dict[str, Any]:
+def verify_file(data: bytes, jwks: Any, pin: str | None = None, origin: str | None = None, book: str | None = None) -> dict[str, Any]:
     """Verify a signed pricebook file against a seller key set.
 
     ``jwks`` is the key set, either as the bytes that were fetched (read under the strict
     profile) or as an already parsed value. ``origin`` is the origin the key set was fetched from. Give it whenever the keys came from
-    the network: a key set only speaks for the origin that served it. ``pin`` is the digest
-    pinned by a PRICEBOOK.md, when one was read.
+    the network: a key set only speaks for the origin that served it. ``book`` is the book the
+    file was fetched as (SPEC.md 4.8): give it whenever the file came from a book's path, so
+    another book of the same origin cannot stand in for it. ``pin`` is the digest pinned by a
+    PRICEBOOK.md, when one was read.
 
     Returns ``{"result": "verified", "pricebook_digest", "key_id", "pricebook"}`` or
     ``{"result": "failed", "reason"}``. Never raises for a bad file or key set.
@@ -76,6 +88,8 @@ def verify_file(data: bytes, jwks: Any, pin: str | None = None, origin: str | No
         body = document["pricebook"]
         if origin is not None and body["seller"]["origin"] != origin:
             raise PricebookError("origin_mismatch")
+        if book is not None and book_of(body) != book:
+            raise PricebookError("book_mismatch")
         pricebook_digest = digest(body)
         if pin is not None and pin != pricebook_digest:
             raise PricebookError("digest_mismatch")
@@ -92,6 +106,9 @@ def verify_file(data: bytes, jwks: Any, pin: str | None = None, origin: str | No
             except ValueError:
                 continue
             if b64url_encode(raw) == signature["sig"] and _ed25519_verify(keys[signature["key_id"]], raw, message):
+                floor = min_serials(jwks).get(book_of(body))
+                if floor is not None and body["serial"] < floor:
+                    raise PricebookError("serial_revoked")
                 return {
                     "result": "verified",
                     "pricebook_digest": pricebook_digest,

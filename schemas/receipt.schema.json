@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://pricebook.md/schemas/0.1/receipt.schema.json",
-  "title": "pricebook.md/0.1 quote receipt",
+  "title": "pricebook.md/0.2 quote receipt",
   "description": "Informative. SPEC.md and the conformance vectors are normative. JSON Schema cannot state every rule (strict parsing, canonical bytes, cross-member rules); a document that passes this schema can still be refused.",
   "oneOf": [
     {
@@ -25,7 +25,7 @@
       ],
       "properties": {
         "spec": {
-          "const": "pricebook.md/0.1"
+          "const": "pricebook.md/0.2"
         },
         "pricebook_digest": {
           "$ref": "#/$defs/digest"
@@ -92,7 +92,7 @@
       ],
       "properties": {
         "spec": {
-          "const": "pricebook.md/0.1"
+          "const": "pricebook.md/0.2"
         },
         "pricebook_digest": {
           "$ref": "#/$defs/digest"

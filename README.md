@@ -4,7 +4,7 @@
 an order. Anyone holding both computes the same quote, byte for byte, and can prove later
 what the price was.
 
-> Status: draft `pricebook.md/0.1`. Not yet stable. The format will change before 1.0.
+> Status: draft `pricebook.md/0.2`. Not yet stable. The format will change before 1.0.
 
 **Documentation:** <https://www.pricebook.md/docs/>, with a
 [playground](https://www.pricebook.md/playground/) that checks price lists and receipts
@@ -116,8 +116,9 @@ pricebook check examples/acme/pricebook.json examples/acme/request.json examples
 ```
 
 The check ends `incomplete`, with exit status 3: the receipt recomputes and is live, but the
-example claims a discount and prices a graduated item, so the evidence for the claim and the
-buyer's prior usage are listed under `outstanding` for you to check (SPEC.md 9.3, 9.6).
+example claims a discount and prices a graduated item by usage over a billing period, so the
+evidence for the claim and the buyer's prior usage are listed under `outstanding` for you to
+check (SPEC.md 9.3, 9.6).
 
 In code, one call fetches the seller's key set and signed file from its origin, verifies them,
 and prices the order:

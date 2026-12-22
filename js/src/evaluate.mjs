@@ -3,7 +3,7 @@
 // line discount.
 
 import { digest } from './canonical.mjs';
-import { SPEC, formatTime, parseTime, validatePricebook, validateRequest } from './schema.mjs';
+import { SPEC, formatTime, hasProfile, parseTime, validatePricebook, validateRequest } from './schema.mjs';
 
 export const AMOUNT_LIMIT = 10n ** 30n - 1n;
 
@@ -23,10 +23,10 @@ export function roundHalfUp(numerator, denominator) {
   return (2n * numerator + denominator) / (2n * denominator);
 }
 
-function gross(item, line, mode, out) {
+function gross(item, line, mode, usage, out) {
   const model = item.model;
   const quantity = BigInt(line.quantity);
-  if (has(line, 'prior_quantity') && model !== 'graduated') throw new Reject('prior_quantity_not_applicable');
+  if (has(line, 'prior_quantity') && (!usage || model !== 'graduated')) throw new Reject('prior_quantity_not_applicable');
   if (model === 'fixed') {
     if (quantity !== 1n) throw new Reject('invalid_quantity');
     if (has(item, 'period')) out.period = item.period;
@@ -48,7 +48,7 @@ function gross(item, line, mode, out) {
     if (model === 'graduated') {
       const start = BigInt(has(line, 'prior_quantity') ? line.prior_quantity : '0');
       const end = start + billable;
-      out.prior_quantity = start.toString();
+      if (usage) out.prior_quantity = start.toString();
       if (last !== null && end > BigInt(last)) throw new Reject('quantity_out_of_range');
       let lower = 0n;
       bands.forEach((band, index) => {
@@ -90,6 +90,7 @@ export function evaluate(pricebook, request) {
   validatePricebook(pricebook);
   validateRequest(request);
   const pricebookDigest = digest(pricebook);
+  const usage = hasProfile(pricebook, 'usage');
   const requestDigest = digest(request);
   const rejected = (reason) => ({
     spec: SPEC,
@@ -128,7 +129,7 @@ export function evaluate(pricebook, request) {
     const out = { item: item.id, model: item.model, quantity: line.quantity };
     let amount;
     try {
-      amount = gross(item, line, request.mode, out);
+      amount = gross(item, line, request.mode, usage, out);
     } catch (error) {
       if (error instanceof Reject) return rejected(error.reason);
       throw error;
@@ -139,7 +140,9 @@ export function evaluate(pricebook, request) {
       if (entitlement.items.includes(item.id) && (best === null || entitlement.discount_bps > best.discount_bps)) best = entitlement;
     }
     const discountBps = best === null ? 0 : best.discount_bps;
-    const discount = roundHalfUp(amount * BigInt(discountBps), 10000n);
+    let discount = roundHalfUp(amount * BigInt(discountBps), 10000n);
+    // SPEC.md 8.4: no line nets below its minimum charge. amount >= minimum_charge, so discount >= 0.
+    if (has(item, 'minimum_charge') && amount - discount < BigInt(item.minimum_charge)) discount = amount - BigInt(item.minimum_charge);
     if (best !== null) out.entitlement = best.id;
     out.gross = amount.toString();
     out.discount_bps = discountBps;

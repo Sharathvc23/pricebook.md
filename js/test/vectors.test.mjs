@@ -45,7 +45,7 @@ test('schema vectors', () => {
 test('verify vectors', () => {
   for (const c of load('verify').cases) {
     const keys = c.keys_b64 === undefined ? c.keys : Buffer.from(c.keys_b64, 'base64');
-    const result = verifyFile(Buffer.from(c.file_b64, 'base64'), keys, c.pin ?? null, c.origin ?? null);
+    const result = verifyFile(Buffer.from(c.file_b64, 'base64'), keys, c.pin ?? null, c.origin ?? null, c.book ?? null);
     delete result.pricebook;
     assert.deepEqual(result, c.expect, c.id);
   }

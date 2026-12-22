@@ -3,6 +3,11 @@
     {
       "kty": "OKP",
       "crv": "Ed25519",
+      "x": "r6QYDTSJZG1k_WhtWVQon4yE_cPD4nhB9_ulXI5jKNs"
+    },
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
       "x": "j4YXr15oZAQvjjePWd8NjcZQUUyxjgEIJ8kTdv9YtYE"
     }
   ]

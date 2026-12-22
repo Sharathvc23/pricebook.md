@@ -21,7 +21,7 @@ serves. A page that stops working fails the build.
 - [Host the files](hosting.md): serve the three files from any static host, with the headers browsers need.
 - [Change prices safely](change-prices.md): serials, validity windows, and refusing an old price list.
 - [Rotate your signing key](rotate-keys.md): add a new key, keep the old one long enough, remove it when a key leaks.
-- [Prices by band and prior usage](tiered-pricing.md): graduated and volume prices, and the usage a buyer has to state.
+- [Prices by band and prior usage](tiered-pricing.md): graduated and volume prices, and the usage profile, under which a buyer states its usage so far.
 - [Discounts that need evidence](discounts.md): offer an entitlement, claim it, and check the claim.
 - [Give your agent a quote tool](agent-tool.md): let a model ask for prices without trusting a number it wrote itself.
 - [Check receipts in CI](ci.md): fail a build when a saved receipt no longer recomputes.
@@ -33,7 +33,7 @@ serves. A page that stops working fails the build.
 - [The five files](formats.md): what each file holds, its size limit and its schema.
 - [Reason codes](REASONS.md): every refusal, what it means and what to do.
 - [Implementations and conformance](implementations.md): the three implementations, the test vectors, and how to write your own.
-- [Specification](../SPEC.md): pricebook.md/0.1, the standard itself.
+- [Specification](../SPEC.md): pricebook.md/0.2, the standard itself.
 
 ## Concepts
 

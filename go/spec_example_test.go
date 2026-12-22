@@ -12,7 +12,7 @@ import (
 // Built from the text of SPEC section 15 only. Checks the arithmetic the
 // section states.
 func TestWorkedExample(t *testing.T) {
-	body := `{"spec":"pricebook.md/0.1","seller":{"origin":"https://acme.example"},"serial":1,
+	body := `{"spec":"pricebook.md/0.2","seller":{"origin":"https://acme.example"},"serial":1,
 "valid_from":"2026-01-01T00:00:00Z","valid_until":"2027-01-01T00:00:00Z","quote_ttl_seconds":900,
 "asset":{"code":"USD","scale":2},
 "items":[
@@ -28,7 +28,7 @@ func TestWorkedExample(t *testing.T) {
 	if r != nil {
 		t.Fatal(r)
 	}
-	req := `{"spec":"pricebook.md/0.1","pricebook_digest":"` + b.Digest + `","asset":"USD",
+	req := `{"spec":"pricebook.md/0.2","pricebook_digest":"` + b.Digest + `","asset":"USD",
 "evaluated_at":"2026-06-01T00:00:00Z","nonce":"AAAAAAAAAAAAAAAAAAAAAA","mode":"final",
 "lines":[{"item":"attest.call","quantity":"2500"},{"item":"sandbox.second","quantity":"6000"},{"item":"priority.tx","quantity":"1"}],
 "entitlements":[{"id":"partner","proof_digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000"}]}`
@@ -119,7 +119,7 @@ func TestCurveChecks(t *testing.T) {
 // evaluated_at (one second before the latest valid_until) plus the longest
 // quote_ttl_seconds. It falls in year 9999, which no input may use.
 func TestLatestExpiresAt(t *testing.T) {
-	body := `{"spec":"pricebook.md/0.1","seller":{"origin":"https://acme.example"},"serial":1,
+	body := `{"spec":"pricebook.md/0.2","seller":{"origin":"https://acme.example"},"serial":1,
 "valid_from":"9998-01-01T00:00:00Z","valid_until":"9998-12-31T23:59:59Z","quote_ttl_seconds":2592000,
 "asset":{"code":"USD","scale":2},"items":[{"id":"x","model":"fixed","amount":"1"}]}`
 	bv, r := Parse([]byte(body))
@@ -130,7 +130,7 @@ func TestLatestExpiresAt(t *testing.T) {
 	if r != nil {
 		t.Fatal(r)
 	}
-	req := `{"spec":"pricebook.md/0.1","pricebook_digest":"` + b.Digest + `","asset":"USD",
+	req := `{"spec":"pricebook.md/0.2","pricebook_digest":"` + b.Digest + `","asset":"USD",
 "evaluated_at":"9998-12-31T23:59:58Z","nonce":"AAAAAAAAAAAAAAAAAAAAAA","mode":"final",
 "lines":[{"item":"x","quantity":"1"}]}`
 	rv, r := Parse([]byte(req))

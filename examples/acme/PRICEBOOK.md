@@ -1,7 +1,7 @@
 ---
-pricebook_spec: "pricebook.md/0.1"
+pricebook_spec: "pricebook.md/0.2"
 pricebook_url: "https://acme.example/.well-known/pricebook.json"
-pricebook_digest: "sha256:8a4f96977241d28a5085821b1a0235520b583673f006baec160d473ec1c5f7c3"
+pricebook_digest: "sha256:b983a1608849f509ce2e78a97d9d750303a4f1458c585e4fda77550a1a9c416a"
 ---
 
 # Acme Agent Services pricebook

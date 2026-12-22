@@ -1,17 +1,20 @@
 {
   "suite": "succession",
-  "spec": "pricebook.md/0.1",
+  "spec": "pricebook.md/0.2",
   "cases": [
     {
       "id": "first-contact",
       "description": "Nothing is remembered for this origin yet.",
       "known": null,
       "candidate": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -163,14 +166,17 @@
       "description": "The same serial and the same digest.",
       "known": {
         "serial": 3,
-        "digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a"
+        "digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde"
       },
       "candidate": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -322,16 +328,19 @@
       "description": "Serial 4 names serial 3's digest as its predecessor.",
       "known": {
         "serial": 3,
-        "digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a"
+        "digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde"
       },
       "candidate": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 4,
-        "previous": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "previous": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "valid_from": "2026-10-08T00:00:00Z",
         "valid_until": "2026-10-15T00:00:00Z",
         "quote_ttl_seconds": 900,
@@ -481,14 +490,17 @@
       "description": "Serial 4 does not descend from the serial 3 this consumer accepted.",
       "known": {
         "serial": 3,
-        "digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a"
+        "digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde"
       },
       "candidate": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 4,
         "previous": "sha256:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
         "valid_from": "2026-10-08T00:00:00Z",
@@ -640,14 +652,17 @@
       "description": "Serial 9 after serial 3. The consumer missed the ones between and cannot check the chain; it accepts.",
       "known": {
         "serial": 3,
-        "digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a"
+        "digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde"
       },
       "candidate": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 9,
         "previous": "sha256:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
         "valid_from": "2026-10-08T00:00:00Z",
@@ -799,14 +814,17 @@
       "description": "A validly signed older pricebook is offered after a newer one was accepted. Old prices do not come back.",
       "known": {
         "serial": 3,
-        "digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a"
+        "digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde"
       },
       "candidate": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 2,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -958,14 +976,17 @@
       "description": "A different pricebook under a serial already accepted.",
       "known": {
         "serial": 3,
-        "digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a"
+        "digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde"
       },
       "candidate": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 3,
         "previous": "sha256:abababababababababababababababababababababababababababababababab",
         "valid_from": "2026-10-01T00:00:00Z",
@@ -1117,14 +1138,17 @@
       "description": "Serial 1 after serial 3.",
       "known": {
         "serial": 3,
-        "digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a"
+        "digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde"
       },
       "candidate": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "seller": {
           "origin": "https://api.example.com",
           "name": "Example Vendor"
         },
+        "profiles": [
+          "usage"
+        ],
         "serial": 1,
         "valid_from": "2026-10-01T00:00:00Z",
         "valid_until": "2026-10-08T00:00:00Z",

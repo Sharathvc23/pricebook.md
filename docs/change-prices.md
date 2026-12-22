@@ -63,9 +63,10 @@ The rules are in section 10 of the [specification](../SPEC.md#10-replacing-a-pri
 
 ## 3. Keep validity windows short
 
-There is no way to take back a signed price list. A buyer who has never seen serial 2 can
-still be quoted from serial 1 until serial 1's `valid_until`. So the window is how long an old
-price can live:
+A buyer who has never seen serial 2 can still be quoted from serial 1 until serial 1's
+`valid_until`. A wrong price can be withdrawn with `min_serial`
+([Withdraw a price list](rotate-keys.md#withdraw-a-price-list)), but only for parties that fetch
+your key set again. So the window is still how long an old price can live:
 
 ```toml
 valid_for = "30d"          # how long these prices stand, counted from each build

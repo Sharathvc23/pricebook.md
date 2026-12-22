@@ -1,13 +1,16 @@
 {
   "suite": "evaluate",
-  "spec": "pricebook.md/0.1",
+  "spec": "pricebook.md/0.2",
   "pricebooks": {
     "base": {
-      "spec": "pricebook.md/0.1",
+      "spec": "pricebook.md/0.2",
       "seller": {
         "origin": "https://api.example.com",
         "name": "Example Vendor"
       },
+      "profiles": [
+        "usage"
+      ],
       "serial": 3,
       "previous": "sha256:abababababababababababababababababababababababababababababababab",
       "valid_from": "2026-10-01T00:00:00Z",
@@ -150,7 +153,7 @@
       ]
     },
     "limits": {
-      "spec": "pricebook.md/0.1",
+      "spec": "pricebook.md/0.2",
       "seller": {
         "origin": "https://limits.example.com"
       },
@@ -202,11 +205,14 @@
       ]
     },
     "leap": {
-      "spec": "pricebook.md/0.1",
+      "spec": "pricebook.md/0.2",
       "seller": {
         "origin": "https://api.example.com",
         "name": "Example Vendor"
       },
+      "profiles": [
+        "usage"
+      ],
       "serial": 1,
       "valid_from": "2028-02-01T00:00:00Z",
       "valid_until": "2028-03-01T00:00:00Z",
@@ -348,11 +354,14 @@
       ]
     },
     "year_end": {
-      "spec": "pricebook.md/0.1",
+      "spec": "pricebook.md/0.2",
       "seller": {
         "origin": "https://api.example.com",
         "name": "Example Vendor"
       },
+      "profiles": [
+        "usage"
+      ],
       "serial": 1,
       "valid_from": "2026-12-01T00:00:00Z",
       "valid_until": "2027-02-01T00:00:00Z",
@@ -494,11 +503,14 @@
       ]
     },
     "last_window": {
-      "spec": "pricebook.md/0.1",
+      "spec": "pricebook.md/0.2",
       "seller": {
         "origin": "https://api.example.com",
         "name": "Example Vendor"
       },
+      "profiles": [
+        "usage"
+      ],
       "serial": 1,
       "valid_from": "9998-12-01T00:00:00Z",
       "valid_until": "9998-12-31T23:59:59Z",
@@ -640,10 +652,13 @@
       ]
     },
     "extras": {
-      "spec": "pricebook.md/0.1",
+      "spec": "pricebook.md/0.2",
       "seller": {
         "origin": "https://extras.example.com"
       },
+      "profiles": [
+        "usage"
+      ],
       "serial": 1,
       "valid_from": "2026-10-01T00:00:00Z",
       "valid_until": "2026-10-08T00:00:00Z",
@@ -724,12 +739,67 @@
         }
       ]
     },
-    "malformed": {
-      "spec": "pricebook.md/0.1",
+    "per_order": {
+      "spec": "pricebook.md/0.2",
       "seller": {
         "origin": "https://api.example.com",
         "name": "Example Vendor"
       },
+      "book": "per-order",
+      "serial": 1,
+      "valid_from": "2026-10-01T00:00:00Z",
+      "valid_until": "2026-10-08T00:00:00Z",
+      "quote_ttl_seconds": 900,
+      "asset": {
+        "code": "USD",
+        "scale": 2
+      },
+      "items": [
+        {
+          "id": "attest.call",
+          "model": "graduated",
+          "unit": "call",
+          "per": "1000",
+          "bands": [
+            {
+              "up_to": "1000",
+              "amount": "500"
+            },
+            {
+              "up_to": null,
+              "amount": "350"
+            }
+          ]
+        },
+        {
+          "id": "scan.page",
+          "model": "per_unit",
+          "unit": "page",
+          "per": "1",
+          "amount": "3",
+          "minimum_charge": "50"
+        }
+      ],
+      "entitlements": [
+        {
+          "id": "half",
+          "discount_bps": 5000,
+          "items": [
+            "attest.call",
+            "scan.page"
+          ]
+        }
+      ]
+    },
+    "malformed": {
+      "spec": "pricebook.md/0.2",
+      "seller": {
+        "origin": "https://api.example.com",
+        "name": "Example Vendor"
+      },
+      "profiles": [
+        "usage"
+      ],
       "serial": 3,
       "previous": "sha256:abababababababababababababababababababababababababababababababab",
       "valid_from": "2026-10-01T00:00:00Z",
@@ -878,6 +948,9 @@
         "origin": "https://api.example.com",
         "name": "Example Vendor"
       },
+      "profiles": [
+        "usage"
+      ],
       "serial": 3,
       "previous": "sha256:abababababababababababababababababababababababababababababababab",
       "valid_from": "2026-10-01T00:00:00Z",
@@ -1026,8 +1099,8 @@
       "description": "2,500 calls: 1,000 at 500 per 1,000 plus 1,500 at 350 per 1,000 = 1,025,000 / 1,000 = 1,025 cents, exact.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "byMgjw6KAnlgyFK7KevDxg",
@@ -1041,11 +1114,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:de46084847d3061882495e9ba64170b03202c3b0684f0311df0dd442fcd82766",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:f0a32272653eea4f516bee6bee2ef31974eb4233c759687c9b6fac4f46076cc1",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -1084,7 +1157,7 @@
           ],
           "total": "1025"
         },
-        "receipt_digest": "sha256:338ae729a5f0d970427f64d31b6cbe7cbfe1b3ac9316e1bdcd49036a6fe70453"
+        "receipt_digest": "sha256:be4decd45e5f78231bd700e28c6bd74f6f453c8642be7d73b07857e28536a50d"
       }
     },
     {
@@ -1092,8 +1165,8 @@
       "description": "1 call = 500 / 1,000 = 0.5 cents. A tie rounds up to 1.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "ye5_sOdxKOsu6W1aVSRfpw",
@@ -1107,11 +1180,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:160ca15e42dff698f638a0246a551bdde7e54b0b49f9c8fcf66537d61d783631",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:db99609a7923f8602c2dbbbde1536f23085f8e08ec5479ce010de4d8e361d86e",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -1145,7 +1218,7 @@
           ],
           "total": "1"
         },
-        "receipt_digest": "sha256:eaeee63a4fb1176100c36735b56f0dc7ee3f9deb9def75f6a3a50c634153a5ea"
+        "receipt_digest": "sha256:10e9ec0813097e27626939401a52770b92a5df6410526259115afdea4c32ec4d"
       }
     },
     {
@@ -1153,8 +1226,8 @@
       "description": "3 calls = 1,500 / 1,000 = 1.5 cents. A tie rounds up to 2.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "X_5SgKMU_xpo_B_OnZ5obw",
@@ -1168,11 +1241,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:f26bb7cda423419f7b43916f6990afa7cc3ed752db89728e1b492c094a8da2ad",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:39ba0367f6e33cfe4a45b083ae211e63614fea1cf00ddfd03dd53387c24f92e4",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -1206,7 +1279,7 @@
           ],
           "total": "2"
         },
-        "receipt_digest": "sha256:5a259996ffc305bc6971f0856599fcf127dc1a391a61fcc6216bb1538d4c7b8a"
+        "receipt_digest": "sha256:51888d5a5384cda43d8b73b9887d0377f12eeef98c08450c43113d2c2b519c3b"
       }
     },
     {
@@ -1214,8 +1287,8 @@
       "description": "900 calls of prior usage this period, 200 more: 100 at 500 plus 100 at 350 = 85,000 / 1,000 = 85.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "_cRKnHdZe0TjG9nEvylYJA",
@@ -1230,11 +1303,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:e631cd193a297ada23ff0ff6bd374ec04eaf53dd67e63daf1721d22d55363e19",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:6d8f17a8d112bcb901b11cc910d4e1ba714d5b11fe1a4b892e5d924824cd7a1d",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -1273,7 +1346,7 @@
           ],
           "total": "85"
         },
-        "receipt_digest": "sha256:3170c1df8811e2119372c6eb25e0a3855e73d2e19b42402ded115592e43ed5bf"
+        "receipt_digest": "sha256:95578754a2be7df6047fb1f3bf66f3256e8964fe0a033287914506e510baf991"
       }
     },
     {
@@ -1281,8 +1354,8 @@
       "description": "1,000 of prior usage, 1 more falls wholly in band 2: 350 / 1,000 = 0.35, rounds to 0.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "wE-dDKFQF2CDHmaLO4bWJg",
@@ -1297,11 +1370,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:97d0d92da65fd57b188c501be3db279b3dd0515ecff7517e880ae68358999882",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:3731cea5922f6583b73af8bf6df4d5045495e2dc83b261635a65c7e2d6383c7d",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -1335,7 +1408,7 @@
           ],
           "total": "0"
         },
-        "receipt_digest": "sha256:0c5f347f62f4587f9bf53194e378bc108a49c5d6193c53c07be1c4c3275df114"
+        "receipt_digest": "sha256:8fce112a17d26df0e354bcd19a4de5859ea93ba9ad8ed21eac1aa7345188408b"
       }
     },
     {
@@ -1343,8 +1416,8 @@
       "description": "500 of prior usage, 12,000 more: 500 at 500, 9,000 at 350, 2,500 at 200 = 3,900,000 / 1,000 = 3,900.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "Kuo0r1Q8ltuyeM5yDIGU7A",
@@ -1359,11 +1432,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:5af1d1192adeccffe38b1fa9c7b7e20303693e45f0c611bb48134794698370f2",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:6591cf1ab4aa89eda7b397e833bbd019eafe738c5a0189794b170bd967ea3670",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -1407,7 +1480,7 @@
           ],
           "total": "3900"
         },
-        "receipt_digest": "sha256:a8b1532f9f2baa096627deda48911fb9b6193c0fbabfe4deabc85b2daf34070b"
+        "receipt_digest": "sha256:d9acd5926d58b404cf8a81413e923caf7ef18365a77ea015e652427552ebaf81"
       }
     },
     {
@@ -1415,8 +1488,8 @@
       "description": "An explicit prior_quantity of 0 prices the same as leaving it out; only the request digest differs.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "wXs2T-jrri17LtQtj7qrFA",
@@ -1431,11 +1504,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:c28bc9657a95e652c66671e8d68892ba33c6d7447d5b3be72981abda4548053d",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:26e2647f793d02173a4ac278725d10d3c73141424c1a4a50bea9f478a1bacb12",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -1474,7 +1547,7 @@
           ],
           "total": "1025"
         },
-        "receipt_digest": "sha256:769a4c4467129d8a0f9c84a5d82817353e201a7aa9d0425ad053d1198e120e57"
+        "receipt_digest": "sha256:cf6c91464dffbe82ba7dd7b78c25f01d7db298467d58fb12d13346abf7e298c4"
       }
     },
     {
@@ -1482,8 +1555,8 @@
       "description": "The 200 calls of graduated-prior-usage-spans-bands with prior_quantity left out: priced from band 1, 200 at 500 = 100,000 / 1,000 = 100. The receipt states 0, so a relying party can check that assumption (9.6).",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "E2knZiCb72EFAVy1Q6mDSQ",
@@ -1497,11 +1570,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:441226554a1a6df9686ce77a1b576cf24a724cdf00a4e46c886d122b7d7bab78",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:96ead6482b55e2f042f8d7394ace4c8212d3678fb3242bbe572fcbef6ff38afb",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -1535,7 +1608,7 @@
           ],
           "total": "100"
         },
-        "receipt_digest": "sha256:c4492db66f971bbfde8f9413f903474a66d2bc6cf11d2175cb0bd9702ef8f19a"
+        "receipt_digest": "sha256:02629969412818fdf4b6e7dfcb860f0f2be76fa3f821e7864d355ebe4a5e2dfd"
       }
     },
     {
@@ -1543,8 +1616,8 @@
       "description": "100 already used and 200 more stay inside band 1: 200 at 500 = 100, the same net as graduated-prior-left-out-states-zero. A stated prior that differs from the seller's but gives the same price passes 9.6.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "JpDE-G50bFMMt3h3KqQKAA",
@@ -1559,11 +1632,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:18ff65715f7bf234a8dfa17a7a317e92b20ef9e1bf066509811b9e753a358b46",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:cb315906c208904eb5e2dc71d83ad0506102c3f7b112dcec81019aaaff4b9114",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -1597,7 +1670,7 @@
           ],
           "total": "100"
         },
-        "receipt_digest": "sha256:456a98b77a9f038595222dd27dfd157fd55270ba59abaa6683a4d5fd923191cd"
+        "receipt_digest": "sha256:0cd35c61317a668e24bf79d8a4be45e296dc9dbdd0846e453648ab94a55ef3fe"
       }
     },
     {
@@ -1605,8 +1678,8 @@
       "description": "Bands here fall in price, so claiming 10,000 calls of prior usage moves 200 more into band 3: 200 at 200 = 40,000 / 1,000 = 40, against 85 with 900 stated. Evaluation cannot tell; only the check of 9.6 catches it.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "7OyZKmXQXSHJH73cqeaCKg",
@@ -1621,11 +1694,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:081ac5d65f8c13e09ea5aaca71bac48b8eebd9acf5486d7946d7823b18f5f602",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:38cbc013ac6a32b25071ccedfedd850b23f406929d7f3aeff22cd262cdbf1bf7",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -1659,7 +1732,7 @@
           ],
           "total": "40"
         },
-        "receipt_digest": "sha256:ce6334b19fd10e71b0d67202bdec48d81fa26b663460b3e6ed86d7d83c0d91b2"
+        "receipt_digest": "sha256:b58ed3c5d170c5b469d5c664c38bef075c5d042dcc9f0e04231f51a8785536f6"
       }
     },
     {
@@ -1667,8 +1740,8 @@
       "description": "A free tier of 100 calls with no band above it. Exactly 100 is in range and free.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "Pubg9b9q43bzzqH29go9QA",
@@ -1682,11 +1755,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:5026667529473218687422294b6508f4696c51410343c22c478a09f7e2737dee",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:777ae14c2d525655e796126e0341633dff3ad7c53a55ec32cc9b8ced989723b9",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -1720,7 +1793,7 @@
           ],
           "total": "0"
         },
-        "receipt_digest": "sha256:12feee95eefd33f08646e1a57ee0d2f24860f38bba1641d3a8cd95cb94078e3f"
+        "receipt_digest": "sha256:89dfce6aa73e91c595e6218121a385e67fff9ce655bede096eecdd7dea3809a5"
       }
     },
     {
@@ -1728,8 +1801,8 @@
       "description": "50 already used and 50 more fills the 100-call tier exactly.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "Vqo6S19RFOqUQRiGLLtz8g",
@@ -1744,11 +1817,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:6bbcca5a2ed0e621f7fb370ecd992d3da3f32229f5a702ce5875588fc14c9c17",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:f6daa6d964fef4a3a46b7304cbc3ea56522afcabd682327d3ef56596fa3615a5",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -1782,7 +1855,7 @@
           ],
           "total": "0"
         },
-        "receipt_digest": "sha256:42210aa47da66a12c728e0d205c8547e10e8bad12581f9eb9e10e364f51eefbc"
+        "receipt_digest": "sha256:4ecb247e6491d82ab0e4f4f5f5b347d216aa224fcbf72f9cc22f1ea7a4cac21b"
       }
     },
     {
@@ -1790,8 +1863,8 @@
       "description": "101 calls against a 100-call tier with no band above it. Refused, never priced at a guessed rate.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "SXGdTFsHH9FXKhfPsplV_g",
@@ -1805,15 +1878,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "quantity_out_of_range",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:7f4efebc78469ec822fcffdc685d0d57daae2cb2efc65d37e61df06d08f5c73a",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:46eec83e5be9d861e60dcc03995a22ec760bbbc8df3b8983a08c07b064d6ff15",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "SXGdTFsHH9FXKhfPsplV_g"
         },
-        "receipt_digest": "sha256:70afb6bc1c89a0cccf72f7625c59097df0d1b094fea235f7a30b400f415281a5"
+        "receipt_digest": "sha256:1a9e132d7a9a8fd862cf019ffde2855effb0f9beb11da63926e821573056c290"
       }
     },
     {
@@ -1821,8 +1894,8 @@
       "description": "50 already used and 51 more passes the top of the last band.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "FAUC0czeDh_lHasGuvFsLw",
@@ -1837,15 +1910,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "quantity_out_of_range",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:e69a507f9f636ee7dceef74d521e64e6660212030fe18483c8001ab1ee088e09",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:07a67e3ecd5014022cdb65ac7f846ece31a55eb8c47d8c6597eeb5b44f79faa7",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "FAUC0czeDh_lHasGuvFsLw"
         },
-        "receipt_digest": "sha256:ddb917831691152cfcf87e02f36ae99795755b7056f215fcb1d610ac08a5541b"
+        "receipt_digest": "sha256:4ae8b8ab312fdb9e23f35d3b3af4baf3011334c403c13b44157715150140936b"
       }
     },
     {
@@ -1853,8 +1926,8 @@
       "description": "40 seconds is billed as the 60-second minimum: 60 x 25 / 100,000 = 0.015 cents, rounds to 0.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "KRfbWg1hS4jNUrKP7OTWaQ",
@@ -1868,11 +1941,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:272ade9cb73c36bc143cc0b7c739f9cd678a0962a7ba12bc8f02ce85e9f02ced",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:ecc856693f0fedfb55e837f1c9ae6b918677bf315cb221a57ef4d9661ab9252b",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -1898,7 +1971,7 @@
           ],
           "total": "0"
         },
-        "receipt_digest": "sha256:04285f4c4bb8beca69de0b7ffa46ad5c9b5d5e62e0c8ecf402534337b5a430d6"
+        "receipt_digest": "sha256:cc5d2e8fcfeb295666fe9ed0915c47687a93b129a4a57826d9dfa58807cd8257"
       }
     },
     {
@@ -1906,8 +1979,8 @@
       "description": "2,000 seconds x 25 / 100,000 = 0.5 cents. A tie rounds up to 1.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "yxjoVhpVt5SVXdYSYP1TvQ",
@@ -1921,11 +1994,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:95d3a66aee3d685336aa04ed2131d788538be2f17b778f698fc5f2136f44c60d",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:d7ac62538515637b6ffdc1ad29ab440dfe46d31b92f1bc9da8a2bdbe1a4ac85b",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -1951,7 +2024,7 @@
           ],
           "total": "1"
         },
-        "receipt_digest": "sha256:982ca931c71cd416692e5752ece99c511ddd3b961229e870efbb4fe97c8662da"
+        "receipt_digest": "sha256:b77ea875189607c2919c70d49fb17873bfdec97b32d4f83b8673b786df6e3143"
       }
     },
     {
@@ -1959,8 +2032,8 @@
       "description": "1,999 seconds x 25 / 100,000 = 0.49975 cents, rounds down to 0.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "il3hQIukVzFcAy4OKe9jRg",
@@ -1974,11 +2047,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:b2a1832ac4ad2f67778c894a6e5083533c4bf7460baf99fc2dc2ffbe1d3fc6e9",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:4413b7defacd960a607e77bc730fb9012f79a471f24f0da04592db6aebe352a4",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -2004,7 +2077,7 @@
           ],
           "total": "0"
         },
-        "receipt_digest": "sha256:386341ff39c889fe53031815175acf8bb07d321ba506eb8142e12cd535cdba86"
+        "receipt_digest": "sha256:43eaa3173e531878026dbbb20c572eb66598f1b6a4c26300d1a0b7ae2cb90561"
       }
     },
     {
@@ -2012,8 +2085,8 @@
       "description": "6,000 seconds x 25 / 100,000 = 1.5 cents. A tie rounds up to 2.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "8ygbfyPnikH7pK-lmAu2mQ",
@@ -2027,11 +2100,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:44538ef708eb4c78ad0b77bdadb7cd4e256ccbbfd202a3021848ad5c72be0d4c",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:d4114d8e1bc13b1a722bf88257123aab3e2c900dd57c7476538491c115d6ab34",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -2057,7 +2130,7 @@
           ],
           "total": "2"
         },
-        "receipt_digest": "sha256:7c8554b7c8025b3ca0cd7c6f6d8bfbc2c5e81892eb7f667c74571bd42d9ae6a9"
+        "receipt_digest": "sha256:abec3f0c21e7239b9f9beecb97997cbcd27281e93a6b8f58e7cd3276c09c1b8a"
       }
     },
     {
@@ -2065,8 +2138,8 @@
       "description": "50 cents per million requests is half a micro-dollar each. One request is 0.00005 cents, rounds to 0.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "82eDZFFMXBB-_G9wcSiQAA",
@@ -2080,11 +2153,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:39bc2dfceef3b7713bb8bc82eccfafb9013f18246c27a83741d42c67f336256f",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:b6275522543858ee4b7a38cf0228592c8f2c0ee4e5fef278cc2847995beaedc9",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -2110,7 +2183,7 @@
           ],
           "total": "0"
         },
-        "receipt_digest": "sha256:79c50022b1a5925f4107273bb94936f0720bbf488fc7039e5eea88ae0074476c"
+        "receipt_digest": "sha256:531153e665b402590d7570920ea6450161bba4089cd0b4441e6a84579fcdffd3"
       }
     },
     {
@@ -2118,8 +2191,8 @@
       "description": "10,000 requests x 50 / 1,000,000 = 0.5 cents. A tie rounds up to 1.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "KIHEpo53TcQFYT75D7TBpg",
@@ -2133,11 +2206,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:2cee8523e2de41b2443e0c5bf3c6275f2cb36c841e775b45c8d8bc324a7d0c52",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:bafeba467e8ff05d59800daae4c921c0be2d99e46dcb85f6d1e9b597bf15c7f5",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -2163,7 +2236,7 @@
           ],
           "total": "1"
         },
-        "receipt_digest": "sha256:29c63f993e9a60850b5f577e2d8c0221ff4cacca0568ef7cf31370ec8186d8d5"
+        "receipt_digest": "sha256:c87a3c6b4f09809a865b0e06dfe50c2876a651dd65b8eb1fa6dd28c336dbd020"
       }
     },
     {
@@ -2171,8 +2244,8 @@
       "description": "9,999 requests x 50 / 1,000,000 = 0.49995 cents, rounds down to 0.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "9H_YBDS2WVCOJIQGdLquQw",
@@ -2186,11 +2259,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:8e487922e934c0a1b04eb73926554470972c77d9fa4f2c1d0f7912a904bb2542",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:a9e835ae6f49b7868890f116cc8fbb10aa4d747ec8c80d99fbb428d157aa7b13",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -2216,7 +2289,7 @@
           ],
           "total": "0"
         },
-        "receipt_digest": "sha256:2f3e2986dbf7e211117d76b86628d4f91ce3940b002bb05a1ead7c6fbf43e5ce"
+        "receipt_digest": "sha256:ce179e6c09c15f37a605e04d1e2061dd2ee396e1959ae3a10b9f6e2840a2d233"
       }
     },
     {
@@ -2224,8 +2297,8 @@
       "description": "3,000,000 requests x 50 / 1,000,000 = 150 cents, exact.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "gU52tRHCuMxcRm4dpW1pWw",
@@ -2239,11 +2312,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:0973518ef352758b26200cb97a19734d710fcbee76ad86fcc0a586da19752e8c",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:b3b0f1683533690088a295dfe12637603c143ce8c2c20f9743e690788e788ac8",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -2269,7 +2342,7 @@
           ],
           "total": "150"
         },
-        "receipt_digest": "sha256:c767541734cfda763338818b57d13b7d03dbe7e7bffddad0f552625aaab30f12"
+        "receipt_digest": "sha256:cf8857f31f21240a5728e5163bcc9e71ce70e982a755af62aec98f6dcebb8cbd"
       }
     },
     {
@@ -2277,8 +2350,8 @@
       "description": "Zero requests cost zero. Zero is a quantity, not an error.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "KGKFI6Ta7ZhdwGKu5cUVWg",
@@ -2292,11 +2365,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:492472014dfa99df3c818981191df16dedd229d1fdd2355d9551b930daa593c6",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:2d0098b5e32c0830072628e28b0fe170a713bb93c0d386b5b71ff8614d84d7ee",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -2322,7 +2395,7 @@
           ],
           "total": "0"
         },
-        "receipt_digest": "sha256:82f35f15ee0bcabc84bc82b7b80bd365445fad66c293c5d215e0df1650e9bc12"
+        "receipt_digest": "sha256:311269c9a6a6c78e218f5f7a8aaa8bc88803200d679b85470375659ca5f50c28"
       }
     },
     {
@@ -2330,8 +2403,8 @@
       "description": "10 pages x 3 = 30 cents, below the 50-cent minimum charge. Gross is 50.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "ipJRohhE2UyB9i6wpjWHkA",
@@ -2345,11 +2418,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:fb97a3fafcb900d091b2a171b23c4af19814a6ba73d395fa60e74fc3e05de99b",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:c2a3ff675c9295308cc7db66e0305da0d8bbd391932e2c177bdc6f19d252c964",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -2375,7 +2448,7 @@
           ],
           "total": "50"
         },
-        "receipt_digest": "sha256:176e8fa9db1eee86545953c99fb2cbd74681e644f65c4a542e895387f3464e24"
+        "receipt_digest": "sha256:d8fdf4d5624a06f53a2328353b6e2edb2fbfec004179de1740968eae1e070191"
       }
     },
     {
@@ -2383,8 +2456,8 @@
       "description": "The minimum charge applies to a line even when the quantity is 0.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "DJaC3F8IwPEgDG4dVIVttA",
@@ -2398,11 +2471,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:e9fa1f143745d0e3d15ecf887280418cd8d31c56f5a4217ff1680c62312689b0",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:afd01d36ba60fcac531d8046d6319f74982838c8c8a4e9c7bb8d276d125081e6",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -2428,7 +2501,7 @@
           ],
           "total": "50"
         },
-        "receipt_digest": "sha256:1faea7a5553403072a6d942e3e906b36fccddf3555259f372217a6f10cd2449b"
+        "receipt_digest": "sha256:98b17cb1d74098243b9e2d76b5de7ed99b0094ae7aa0c4e0c1b4a1ad72f51c61"
       }
     },
     {
@@ -2436,8 +2509,8 @@
       "description": "100 pages x 3 = 300 cents, inside the 50 to 5,000 range.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "pNBERE0Vq4IgSXTa-kUK4A",
@@ -2451,11 +2524,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:efb1902b84d71b67c8e8da29dca1dbea41c358d0e232be2c2dd4cd8d64efd736",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:609cad903d02997de9ea35081f7885a6c7bda13920f7cf03dedfe35b91a56f9d",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -2481,7 +2554,7 @@
           ],
           "total": "300"
         },
-        "receipt_digest": "sha256:651e551476e00f024c35a67f10f177704385a04268ea2a8f95bcbd0c010911ca"
+        "receipt_digest": "sha256:b896d4236bf84dcf0154e49b7e81616ad4717a4ea31cf6d4758edd389d443a15"
       }
     },
     {
@@ -2489,8 +2562,8 @@
       "description": "5,000 pages x 3 = 15,000 cents, above the 5,000-cent maximum charge. Gross is 5,000.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "efl5-nFvRVFyAcjvBRWQQg",
@@ -2504,11 +2577,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:ca4be3aff62fe0bca6115a2c8f221c83253c5099c1e14a9f4eced40b1c10dc8c",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:484d5903dedeac387cc3c91cd96a6bc1b08e90eecbd35da0a6bd8c1475967683",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -2534,7 +2607,7 @@
           ],
           "total": "5000"
         },
-        "receipt_digest": "sha256:69b464de13c50ec4418cc855f0aba7c04f06bc99fd9826d90846cd3deeb36b96"
+        "receipt_digest": "sha256:453bebe04a4832472c4e26cd8eb100cba43def296af4c43e53c8348620f3237e"
       }
     },
     {
@@ -2542,8 +2615,8 @@
       "description": "A fixed fee of 25 cents.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "ZiAdrgKVbG5NAVuyTbgo2A",
@@ -2557,11 +2630,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:05d74894e8c55da8cf5a9cb513689bdb955cf6f9ae6fb61d37846946e14b95a3",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:626fb972dbb1e6254cfe09d63aae2ff3a030d92c8f6eafa4a21266ead7d16ad2",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -2585,7 +2658,7 @@
           ],
           "total": "25"
         },
-        "receipt_digest": "sha256:0e937955a27ee8be7167bc919ee6be5e1de2298def229a566254763c176ce696"
+        "receipt_digest": "sha256:e707fde889712fafee88309b0b3b7b0bdb6910294482f592f5834680b6f9cfd1"
       }
     },
     {
@@ -2593,8 +2666,8 @@
       "description": "A fixed fee that names its billing period. The period is carried into the receipt line.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "KZkD4OWdIinWppS9C_b9kw",
@@ -2608,11 +2681,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:bf317204c73e34ccd4f9620197343ccb58f452edd114e7efaff6706636652781",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:3b535423e88043bcb57188e7fd52f7f3b50ab17544bfaeb626f884a9c856c498",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -2637,7 +2710,7 @@
           ],
           "total": "200000"
         },
-        "receipt_digest": "sha256:6ce1bd15a41c0bb86be054f0a7aeccdf33c70d90e68f1618cef87cd3d0fb340d"
+        "receipt_digest": "sha256:1e3e3b1d504dec0d4f842fd86495272c327a785490440ee677e7db754f52b457"
       }
     },
     {
@@ -2645,8 +2718,8 @@
       "description": "A fixed item is not a per-unit item. A quantity other than 1 is refused, never multiplied and never charged once.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "TQtGGNRj2CPCNUKk56Dqmw",
@@ -2660,15 +2733,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "invalid_quantity",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:b65e0d395ba2fa1fe800b989c6115522a190c13cac6193c001588b3821c395ea",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:5c6707c55934e0ccb84b862d899369a89d23a8eef2df0311f84128504b6c36f5",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "TQtGGNRj2CPCNUKk56Dqmw"
         },
-        "receipt_digest": "sha256:83290f22f0c90e172c027fc6703926d17323ce3ff91040447015db4ce053f254"
+        "receipt_digest": "sha256:36539cde0c62168abcad6aac1166164c48691434fbbaf456f65c7797f70e84d4"
       }
     },
     {
@@ -2676,8 +2749,8 @@
       "description": "A fixed item with quantity 0 is refused.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "uEViDtUw79emdcwO6LfHyA",
@@ -2691,15 +2764,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "invalid_quantity",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:3d2d99146ed2a20c4d6c91c388882b8088505478704f491b96c8775ea19ec6c0",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:d00835a37ef6921483415b75b09fc88051f8080f0978705d1305b558abf703a8",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "uEViDtUw79emdcwO6LfHyA"
         },
-        "receipt_digest": "sha256:54c8bde26e11d15fb56225827776e4079bd4ca6bfb506fc0f7ecd9911efab3f3"
+        "receipt_digest": "sha256:ab760d367f37bd624fc190d71c25a1e62c185e0c4d18d2c988453b030a015470"
       }
     },
     {
@@ -2707,8 +2780,8 @@
       "description": "A price of 0 is a price. The quote succeeds with total 0.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "-3MEp_iFnYImJ7FlzKERfA",
@@ -2722,11 +2795,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:1eb8f736be7938521761d890c5757fe1b564067be21dbb10f27c5fb26055cc46",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:5ba49351ed0dd932020792c6ff96c827aa27e3ae17f6cad8f8af7672fc8cba77",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -2752,7 +2825,7 @@
           ],
           "total": "0"
         },
-        "receipt_digest": "sha256:b26b17d6fff33f236690381e44c3cc8ce6dcb7350e4f4b019d6f690dcbd4ddde"
+        "receipt_digest": "sha256:8f12fde49d97ac3588f28ebd572eb5d3937bb2b2f17e6aa7a5a4e07c549082a6"
       }
     },
     {
@@ -2760,8 +2833,8 @@
       "description": "100 records, all at the first band's 10 cents = 1,000.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "LJMqp7zIWIu--WlBofWr-A",
@@ -2775,11 +2848,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:38179009288ae693aafaf8dc90b226223f78a8a7676ddd8602d28cf0bd9cc3b3",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:144c5ea5921475aa065aa64bca1216ef89dd5257268f158e76b69c240a10c62c",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -2812,7 +2885,7 @@
           ],
           "total": "1000"
         },
-        "receipt_digest": "sha256:3722cea2e0d19d2aa9086b3434d302717a9195ecd41e7b77a253544be873da8c"
+        "receipt_digest": "sha256:668fad4e23f79573778ab81020b904d8c969b229923aaedd26495ca9fcc0fcc8"
       }
     },
     {
@@ -2820,8 +2893,8 @@
       "description": "101 records, all at the second band's 8 cents = 808. Less than 100 records cost.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "JF9MySH0p3LlRVtML1_hQw",
@@ -2835,11 +2908,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:57052aaa1379c325a089774df1af30745dfbf40275fc5aa00663db6fdbde9ece",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:764ea635f521769e890380112817efbbae4af726b063a7a22b573594f1a2c21a",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -2872,7 +2945,7 @@
           ],
           "total": "808"
         },
-        "receipt_digest": "sha256:45000e4bc358b373c9b2adcbd7096ed8b151c9b5a7834695ba50b457bed6e94f"
+        "receipt_digest": "sha256:635c48f1b141495a3dcc5fe97b9cb974675fc22043ea4f5fe964a101d8628d2c"
       }
     },
     {
@@ -2880,8 +2953,8 @@
       "description": "1,001 records, all at the open band's 5 cents = 5,005.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "P-MPtEmgHA25bBOey7RWsQ",
@@ -2895,11 +2968,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:214230b9c092962efe02c04b7fe8a17424409348494b9c9d7ef2c11c04f3f6e2",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:b85f110970c216d629aba542b9d317d4ac6dd524a1e67ecc0b8156d0e03b4374",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -2932,7 +3005,7 @@
           ],
           "total": "5005"
         },
-        "receipt_digest": "sha256:9c66f8f10c4472e1c905fd3e58f534a1b1e872c651539e645447e516549d7573"
+        "receipt_digest": "sha256:57a3d58d0dd21cd3943a5a2b1c34416cfaaca21abb9d4f29faffbc2a6da9c35d"
       }
     },
     {
@@ -2940,8 +3013,8 @@
       "description": "Zero records reach no band and cost zero.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "9K4FJ0aCouJkXezdnvx9Tw",
@@ -2955,11 +3028,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:f1e2fb9e821f08d1dda93a36bbbcc6b14d5e1deae5e8123f061aa7f34e2bae6b",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:b0ee9094ad51c4762fd5e4e509e0d8e18376b3943f3e1ad70b0e0be080a2dee6",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -2986,7 +3059,7 @@
           ],
           "total": "0"
         },
-        "receipt_digest": "sha256:5bd7981c06110616ce824403add48c360388ece81846dd2d39c7884e009bf31d"
+        "receipt_digest": "sha256:8d015b2c27fbb6bfdf30caa72ccae242facdc5bd7eeda80afcf2c763ccc14282"
       }
     },
     {
@@ -2994,8 +3067,8 @@
       "description": "10 units at 1 per 3 units = 3.33, rounds down to 3.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "n22TexiTRL5vsEw5IuzPqg",
@@ -3009,11 +3082,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:aa0875c21e021468378ebf9693562ce6f5ee8a24ff0b8b3e74484c43b0e8c782",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:d28dc40b2a517dad5971c090e1397d69df88e06b584f1ba9471a6745451223ff",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -3046,7 +3119,7 @@
           ],
           "total": "3"
         },
-        "receipt_digest": "sha256:2b93474256aa2a7971bfcfe825dd52c14e69b70de24ac7eff4292aa35014da62"
+        "receipt_digest": "sha256:2c4372556ee9ec961f6cc8294a0e0dfbe7ab559bafe4fd48ef767ed6768de79c"
       }
     },
     {
@@ -3054,8 +3127,8 @@
       "description": "5 units at 1 per 3 units = 1.67, rounds up to 2.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "Bx9tkcmIhNZixibCLYjkPg",
@@ -3069,11 +3142,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:d23dc41f8e952e17d811fdb8e451f0eedbc7cb24826a1887f9d939641ff74668",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:becad4d7d55ac677dae34c7c8aa25c3e94fa367580b0a609e52e412a41293da6",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -3106,7 +3179,7 @@
           ],
           "total": "2"
         },
-        "receipt_digest": "sha256:631149790a524275a727a9214d4085193a648cc4e93ceb24110073d90c02f06d"
+        "receipt_digest": "sha256:5e79ec6c3dc4da74ea27838c846b27b82ebda6c64edea8a0ce9d1426c9c6cd5b"
       }
     },
     {
@@ -3114,8 +3187,8 @@
       "description": "11 units against a volume table that stops at 10.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "uW6mJVVpsPaR0Nc3QN8htw",
@@ -3129,15 +3202,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "quantity_out_of_range",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:78b0531f91524bc4417644aaa893cd26bc40139db3b5be1f783dbac0d01fa895",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:d6b6187f7b1d8c1cf455bf54120c483befeed9b6a9825368b92668a82df5dcf8",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "uW6mJVVpsPaR0Nc3QN8htw"
         },
-        "receipt_digest": "sha256:6b0e93d7e55c6700bc0da9280d97163ee4f59d41e78babe493361cdb9fb9b8b6"
+        "receipt_digest": "sha256:ac56f2a992171c3d8582a1197b91915c676f25107602f470a853ca96adfbbabe"
       }
     },
     {
@@ -3145,8 +3218,8 @@
       "description": "Gross 1,025 at 15% = 153.75, rounds to 154. Net 871.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "7YyKKOLKm3JFhLrmO9zDWQ",
@@ -3166,11 +3239,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:3217647f8c6b7ec629d9ea129f3a34bb4b658bf1311947b655cc04f2df82cb40",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:525a7a2feeabbf51cb0e68530902bc66086122454f823a1b52e46a7519b582f8",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -3210,7 +3283,7 @@
           ],
           "total": "871"
         },
-        "receipt_digest": "sha256:9f7ab08294c1a19be278b2d00e74f79ab1887c408bf80262327c013141358449"
+        "receipt_digest": "sha256:cfabc84549eb74a5d069ddef6d72f2da31c5b8a926930bf23f1c3351b04afc54"
       }
     },
     {
@@ -3218,8 +3291,8 @@
       "description": "Gross 2 at 25% = 0.5. A tie rounds up to 1. Net 1.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "UJPTddgs4v4myX2LkudOKg",
@@ -3239,11 +3312,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:95a85e653d05646498a3421bfee8c8a3ffe8919e6109aa96998f23039da4a6e2",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:f8cdad9e875724f2737c37a7f11a795c7ba3d8ef1f5efc50b18a0922978a6c5b",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -3278,7 +3351,7 @@
           ],
           "total": "1"
         },
-        "receipt_digest": "sha256:128715e831fce68abf95395e6a22c04ea290edaf7ed9e5566d5094402529a27d"
+        "receipt_digest": "sha256:0aa507dfffc74a408855a3113304d9ca65d46e47840eac0a4b74cb99d433136e"
       }
     },
     {
@@ -3286,8 +3359,8 @@
       "description": "Two proved entitlements cover the line. Only the larger one applies: 1,025 at 25% = 256.25, rounds to 256.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "6SqwxIMPK-qb5NiJHBHK2A",
@@ -3311,11 +3384,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:3eb4c7b88f70d38fd84af4fb1ceb36d76202b0b62bf242b0081023fdb6432da0",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:1bb71d425f5b7af6c0584a6308aad0d655618567ab08ee48f8e94d4f2cd63b53",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -3355,7 +3428,7 @@
           ],
           "total": "769"
         },
-        "receipt_digest": "sha256:a350d108e3184f283c990e77a769f2c490e0215279db2b3b1c82ea94e70d2339"
+        "receipt_digest": "sha256:8012dee17679dc6cb05974055e717d03442abd80164dc854ce9bd1bcd0db9d28"
       }
     },
     {
@@ -3363,8 +3436,8 @@
       "description": "Two proved entitlements have the same 15%. The one whose id sorts first is recorded.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "PjuE6Y8Z24Mh-rOeqceUzA",
@@ -3388,11 +3461,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:36c9330513a7ba7b2155508f85c3d9aa5567e3c4a0d9c1efc10908ddb54defc7",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:8f3388d3821b5a80838c584cf8b8d2a6d14772c1f7ec1c2193948c9443fde199",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -3432,7 +3505,7 @@
           ],
           "total": "871"
         },
-        "receipt_digest": "sha256:a8b38cade766c9352691fecafbe35263951eb390f3f0282b6ccf299716d16e94"
+        "receipt_digest": "sha256:911b287b639925e26ab3cbf4bd9d3492bcd2855d9b5ae2ba130e2a22439a9921"
       }
     },
     {
@@ -3440,8 +3513,8 @@
       "description": "A proved entitlement that does not cover the item changes nothing on that line.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "M8fISKTM7Xymt0MBwtvUMw",
@@ -3461,11 +3534,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:538368b9eedd3999d7adc625ae06dae1baca504ee8f47fed269ff0499d79f401",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:92fc8178c93909b23d45f4269d13f84cd71474f9faa7c73f9611e3dba7bdba65",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -3491,7 +3564,7 @@
           ],
           "total": "2"
         },
-        "receipt_digest": "sha256:cf9412ac5724de251fe03d0e6fdac44e9be21fd3882864f9152650163878ff9e"
+        "receipt_digest": "sha256:6c6c02e3b82ab4e49b3ddfae15d7fe47ae5d6a4ef3220faaed1b1516dc125492"
       }
     },
     {
@@ -3499,8 +3572,8 @@
       "description": "871 (graduated with 15%) + 2 (15% of 2 is 0.3, rounds to 0) + 25 (fixed, not covered) = 898.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "EgY9ctlvpbuG_3cq7p3P4A",
@@ -3528,11 +3601,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:76680d804a94e8751ae05c6854b14bdfe58cf7abbb04596dae51d03c834af84c",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:967ceeb3741de923cdccaaafcfd6e9e16625227f10b2a4185e97bc9a3becd78c",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -3593,7 +3666,7 @@
           ],
           "total": "898"
         },
-        "receipt_digest": "sha256:4a03e83c772c88ed7af119a3b0c764ac6b2f5a127cad54adfcc6352cb19bf607"
+        "receipt_digest": "sha256:31fac7db5ff4e46ac8a9106963dc2b46c71fa406ca7b8b3d826e4010bbc02bb9"
       }
     },
     {
@@ -3601,8 +3674,8 @@
       "description": "The request claims an entitlement the pricebook does not offer.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "vT24lUDCfihZz1opfYgz7A",
@@ -3622,15 +3695,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "unknown_entitlement",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:378056fca09565bc7d61d2470367f9720693429c646f0dd19f7114767b4f40ef",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:d2bd56fd27d5fb0f19c3cfc79a16dd1f9e0a3210c22b127d3bf784ff9faa917a",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "vT24lUDCfihZz1opfYgz7A"
         },
-        "receipt_digest": "sha256:1970dccf06335d1444f95774652d0090c864e08cc827f1c4c5b287cbb359cb0d"
+        "receipt_digest": "sha256:df49abd5431cd812f1143658680cd534e4c8cce1c0e318c850a1d6eb0f7b988d"
       }
     },
     {
@@ -3638,8 +3711,8 @@
       "description": "The same entitlement appears twice in the request.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "JQOK8XHz1PUutMIgBqMskg",
@@ -3663,15 +3736,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "duplicate_entitlement",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:6bd78d130b1a747ba7c9118564585f5aaa085423559bf960a06c07166872843c",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:726258023d2b7c9fc2021b9670ac2e82adb820988dc506355293b78f013b7ce8",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "JQOK8XHz1PUutMIgBqMskg"
         },
-        "receipt_digest": "sha256:e3f39e16283a824603492cf1dce1d4b55402cf1402b27ecc27d695d748fe3be7"
+        "receipt_digest": "sha256:654bf5441d2b3bf299985d5e052055a69cc3c4f5ae62698ae29150a8f7b39124"
       }
     },
     {
@@ -3679,8 +3752,8 @@
       "description": "A cap for at most 6,000 seconds. Same arithmetic, and the receipt records that it is a cap.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "bm7SWdZgGzwHZqg9WXpq7w",
@@ -3694,11 +3767,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:134e2f80e6791a144bafc269342613538879530af7f23ebba60d6e4efdaca63f",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:4fab29cace0e74ec6e4857e0d5a0a26f0f7d12df58946bb3b9449df78e929429",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -3724,7 +3797,7 @@
           ],
           "total": "2"
         },
-        "receipt_digest": "sha256:dba680397479abe6619ccd98a1975044047c102eb5bad8bcb49e529d3e723e9b"
+        "receipt_digest": "sha256:a410e61d54bef157df53bd58a03eb2fc79026218154bfbf04eeae9f2b1420900"
       }
     },
     {
@@ -3732,8 +3805,8 @@
       "description": "A cap for at most 2,500 calls.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "UcjpFIw2cJKTbiVy0bR6Eg",
@@ -3747,11 +3820,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:9ac2a02b408a26d0fa088d54eade33eba0a16608fcf15e34e6e74b228649185a",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:52472d45320f766f3ed49d2467d260e43d668df5009ba576001b932a9775b476",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -3790,7 +3863,7 @@
           ],
           "total": "1025"
         },
-        "receipt_digest": "sha256:f0b747f7e12caf19b0d0806ba03a61aeb355387f1f585e047c6452ec3eeb22da"
+        "receipt_digest": "sha256:94e9235f7d840242ee125168256949ae388a607bd97817fab1cb6e73da942091"
       }
     },
     {
@@ -3798,8 +3871,8 @@
       "description": "Volume pricing can cost less for more units, so a quantity ceiling is not a price ceiling. Refused.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "yR_aVOk-r4fyRjt2eLsoaA",
@@ -3813,15 +3886,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "cap_unavailable",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:16e95a160bff30a361dbaacb19fa0a0525c7ccbfefa7fb7cc33339d4186ecbcc",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:22cfd29cff101ab3146cf242e1ebede7c986e663d59a7bfd04385db966f87096",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "yR_aVOk-r4fyRjt2eLsoaA"
         },
-        "receipt_digest": "sha256:d3a98c834d6224eda114b2378671d86d45b6d4efc277e91db9879417e699f822"
+        "receipt_digest": "sha256:ce533bc29e4dd50dba48b15223c897cac4503a39f4f926268c94c821eea577b3"
       }
     },
     {
@@ -3829,8 +3902,8 @@
       "description": "The window is closed at the start: evaluating exactly at valid_from is in range.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-01T00:00:00Z",
         "nonce": "CQDlqvOW3kE1P2BLfD4vbw",
@@ -3844,11 +3917,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:d7b7d958c591412cce306f0195c26ed5a637f2b7190a2942c4ed7255a4459024",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:a507ae5ff57acc3d3db53c8b182b5a206b11674a340bf3858745397cb9735a03",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -3872,7 +3945,7 @@
           ],
           "total": "25"
         },
-        "receipt_digest": "sha256:7bec7cd188301befb1ca9144ae01b79c04840f63409fa28e45afa5939f30df09"
+        "receipt_digest": "sha256:c9dc818525e40b853b5e7d2701e34af915346b21af56bb005f379e195556cbee"
       }
     },
     {
@@ -3880,8 +3953,8 @@
       "description": "One second before valid_from. This is not the same as expired.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-09-30T23:59:59Z",
         "nonce": "fyM_gsngY73EfcGkSGBTeg",
@@ -3895,15 +3968,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "not_yet_valid",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:89777053445d365672c6dd5b415b740b6baf14844e00720851b2cfe1f6995b25",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:8a070405091da55d79ec3d2101a882dbc8fa956f14a9dc808b43558574e473f4",
           "evaluated_at": "2026-09-30T23:59:59Z",
           "nonce": "fyM_gsngY73EfcGkSGBTeg"
         },
-        "receipt_digest": "sha256:8e96b7c19a95f8dce7f74a94dba780c9e8fd91da636eba824849859f327c5b69"
+        "receipt_digest": "sha256:7df05438d9b5bfa7ea91f3ea52452ebaeb11de82c2f2dc897122e9354f5b7139"
       }
     },
     {
@@ -3911,8 +3984,8 @@
       "description": "One second before valid_until is in range. The quote then outlives the pricebook by its time to live.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-07T23:59:59Z",
         "nonce": "CdZxX00cUr2jf4EZVPIXGw",
@@ -3926,11 +3999,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:257cf7663856c6fbc2f5926ff9a3d27e21ddf41c49d201ebc1521b8b0151a8b6",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:f484077f0b4120dce3a510a52cb8192e097cc611badc2c4bda136b7d0e624d69",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -3954,7 +4027,7 @@
           ],
           "total": "25"
         },
-        "receipt_digest": "sha256:9f4c8f82f3c12ebe4e02ad16b11676d9ff1d8aff4a44e44c617baa4f46f4be8e"
+        "receipt_digest": "sha256:ae7d841831c0fb8a573a396337dbbd7293ac61e0c3c09e782e38c29a6e94cbec"
       }
     },
     {
@@ -3962,8 +4035,8 @@
       "description": "The window is open at the end: evaluating exactly at valid_until is expired.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-08T00:00:00Z",
         "nonce": "qUFRcS5AUNi_NgIoWwIsOg",
@@ -3977,15 +4050,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "expired",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:406565eef820205834dbf5610ff6beae0ea0cfbdf90bf8161a5c694b32f78155",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:90cc4dfc1d9b7b027c5eb6b1bb9133fef91bae1cb03db13f443cd2b7858aafbc",
           "evaluated_at": "2026-10-08T00:00:00Z",
           "nonce": "qUFRcS5AUNi_NgIoWwIsOg"
         },
-        "receipt_digest": "sha256:13d6ec17a2df1fe75e6297cb81da18b836b2f5e974f9dda3e6d4bfaedb651498"
+        "receipt_digest": "sha256:d83373b706d93561c9b3b3a29c372f11e814258bfafd49955614361c476cc065"
       }
     },
     {
@@ -3993,8 +4066,8 @@
       "description": "900 seconds after 23:59:30 on 28 February 2028 is 00:14:30 on 29 February.",
       "pricebook": "leap",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:09489c32bb19b3aceb188ea96f71dc9ba220dcc7cbfb23ef0ff88956ae5823b9",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:8fcc75ff3b8c3004ad18333f6ec55f93851865581543f329843217984dc9cf66",
         "asset": "USD",
         "evaluated_at": "2028-02-28T23:59:30Z",
         "nonce": "QpQEDKEdjWPffZQYXZK1QA",
@@ -4008,11 +4081,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:09489c32bb19b3aceb188ea96f71dc9ba220dcc7cbfb23ef0ff88956ae5823b9",
-          "request_digest": "sha256:e9e23b99b9682f6924b2291f1e7dbd7a07f1b5d5c1a8f5ad20a3cfb422f238f6",
+          "pricebook_digest": "sha256:8fcc75ff3b8c3004ad18333f6ec55f93851865581543f329843217984dc9cf66",
+          "request_digest": "sha256:1a1e0e5f369ea72de4931117a4a3bed9d546beb4187ee3d4d12731939ce0c7b9",
           "seller_origin": "https://api.example.com",
           "serial": 1,
           "asset": {
@@ -4036,7 +4109,7 @@
           ],
           "total": "25"
         },
-        "receipt_digest": "sha256:88513300fb513ab8f2e7c358c8393b0cd7f1298e057743c233ba92cdaaefab6a"
+        "receipt_digest": "sha256:c21251504547a7b56566fcd4d609e88eef225eb60f7ad38c755c679cb13eee37"
       }
     },
     {
@@ -4044,8 +4117,8 @@
       "description": "30 days after the last second of 2026 is 30 January 2027.",
       "pricebook": "year_end",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:bd27912085f828aff6b5972d53538cbd5a35d446b0d39ad97783a6b16e03324d",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:e8414a3881a2d3c9004d5b648a164f5521582b672bac7e88becfe5c984a49912",
         "asset": "USD",
         "evaluated_at": "2026-12-31T23:59:59Z",
         "nonce": "BxbmVxlIHaZDspHVEpb_Lw",
@@ -4059,11 +4132,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:bd27912085f828aff6b5972d53538cbd5a35d446b0d39ad97783a6b16e03324d",
-          "request_digest": "sha256:a1a4deb134491a2d01358b80b37ba9324fb9ccb20142648c05773947280cdc7d",
+          "pricebook_digest": "sha256:e8414a3881a2d3c9004d5b648a164f5521582b672bac7e88becfe5c984a49912",
+          "request_digest": "sha256:1a9fd46bb901f19dd1c6db5d5b0ac24d6db551080eee80bfc5b16c84ed9d5754",
           "seller_origin": "https://api.example.com",
           "serial": 1,
           "asset": {
@@ -4087,7 +4160,7 @@
           ],
           "total": "25"
         },
-        "receipt_digest": "sha256:0c6aebbd60825d25b2d940a777571f0d48e95d733bcd9b772782a87bde1b90de"
+        "receipt_digest": "sha256:42e54b385c41bd913131edf4fddd9a6d0bc3197e2aaf5a478795d03a10646e69"
       }
     },
     {
@@ -4095,8 +4168,8 @@
       "description": "The last second a quote can be made, with the longest time to live. expires_at falls in 9999, the one place a year of 9999 is allowed (section 4).",
       "pricebook": "last_window",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:c86ee4819d386b2700496815a29f75155a7f0134ca944ab2dcf0660b52608c90",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:7feb8fb6c7c2aa0e77bbc6202b9bd7e388f89d52432b19a38e2446f822048a3c",
         "asset": "USD",
         "evaluated_at": "9998-12-31T23:59:58Z",
         "nonce": "lldxH75nozEXVEYrb1e1TA",
@@ -4110,11 +4183,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:c86ee4819d386b2700496815a29f75155a7f0134ca944ab2dcf0660b52608c90",
-          "request_digest": "sha256:8487ec38c740cdfd0bf58b68c7c01262d7886b0f380e75df8e0002dc325711a1",
+          "pricebook_digest": "sha256:7feb8fb6c7c2aa0e77bbc6202b9bd7e388f89d52432b19a38e2446f822048a3c",
+          "request_digest": "sha256:87087b81a5cb62c8faf8eae98cc40571242424000bab70b43cafbc939f106572",
           "seller_origin": "https://api.example.com",
           "serial": 1,
           "asset": {
@@ -4138,7 +4211,7 @@
           ],
           "total": "25"
         },
-        "receipt_digest": "sha256:27f5a5a12b3e5909ce1953fc8334f43b336aeb28ef73f219cdeee8baa28f50a3"
+        "receipt_digest": "sha256:7b09f52350c3beccb8e3ac64badfdb52a0b4815b8f58dc37409c0534e1a40859"
       }
     },
     {
@@ -4146,8 +4219,8 @@
       "description": "The latest valid_until this version allows is still exclusive.",
       "pricebook": "last_window",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:c86ee4819d386b2700496815a29f75155a7f0134ca944ab2dcf0660b52608c90",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:7feb8fb6c7c2aa0e77bbc6202b9bd7e388f89d52432b19a38e2446f822048a3c",
         "asset": "USD",
         "evaluated_at": "9998-12-31T23:59:59Z",
         "nonce": "Az1yehpuLXHQPm5WX2d9QQ",
@@ -4161,15 +4234,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "expired",
-          "pricebook_digest": "sha256:c86ee4819d386b2700496815a29f75155a7f0134ca944ab2dcf0660b52608c90",
-          "request_digest": "sha256:718aee85c8d39303a5963a24e87e6ff319cb5a1008aa20ea80e7eaa5bc939ad4",
+          "pricebook_digest": "sha256:7feb8fb6c7c2aa0e77bbc6202b9bd7e388f89d52432b19a38e2446f822048a3c",
+          "request_digest": "sha256:12484d90ec84ea927602d6b435abda12ba364fb7fed46fa6a8c810da6e3ba6a1",
           "evaluated_at": "9998-12-31T23:59:59Z",
           "nonce": "Az1yehpuLXHQPm5WX2d9QQ"
         },
-        "receipt_digest": "sha256:a3afe54161a09e84feab6280cb174be3b2b65a7596f5e0fb27a369e94e1fb5d9"
+        "receipt_digest": "sha256:035a55527aa3276134c73e6763eef37b513984b391f3665a0edd4cbe6ce29ccc"
       }
     },
     {
@@ -4177,7 +4250,7 @@
       "description": "The request names a different pricebook digest from the one being evaluated.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "pricebook_digest": "sha256:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
@@ -4192,15 +4265,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "pricebook_mismatch",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:c4282527323837ff11e49b934e956ee21c044df51f8b80bd95bbb436928b6074",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:9a18ab2b543ef6f691b1a824af64a50d006e61949c8d3ac7b0be81253bb9a5ac",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "kfvT3ZGsrmMRwlimYnml7w"
         },
-        "receipt_digest": "sha256:4b273c5393eb8bf594adc2ed8d905db938219db4abd3824d0f5be86f3ee9ae0d"
+        "receipt_digest": "sha256:b2645e50e4e80c21527cbcf4a0823121f566e1ce72d368eb45790f0eb184f68c"
       }
     },
     {
@@ -4208,8 +4281,8 @@
       "description": "The buyer expects to pay in USDC; the pricebook is in USD. The number is never reused across assets.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USDC",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "sPLwUIi55DN8Lz4Q1TMtUA",
@@ -4223,15 +4296,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "asset_mismatch",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:2b40785fb059f4d4256b90c9189948564d630c7a58efbf2a133eff1d3c2c33b8",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:a96ec7b028bd12b3420b379e51cdc687e9125196e58a144b738136259ec59fe6",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "sPLwUIi55DN8Lz4Q1TMtUA"
         },
-        "receipt_digest": "sha256:9db81fa6bb98a533e909a7585a0061155fe359fc168b09b57423ada3fb80588a"
+        "receipt_digest": "sha256:7e68db84dd3c862b991402a8ed4fcdefe7102844ccdc3e2ced1819961ef9061e"
       }
     },
     {
@@ -4239,8 +4312,8 @@
       "description": "The pricebook has no such item.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "6_ZemRvc-dHfAhHUZcAv-A",
@@ -4254,15 +4327,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "unknown_item",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:6220fa353df5832a842c8f3443ef1008f76c4e0d81d07f355a8438cce1edc57c",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:25776d4f6ecf1c87626544e2b54ba55e659b546c191153b13a9c616156611a07",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "6_ZemRvc-dHfAhHUZcAv-A"
         },
-        "receipt_digest": "sha256:0dc6bdecffeb86557b8c837e14b28d65c31231d35fa950b875d516f7d1522a17"
+        "receipt_digest": "sha256:60471fe0ba4eb0c648e0a029c95cdbec1220a5cc389ce473f1068eefe6209453"
       }
     },
     {
@@ -4270,8 +4343,8 @@
       "description": "The same item on two lines would make graduated bands ambiguous.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "IpyM337ySExbe0p4Z3Ft4Q",
@@ -4289,15 +4362,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "duplicate_item",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:8f82808aed1dd2c59e1394844ccb471ba342f433470774708bb43d7464e0df94",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:a5eee11e89c8b35649e01c197968dc54b6df1ca8cb63bd99f1816bd1351a5830",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "IpyM337ySExbe0p4Z3Ft4Q"
         },
-        "receipt_digest": "sha256:761ecab07b3b25012d8a6596899757fa19be2cf55d45d3e4329ea09ba40f8c73"
+        "receipt_digest": "sha256:ea8711610de81d629d243494e37c7200e73dc10caa74f7d411323e8c3a06a69e"
       }
     },
     {
@@ -4305,8 +4378,8 @@
       "description": "prior_quantity only means something for graduated items. Stating it elsewhere is refused, even as 0.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "wT7aySy1VMPt8N7e_re-4w",
@@ -4321,15 +4394,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "prior_quantity_not_applicable",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:e07c134ee35259842512f7769509124dc03be00198ac18efb5d989f2b880e3c2",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:ddbf6d675395277688aa45dc95f48190d6e942147d5f0e14a9063ffbfd3ac0c4",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "wT7aySy1VMPt8N7e_re-4w"
         },
-        "receipt_digest": "sha256:bb0fe9ebba42aeba800bdb30c3a5d5e88690a52b61b8da4192bbbe90613bb0ae"
+        "receipt_digest": "sha256:8cc547552a595eb04a03e987a559a455427d876621ed5bc2f424fdaf1ab75edf"
       }
     },
     {
@@ -4337,8 +4410,8 @@
       "description": "prior_quantity on a volume item is refused.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "TVd3Mql_yEFWsFjimDnLkw",
@@ -4353,15 +4426,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "prior_quantity_not_applicable",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:c4e6e8e0840ef64b5b584da8d98f75365f5ce28188b7ddf534dc1dee0eaaa23f",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:74e3c9cd2bc87321bbcaf6842ddd3c154d43cd87c907f5d4e950bac90693ade8",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "TVd3Mql_yEFWsFjimDnLkw"
         },
-        "receipt_digest": "sha256:abcf6c9cfa8f3fa01a15cc3abb2d0830619c447d08df8daf44524886f627531d"
+        "receipt_digest": "sha256:a6f3cc8feef3284a5a3642b0fc620514294b753669bbf2371b1a6d32214b6bf8"
       }
     },
     {
@@ -4369,7 +4442,7 @@
       "description": "Wrong digest and wrong asset: the digest is checked first.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
+        "spec": "pricebook.md/0.2",
         "pricebook_digest": "sha256:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
         "asset": "USDC",
         "evaluated_at": "2026-10-03T12:00:00Z",
@@ -4384,15 +4457,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "pricebook_mismatch",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:2132b8d1659f34238c13398bd5ce4dad4fe9c172ad7308a7d5d132df3a2f24e0",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:969da1ddb270b1d4346689885f6afd6f3cbd3eca9035d4f65b6c5554011acfac",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "QqG_4IO0YxT58P-aDnbUQg"
         },
-        "receipt_digest": "sha256:7273d7a8646eb7e81f0d8ebfe541f8ff08a2aa57b5b902b3f998a7bc2a6342b3"
+        "receipt_digest": "sha256:7be1f94dce6b11f13b92b0236b668661f5cef210133f97bb85a87a94e44ef6ae"
       }
     },
     {
@@ -4400,8 +4473,8 @@
       "description": "Wrong asset and expired: the asset is checked first.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USDC",
         "evaluated_at": "2026-11-01T00:00:00Z",
         "nonce": "St03YRpk4Z1898oJfo4w1Q",
@@ -4415,15 +4488,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "asset_mismatch",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:6ef03e756b463b8c3068732c27d8fb2d819b6fe696f05617d4120e5e19da5571",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:f85ded7d6de32948037ba0df2f7b1dad17515a93ef15b9006c532b618feee801",
           "evaluated_at": "2026-11-01T00:00:00Z",
           "nonce": "St03YRpk4Z1898oJfo4w1Q"
         },
-        "receipt_digest": "sha256:b307027952a632ad3d176e102a8617e261ff283f951ac2f7975e86ae413f51ae"
+        "receipt_digest": "sha256:434d0803ab401015327348b5d06323f802b9558ce8f7f6c259bc2ba59aee756b"
       }
     },
     {
@@ -4431,8 +4504,8 @@
       "description": "Expired and an unknown item: validity is checked first.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-11-01T00:00:00Z",
         "nonce": "roM4TN7ABJdVouPnPhgWhQ",
@@ -4446,15 +4519,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "expired",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:eacb222e57b7ba77ba73659cd6269bb9de6882ab26b762e837f3b311135e0951",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:5b70ea7aaae34011e55645b5f01db7ed9e959cb0342363871f8d569949fbb366",
           "evaluated_at": "2026-11-01T00:00:00Z",
           "nonce": "roM4TN7ABJdVouPnPhgWhQ"
         },
-        "receipt_digest": "sha256:bd58e584442fbe467e0b768393dd6de0ff693f008938c36b06a4aab91bbfa59c"
+        "receipt_digest": "sha256:6f613902afb1b5b4d2d7ea2df2230dd22158e756b042d932d39bb5c20b20c2be"
       }
     },
     {
@@ -4462,8 +4535,8 @@
       "description": "An unknown entitlement and an unknown item: entitlements are checked first.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "hNNp70TvPqf8WgpsfKYlAg",
@@ -4483,15 +4556,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "unknown_entitlement",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:6d74699d15249aa184153d89ee6e101345fde0deb1aa2462a3a03baabd68ca42",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:90dcd59e3bc01cd03328bc8ca16b8f5c03532a1d03bb5bbc00cbc9dea4153130",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "hNNp70TvPqf8WgpsfKYlAg"
         },
-        "receipt_digest": "sha256:bdef16210afad7ab607c85db59a6c85b172c27af922405686622967a47045c7e"
+        "receipt_digest": "sha256:7467d66ec3e01a168d8dec0bcd07883fe4a648ec565763d6f055975aacb03793"
       }
     },
     {
@@ -4499,8 +4572,8 @@
       "description": "Line 1 has a bad quantity and line 2 an unknown item: the first line's reason is reported.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "dtxe6Yk42lT_WiLdylT-Ww",
@@ -4518,15 +4591,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "invalid_quantity",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:4bf424f52487a6dc835db5652b1d52d35bdfb7bd96f45eb98fae4fadd3f4e1cf",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:80215298f85a373999c9d1e76243fcd70e70937f4e1055dd54844c05d309b5df",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "dtxe6Yk42lT_WiLdylT-Ww"
         },
-        "receipt_digest": "sha256:fca772e68e143f66d2c7fdeea72e42e6e906a88c337e2d1b484fdd2bb3ffb53b"
+        "receipt_digest": "sha256:98f878ad614f26a92019000a9973a2882870948925a285933dbdce4d765e60bf"
       }
     },
     {
@@ -4534,8 +4607,8 @@
       "description": "Line 2 is unknown and line 3 repeats line 1: lines are checked in order.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "A4CHiyIYkZ4ZQGW5lxUtzQ",
@@ -4557,15 +4630,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "unknown_item",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:f3a0500c7f2f181446be2f0a651cba99ff1cf1c6adb68d6e191296f07376348e",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:46f2f838899ad4978c37bbee9e6c8bae1ea5b273b2f843b2c58bedd1bd5605d5",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "A4CHiyIYkZ4ZQGW5lxUtzQ"
         },
-        "receipt_digest": "sha256:0c3e3def93eb48ebd93658d5fc6de6e3fcdf2bbadd540d936457c281356d3bfd"
+        "receipt_digest": "sha256:800c2fcdd711345855c3523cad80ea849abfaae0117c98ec9f639f3b36b3d64e"
       }
     },
     {
@@ -4573,8 +4646,8 @@
       "description": "A fixed item with both a prior_quantity and quantity 2: prior_quantity is checked first.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "gKVRdaZbn3pPsAG64v7X4w",
@@ -4589,15 +4662,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "prior_quantity_not_applicable",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:f2d10980bd1b7629d570bc85c926df5fe91a828e73ccd63babd8db8d1d9e1675",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:b416f1e53c15b8300961b3a5c5cf51b47fdaca6f8ff133569d9ef2d2436daada",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "gKVRdaZbn3pPsAG64v7X4w"
         },
-        "receipt_digest": "sha256:65ebf5d57d427393ae1533d8ee089493e21ef033a84fa4dd4459502e0cca1202"
+        "receipt_digest": "sha256:3c0db6cd8f067a2973109fa4e2a4098c791ad298062356a4e584e21dfd9784e1"
       }
     },
     {
@@ -4605,8 +4678,8 @@
       "description": "One unit at the largest amount the format can carry (10^30 - 1).",
       "pricebook": "limits",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2d8aeddc2db12f8d48ee283f490b12d114351e5cb3afa77d2ac8499e96d34708",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:634a496f916840b0230d84f7ec552af27d9a8d488d8f90d1bbbc73260fc58138",
         "asset": "DAI",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "50QNr6NpZZnV-ZsvjpV_7w",
@@ -4620,11 +4693,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2d8aeddc2db12f8d48ee283f490b12d114351e5cb3afa77d2ac8499e96d34708",
-          "request_digest": "sha256:221cad48a73c4b7471d3713f1bef6114da9a4102ab98c8c0977cc5683e07bc47",
+          "pricebook_digest": "sha256:634a496f916840b0230d84f7ec552af27d9a8d488d8f90d1bbbc73260fc58138",
+          "request_digest": "sha256:0c7bed61ff339809bee6e2e01b3bd1bf0e64fa79877e9a0d77700ee6957c4934",
           "seller_origin": "https://limits.example.com",
           "serial": 1,
           "asset": {
@@ -4651,7 +4724,7 @@
           ],
           "total": "999999999999999999999999999999"
         },
-        "receipt_digest": "sha256:7c8b09706ed13afe4e353569dd9f1b5c48af3c07f7fbc3dd5532b79f7610ab2e"
+        "receipt_digest": "sha256:998700bc21d54755e7d7b4500c77a7508ff8ec7bfb9f5850caf29d9cd144bac1"
       }
     },
     {
@@ -4659,8 +4732,8 @@
       "description": "Two units at the largest amount passes the limit. Refused, never wrapped or truncated.",
       "pricebook": "limits",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2d8aeddc2db12f8d48ee283f490b12d114351e5cb3afa77d2ac8499e96d34708",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:634a496f916840b0230d84f7ec552af27d9a8d488d8f90d1bbbc73260fc58138",
         "asset": "DAI",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "F5SoL2Db7g0ybcpFnYlYsw",
@@ -4674,15 +4747,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "amount_overflow",
-          "pricebook_digest": "sha256:2d8aeddc2db12f8d48ee283f490b12d114351e5cb3afa77d2ac8499e96d34708",
-          "request_digest": "sha256:65337ebdfd029720189546a49a303ffcad330429fb0d5f8921f5816d6da71ea7",
+          "pricebook_digest": "sha256:634a496f916840b0230d84f7ec552af27d9a8d488d8f90d1bbbc73260fc58138",
+          "request_digest": "sha256:cdb0adbc28b5a65b67043306221e2acce51c8a888d67d113d6823e8dacdcf10f",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "F5SoL2Db7g0ybcpFnYlYsw"
         },
-        "receipt_digest": "sha256:e939a88fc7ee74522fdd87e6721e627d7f953243851ec005a0cc255d6e8e777d"
+        "receipt_digest": "sha256:c61d13e129aba086820cc39781ca17f8c66bdf076680edc420778e47d47f127b"
       }
     },
     {
@@ -4690,8 +4763,8 @@
       "description": "Each line is within the limit and their sum is not.",
       "pricebook": "limits",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2d8aeddc2db12f8d48ee283f490b12d114351e5cb3afa77d2ac8499e96d34708",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:634a496f916840b0230d84f7ec552af27d9a8d488d8f90d1bbbc73260fc58138",
         "asset": "DAI",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "w_w_AIG8U_9obfaxhLX_Ug",
@@ -4709,15 +4782,15 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "rejected",
           "reason": "amount_overflow",
-          "pricebook_digest": "sha256:2d8aeddc2db12f8d48ee283f490b12d114351e5cb3afa77d2ac8499e96d34708",
-          "request_digest": "sha256:fb2d55230bbad22f4c67c9e8f2bd7f9a99214112cc3678a210300ade456f7de7",
+          "pricebook_digest": "sha256:634a496f916840b0230d84f7ec552af27d9a8d488d8f90d1bbbc73260fc58138",
+          "request_digest": "sha256:6009ce9eefb5957d9c6a19ec6782303b504555d7bc79c0f8de7307739725a8b5",
           "evaluated_at": "2026-10-03T12:00:00Z",
           "nonce": "w_w_AIG8U_9obfaxhLX_Ug"
         },
-        "receipt_digest": "sha256:cbd263363d0296832140de269eb3b076b451639663f7e595ec33844bbfb908e4"
+        "receipt_digest": "sha256:246a4f2ea8c6598ba074aec8c911293566750c83a2d9881bde0ef9b247d072a7"
       }
     },
     {
@@ -4725,8 +4798,8 @@
       "description": "(10^18 - 1) units at (10^30 - 1) per (10^18 - 1) units is exactly 10^30 - 1. A 48-digit intermediate must not lose precision.",
       "pricebook": "limits",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2d8aeddc2db12f8d48ee283f490b12d114351e5cb3afa77d2ac8499e96d34708",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:634a496f916840b0230d84f7ec552af27d9a8d488d8f90d1bbbc73260fc58138",
         "asset": "DAI",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "DTucgbG3oYRJ0RGLbYzD2Q",
@@ -4740,11 +4813,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2d8aeddc2db12f8d48ee283f490b12d114351e5cb3afa77d2ac8499e96d34708",
-          "request_digest": "sha256:efbc35abc323bb49a3205eaa8bbf7d1636556a11c1f32e26c20af86189318777",
+          "pricebook_digest": "sha256:634a496f916840b0230d84f7ec552af27d9a8d488d8f90d1bbbc73260fc58138",
+          "request_digest": "sha256:2c685f98d0fd895dc9f5a4aab950232e089dda161182575426a22d25be47a373",
           "seller_origin": "https://limits.example.com",
           "serial": 1,
           "asset": {
@@ -4771,7 +4844,7 @@
           ],
           "total": "999999999999999999999999999999"
         },
-        "receipt_digest": "sha256:11a5a805119700029f30c99eff57b0739deb52be40b8cd3dbf60d4aaad4ae964"
+        "receipt_digest": "sha256:b691a429c703f0c9c97596bc4adcd6c9c21d5819132b0008686bd19f9ef4ddd7"
       }
     },
     {
@@ -4779,8 +4852,8 @@
       "description": "The maximum charge is applied before the limit check, so a capped line is quoted.",
       "pricebook": "limits",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2d8aeddc2db12f8d48ee283f490b12d114351e5cb3afa77d2ac8499e96d34708",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:634a496f916840b0230d84f7ec552af27d9a8d488d8f90d1bbbc73260fc58138",
         "asset": "DAI",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "RJ3SfgjM16mXV_peLSzuHQ",
@@ -4794,11 +4867,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2d8aeddc2db12f8d48ee283f490b12d114351e5cb3afa77d2ac8499e96d34708",
-          "request_digest": "sha256:203b31e2876c7a03dd5c279c7ea4937c27544f9c6e682877753e8c5e55a090e8",
+          "pricebook_digest": "sha256:634a496f916840b0230d84f7ec552af27d9a8d488d8f90d1bbbc73260fc58138",
+          "request_digest": "sha256:d5d3e2f6e3050552a7ed8150dfdf0cf462e62e945989b0989cea713cea3013ef",
           "seller_origin": "https://limits.example.com",
           "serial": 1,
           "asset": {
@@ -4825,7 +4898,7 @@
           ],
           "total": "100"
         },
-        "receipt_digest": "sha256:cbc27bfb37ce87742e1d96a64510b1a9b7b70c4c00ed8910fb3eeaafdfa2a3b4"
+        "receipt_digest": "sha256:2a40dcbac5abce53011bf0c2c14d913352eaf3bf5fd8fb7841d7d705a7aea852"
       }
     },
     {
@@ -4833,8 +4906,8 @@
       "description": "Seven units at 1 DAI each, in 18-decimal atomic units. Above 2^53; exact only as digit strings.",
       "pricebook": "limits",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2d8aeddc2db12f8d48ee283f490b12d114351e5cb3afa77d2ac8499e96d34708",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:634a496f916840b0230d84f7ec552af27d9a8d488d8f90d1bbbc73260fc58138",
         "asset": "DAI",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "WETqG0mxSY0i_Y4qUC5z1A",
@@ -4848,11 +4921,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2d8aeddc2db12f8d48ee283f490b12d114351e5cb3afa77d2ac8499e96d34708",
-          "request_digest": "sha256:6c78afa1c58745a05fc7bc19b67c71193ec48d620dd7c151b5218e1ced3390bd",
+          "pricebook_digest": "sha256:634a496f916840b0230d84f7ec552af27d9a8d488d8f90d1bbbc73260fc58138",
+          "request_digest": "sha256:b147b00ca550a4af1349a3a7d5c82765e94d65ce1ecea48b9eae30bf1c28b5a7",
           "seller_origin": "https://limits.example.com",
           "serial": 1,
           "asset": {
@@ -4879,7 +4952,7 @@
           ],
           "total": "7000000000000000000"
         },
-        "receipt_digest": "sha256:e8a8efdf5bea66afa3ba10a0df41f8863613bd3781d5be40ac54a315bd8e9a31"
+        "receipt_digest": "sha256:c10ff4511a75b1257ca8ab16aebd1a9fd0e45e0deefd7fd16d1062c1e34ce929"
       }
     },
     {
@@ -4887,8 +4960,8 @@
       "description": "Quantities are digit strings. A JSON number is refused.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "dHxp7kdLGhoClDL3QP8uZw",
@@ -4909,8 +4982,8 @@
       "description": "A leading zero is refused.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "Km65IDTuzkbr90G5AYzNkQ",
@@ -4931,8 +5004,8 @@
       "description": "A decimal point is refused.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "wofJ2MZXweBtrpvyRHiKcw",
@@ -4953,8 +5026,8 @@
       "description": "A sign is refused.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "9GLRJ_v0Y-FnWUOhPsmqzg",
@@ -4975,8 +5048,8 @@
       "description": "A quantity of more than 18 digits is refused.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "fNlI0yoXoqOvoLJ0plPcKA",
@@ -4997,8 +5070,8 @@
       "description": "The nonce is required.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "mode": "final",
@@ -5018,8 +5091,8 @@
       "description": "A nonce under 22 characters carries less than 128 bits.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "AAAAAAAAAAAAAAAAAAAAA",
@@ -5040,8 +5113,8 @@
       "description": "Unknown members are refused, not ignored.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "1ebq3IrqAVI2XkqvGe-mvw",
@@ -5063,8 +5136,8 @@
       "description": "At least one line is required.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "BRe5aj-KGPSMz7yP4FMr5A",
@@ -5080,8 +5153,8 @@
       "description": "30 February does not exist.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-02-30T00:00:00Z",
         "nonce": "NvuAPE2p0_gPsIQURK_TBg",
@@ -5102,8 +5175,8 @@
       "description": "The timestamp format is exact: an upper-case Z.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00z",
         "nonce": "JJhXfEcIcFp-yLd00yxV7w",
@@ -5124,8 +5197,8 @@
       "description": "Offsets other than Z are refused.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00+00:00",
         "nonce": "_8Jz1csQ1VYvkkV4KIqJQg",
@@ -5146,8 +5219,8 @@
       "description": "Fractional seconds are refused.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00.000Z",
         "nonce": "TDFrqNtuyplyLSSXYybbfw",
@@ -5168,8 +5241,8 @@
       "description": "Second 60 is refused.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-12-31T23:59:60Z",
         "nonce": "RYuuNTG5noFLkcpiQh-2Tg",
@@ -5190,8 +5263,8 @@
       "description": "The mode is final or cap.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "-62DWMO_l9B3F38LTkvwqQ",
@@ -5213,7 +5286,7 @@
       "pricebook": "base",
       "request": {
         "spec": "pricebook.md/9.9",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "hhvs-QuC0tEAoEjgl912Jg",
@@ -5234,8 +5307,8 @@
       "description": "An entitlement claim must name the digest of its proof.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "X6jtJOWcghAnShYOjMRGkQ",
@@ -5261,8 +5334,8 @@
       "description": "The request's asset is an asset code. A string that is not one makes the request invalid; it is not an asset mismatch.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "usd",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "fI37i2ruk6DFQpfMuqf_NQ",
@@ -5283,8 +5356,8 @@
       "description": "A claim has id and proof_digest and nothing else.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "-OrOeiQpcMdnHS7-LN2DNQ",
@@ -5312,8 +5385,8 @@
       "description": "At most 256 lines.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "xCP2cXnj8K7bN-Lzo5Cxnw",
@@ -6358,8 +6431,8 @@
       "description": "At most 64 claims.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "By_fRu104wbWvU4QTdZhHA",
@@ -6642,8 +6715,8 @@
       "description": "A line has item, quantity and prior_quantity and nothing else.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "QMzva7Ml3Hzp1OxoSyjR6w",
@@ -6665,8 +6738,8 @@
       "description": "A nonce of 87 characters is one too many.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
@@ -6687,8 +6760,8 @@
       "description": "Hour 24 is refused.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T24:00:00Z",
         "nonce": "ljSe3V6J1cOOEt2GYpeV4w",
@@ -6709,8 +6782,8 @@
       "description": "Years before 2000 are refused.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "1999-12-31T23:59:59Z",
         "nonce": "AGyPQMJdQlXsuSCxxRxs2A",
@@ -6731,8 +6804,8 @@
       "description": "Year 9999 is refused, so that adding a quote's time to live can never pass year 9999.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "9999-01-01T00:00:00Z",
         "nonce": "g9uj9QoG8zkJK_EtrXoA5Q",
@@ -6753,8 +6826,8 @@
       "description": "A nonce of 86 characters is the longest allowed.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
@@ -6768,11 +6841,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:04fd7f9f00939e3c6fcbd10a5dbac5be401c00859825b84c1a797277c175b1fc",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:af49b94419fef8e8aec7718ea8211d7c47ceabff59f603e4456382c65fb82df5",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -6796,7 +6869,7 @@
           ],
           "total": "25"
         },
-        "receipt_digest": "sha256:14ad2c85f292fa7f28b6a69e40dcee8b4a5ee75bc6185a2b448483b7fbdde78f"
+        "receipt_digest": "sha256:3db1c78f4d200fa80af0815f91e80d87a1a4bccc567c58840c61fbe00bf9b937"
       }
     },
     {
@@ -6804,8 +6877,8 @@
       "description": "The body has a member this version does not define. Evaluation fails and there is no receipt.",
       "pricebook": "malformed",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:b476b3ff0ca831526d502b4996963ea3084f40974bec3df04b3694a6cab379f2",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:e319447ac9e74eb4cf5e29515480626805f1a2b0f6c6f5e0d443e6dfc12190e6",
         "asset": "USD",
         "evaluated_at": "2026-10-01T00:00:00Z",
         "nonce": "CPBXQDKzPj-WauUMQy_7Sw",
@@ -6826,8 +6899,8 @@
       "description": "The body is for a later version.",
       "pricebook": "future",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:0e7117bc8f368c6394a7dc3b471737b42cd7766ed00ec6edf8c7efce4d6b0271",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:36cf189f331b1aa8f1550fea3eaa1f304c775d9101593e4f2c55f2341ed4fbfe",
         "asset": "USD",
         "evaluated_at": "2026-10-01T00:00:00Z",
         "nonce": "6kSwxQrmRdnliA_ttBt1mA",
@@ -6849,7 +6922,7 @@
       "pricebook": "base",
       "request": {
         "spec": 1,
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "TK9yyT_gX14CFNJBfC7ikA",
@@ -6870,8 +6943,8 @@
       "description": "Both inputs are invalid. The body is checked first, so the reason is the body's.",
       "pricebook": "malformed",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:b476b3ff0ca831526d502b4996963ea3084f40974bec3df04b3694a6cab379f2",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:e319447ac9e74eb4cf5e29515480626805f1a2b0f6c6f5e0d443e6dfc12190e6",
         "asset": "USD",
         "evaluated_at": "2026-10-01T00:00:00Z",
         "nonce": "HFtBR5SwpNngNX1905ht5g",
@@ -6892,8 +6965,8 @@
       "description": "Zero units of a graduated item cost zero. No band priced anything, so the band list is empty.",
       "pricebook": "base",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
         "asset": "USD",
         "evaluated_at": "2026-10-03T12:00:00Z",
         "nonce": "PqUq13QIvv-NN2Hf0pmILg",
@@ -6907,11 +6980,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:2628acbbc2dff228c70ae822e21289b7820e2793469fa7b9b635d39f7033371a",
-          "request_digest": "sha256:773eb892633c3360c6ea4c5d6825b6ca707cf3f1fae6d845b5acd23d54c9b36b",
+          "pricebook_digest": "sha256:ca59f36b56b1276be9ef4c2d0d059673dbefd79bd4b6c0817d293b86a4d8cfde",
+          "request_digest": "sha256:dc5962374b64f49a12592abfd99739c147a0518f0ed037ec2b38cd3e2b3275a0",
           "seller_origin": "https://api.example.com",
           "serial": 3,
           "asset": {
@@ -6939,7 +7012,7 @@
           ],
           "total": "0"
         },
-        "receipt_digest": "sha256:d09c47f2f97f2cffb3d647b1233f1265aacd930a4167e35f319f995d8365f13d"
+        "receipt_digest": "sha256:9f8ea8e84c4d3a889faa0bf438beb3a292a4a7d340104891e53e6a4cec8aa792"
       }
     },
     {
@@ -6947,8 +7020,8 @@
       "description": "2 units against a minimum of 5: billed for 5, all in the first band. 5 x 100 = 500.",
       "pricebook": "extras",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
         "asset": "USD",
         "evaluated_at": "2026-10-01T00:00:00Z",
         "nonce": "GtJNsYgPTeZ5o0-1BkN7ag",
@@ -6962,11 +7035,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
-          "request_digest": "sha256:5575686a6ab93ccd7f2e885528a06bf060ca27f6503521319fc903a5254f27f8",
+          "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
+          "request_digest": "sha256:3a00bae99239c1b117451d40b3bdc54de0f2f8486ab26ace88076ed28342de54",
           "seller_origin": "https://extras.example.com",
           "serial": 1,
           "asset": {
@@ -7000,7 +7073,7 @@
           ],
           "total": "500"
         },
-        "receipt_digest": "sha256:9ca4620975e5bab29b978597210e7fd720a4aed0a823e497604aad0e1cd2d88f"
+        "receipt_digest": "sha256:cd555295c39d28253a47da3a9eb8d9a8559c430e7118a0817d5d6090ebae55c0"
       }
     },
     {
@@ -7008,8 +7081,8 @@
       "description": "8 already used, 2 requested, billed for 5: units 9 and 10 at 100, units 11 to 13 at 50. 200 + 150 = 350.",
       "pricebook": "extras",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
         "asset": "USD",
         "evaluated_at": "2026-10-01T00:00:00Z",
         "nonce": "M5E0U-rX58ewprlOZ3UlDw",
@@ -7024,11 +7097,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
-          "request_digest": "sha256:a0c61ae1c3c8d15ffab2e9a1a9e46b749858107e6b43aea5bd6ab7062fd828bc",
+          "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
+          "request_digest": "sha256:888c1e8d88b17a672e8a02bc54e28d3d6b027244091821795c8ee20deaa81dd6",
           "seller_origin": "https://extras.example.com",
           "serial": 1,
           "asset": {
@@ -7067,7 +7140,7 @@
           ],
           "total": "350"
         },
-        "receipt_digest": "sha256:845976c86c3259fb43bdbc048f58f858233ea415312bfcb8573402855f416907"
+        "receipt_digest": "sha256:50557705c9333b2448d86cdaf334537a496b7c0b3f8708c6c049d6aea9256f05"
       }
     },
     {
@@ -7075,8 +7148,8 @@
       "description": "20 already used, 5 more at 50 = 250, below the minimum charge of 300.",
       "pricebook": "extras",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
         "asset": "USD",
         "evaluated_at": "2026-10-01T00:00:00Z",
         "nonce": "P3ggvcqh8jaFNJTCfbylgw",
@@ -7091,11 +7164,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
-          "request_digest": "sha256:948d236a86375473ae7a4919d1f9ee6d2ab23175db0f2ef3ae4d46281f58fa68",
+          "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
+          "request_digest": "sha256:698a0557c77c54687cb907286ef0f2cf1d8eb68f1aadea7a4e341ab67cab72d6",
           "seller_origin": "https://extras.example.com",
           "serial": 1,
           "asset": {
@@ -7129,7 +7202,7 @@
           ],
           "total": "300"
         },
-        "receipt_digest": "sha256:fdafcfbe71093fca9dd73fcc5d20df9d6a9fe4c020a3e24ce951e09c10826a51"
+        "receipt_digest": "sha256:45e11c4601e513be58125a22fab97ca93371c776e507201235d6d4b1ce61fbf5"
       }
     },
     {
@@ -7137,8 +7210,8 @@
       "description": "100 units: 10 x 100 + 90 x 50 = 5,500, above the maximum charge of 2,000.",
       "pricebook": "extras",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
         "asset": "USD",
         "evaluated_at": "2026-10-01T00:00:00Z",
         "nonce": "HIBwiN6rObn4cqofQckP7w",
@@ -7152,11 +7225,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
-          "request_digest": "sha256:2301c017a774d57f18acdeb50df38e462aa66132b8e3259a6f6834756dd51a70",
+          "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
+          "request_digest": "sha256:9896ca4fc8bb4ec93e4a5e9dcb5c1ad76b8e96b323ce37432783d7fd4cd19a7a",
           "seller_origin": "https://extras.example.com",
           "serial": 1,
           "asset": {
@@ -7195,7 +7268,7 @@
           ],
           "total": "2000"
         },
-        "receipt_digest": "sha256:bc8d84f7f0c84fc92304fe2418626b683196ef50ca3bf6f8aa513cf991c0f733"
+        "receipt_digest": "sha256:98e7d070920815d8315c20f738e36252a6b1a9b4c827492fdac78527c065c97b"
       }
     },
     {
@@ -7203,8 +7276,8 @@
       "description": "3 units against a minimum of 20. The billable 20 picks the band, not the requested 3: 20 x 50 = 1,000.",
       "pricebook": "extras",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
         "asset": "USD",
         "evaluated_at": "2026-10-01T00:00:00Z",
         "nonce": "X8h1fCg_33qJfRDVDmyOug",
@@ -7218,11 +7291,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
-          "request_digest": "sha256:24bef857524cc5d1000a1952aa97439827208301061f1aab3e92545cc3850daa",
+          "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
+          "request_digest": "sha256:8625dfff7aa5b2f942224ee09ba17966af39859c807298cd9c59a951528ae301",
           "seller_origin": "https://extras.example.com",
           "serial": 1,
           "asset": {
@@ -7255,7 +7328,7 @@
           ],
           "total": "1000"
         },
-        "receipt_digest": "sha256:5489ac229b8cce9dec39a67dcae236d8e92b925ce9b20f04019710fe4203819f"
+        "receipt_digest": "sha256:00db77d52e3523d3be1337253a9ba3cc107b103ecac6b0dd54fb3e4b40ff4c99"
       }
     },
     {
@@ -7263,8 +7336,8 @@
       "description": "40 x 50 = 2,000, above the maximum charge of 1,500.",
       "pricebook": "extras",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
         "asset": "USD",
         "evaluated_at": "2026-10-01T00:00:00Z",
         "nonce": "IG2dVXq-sL2i9MpyNX0L_Q",
@@ -7278,11 +7351,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
-          "request_digest": "sha256:214139fdfaff198f0187b38dde7776c70715a846545957dc87827ec76404b6b3",
+          "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
+          "request_digest": "sha256:77b3db5bd201876367bf393b51f5e49e449262628b5744b4bf85f57a87df76cd",
           "seller_origin": "https://extras.example.com",
           "serial": 1,
           "asset": {
@@ -7315,7 +7388,7 @@
           ],
           "total": "1500"
         },
-        "receipt_digest": "sha256:bb61d3963a85da91df09a9beddd22652b92a9fa5102cb92e177a2c08cc35f3a0"
+        "receipt_digest": "sha256:dd32e20e26c7b47ffb39cef6c39a00b94d67ac9d7e517384d44f5303255ada62"
       }
     },
     {
@@ -7323,8 +7396,8 @@
       "description": "Zero units reach no band, and the minimum charge of 100 still applies. The band list is empty.",
       "pricebook": "extras",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
         "asset": "USD",
         "evaluated_at": "2026-10-01T00:00:00Z",
         "nonce": "E63Rp5F_xvCDT3F6ArjlHA",
@@ -7338,11 +7411,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
-          "request_digest": "sha256:20517826f4d159a5e06756f8154d5f79651ba44b4d4d1ea39cc649065991f6c5",
+          "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
+          "request_digest": "sha256:479c61a37bde168a7e26b238e352fa75b88d31e303e0d2d5207788bb0a4e6b92",
           "seller_origin": "https://extras.example.com",
           "serial": 1,
           "asset": {
@@ -7369,7 +7442,7 @@
           ],
           "total": "100"
         },
-        "receipt_digest": "sha256:e6e2536444afe1f1f467b99fa348d5714f64d65752366b5b963b44f76f8f2dfe"
+        "receipt_digest": "sha256:6e6fece60f4272d58fa2100c930232636c6042bdddcf2761dda460b229adf361"
       }
     },
     {
@@ -7377,8 +7450,8 @@
       "description": "A 25% entitlement on a fixed fee of 1,000.",
       "pricebook": "extras",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
         "asset": "USD",
         "evaluated_at": "2026-10-01T00:00:00Z",
         "nonce": "s2Rp3fxtBXMzjcueZ5Ry9Q",
@@ -7398,11 +7471,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
-          "request_digest": "sha256:5cacf1b6d70b363baf29af81bdec42dfccb2298cb2ddc6ced3fa3ee943f75853",
+          "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
+          "request_digest": "sha256:d0f6d8ec260a58484d63fb0e38f43d5d15f23408734e0c5e9ff0627c1cdc94ea",
           "seller_origin": "https://extras.example.com",
           "serial": 1,
           "asset": {
@@ -7427,19 +7500,19 @@
           ],
           "total": "750"
         },
-        "receipt_digest": "sha256:ae464e26142d02cc80407f99d51eebb58a99ccaa188a3b93b3bfbc1f80149ee0"
+        "receipt_digest": "sha256:4fa03b29ffbde381c49ef88945c0280dd461adb9caa9ff546afbd66dff51a8d2"
       }
     },
     {
-      "id": "discount-after-minimum-charge",
-      "description": "The discount applies to the gross amount after the minimum charge: 250 is raised to 300, then 25% off = 75.",
+      "id": "discount-stops-at-minimum-charge",
+      "description": "250 is raised to the minimum charge of 300; 25% off would net 225, below the minimum, so the net is held at 300 and the discount becomes 0. A line never nets below its minimum charge.",
       "pricebook": "extras",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
         "asset": "USD",
         "evaluated_at": "2026-10-01T00:00:00Z",
-        "nonce": "oVlJWzKrqbdR5w-cLAqBFA",
+        "nonce": "nEKxYMWzb_ICaixU9difww",
         "mode": "final",
         "lines": [
           {
@@ -7457,11 +7530,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
-          "request_digest": "sha256:951229e19197985b6f4c9386044414d64c01ce4c5f48b1fefa2aa8113a8cae41",
+          "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
+          "request_digest": "sha256:8666e32bd1298a5b11f69e1634f868a3e0bdbe9be16b4240d7d75c2d5272394b",
           "seller_origin": "https://extras.example.com",
           "serial": 1,
           "asset": {
@@ -7471,7 +7544,7 @@
           "mode": "final",
           "evaluated_at": "2026-10-01T00:00:00Z",
           "expires_at": "2026-10-01T00:05:00Z",
-          "nonce": "oVlJWzKrqbdR5w-cLAqBFA",
+          "nonce": "nEKxYMWzb_ICaixU9difww",
           "lines": [
             {
               "item": "grad.min",
@@ -7490,13 +7563,363 @@
               "entitlement": "launch",
               "gross": "300",
               "discount_bps": 2500,
-              "discount": "75",
-              "net": "225"
+              "discount": "0",
+              "net": "300"
             }
           ],
-          "total": "225"
+          "total": "300"
         },
-        "receipt_digest": "sha256:b9b7925186009be6e2d673996052adc83d9040577606a3180301c26a30c8293f"
+        "receipt_digest": "sha256:a7eda91f4c34515c5f4a1d503f5286ac76bc53f84a2f7a8bb267402e53ee2111"
+      }
+    },
+    {
+      "id": "discount-partly-held-by-minimum-charge",
+      "description": "1,000 units: 10 x 100 + 990 x 50 = 50,500, capped at 2,000; 25% off would net 1,500, above the minimum of 300, so the discount stands.",
+      "pricebook": "extras",
+      "request": {
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
+        "asset": "USD",
+        "evaluated_at": "2026-10-01T00:00:00Z",
+        "nonce": "BZWIks537djTiPMpUhHYHA",
+        "mode": "final",
+        "lines": [
+          {
+            "item": "grad.min",
+            "quantity": "1000"
+          }
+        ],
+        "entitlements": [
+          {
+            "id": "launch",
+            "proof_digest": "sha256:abfc412ce6e530df63b0dc9bf4e02bb3cb1719ab967c8f4ea3951ab5bae4ff3f"
+          }
+        ]
+      },
+      "expect": {
+        "receipt": {
+          "spec": "pricebook.md/0.2",
+          "outcome": "quoted",
+          "reason": "ok",
+          "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
+          "request_digest": "sha256:3716612530445d77fef2137d7d2100b504a8740016bb997a8a47f205c89367c3",
+          "seller_origin": "https://extras.example.com",
+          "serial": 1,
+          "asset": {
+            "code": "USD",
+            "scale": 2
+          },
+          "mode": "final",
+          "evaluated_at": "2026-10-01T00:00:00Z",
+          "expires_at": "2026-10-01T00:05:00Z",
+          "nonce": "BZWIks537djTiPMpUhHYHA",
+          "lines": [
+            {
+              "item": "grad.min",
+              "model": "graduated",
+              "quantity": "1000",
+              "billable_quantity": "1000",
+              "per": "1",
+              "prior_quantity": "0",
+              "bands": [
+                {
+                  "band": 1,
+                  "quantity": "10",
+                  "amount": "100"
+                },
+                {
+                  "band": 2,
+                  "quantity": "990",
+                  "amount": "50"
+                }
+              ],
+              "entitlement": "launch",
+              "gross": "2000",
+              "discount_bps": 2500,
+              "discount": "500",
+              "net": "1500"
+            }
+          ],
+          "total": "1500"
+        },
+        "receipt_digest": "sha256:8777b857aff8a94c6a7ea95e4af2945ed2721c2242bd5353caba9bb42675e944"
+      }
+    },
+    {
+      "id": "per-order-graduated",
+      "description": "Without the usage profile, bands count from zero in each request: 1,500 calls = 1,000 at 500 + 500 at 350 = 675,000 / 1,000 = 675. The receipt line has no prior_quantity.",
+      "pricebook": "per_order",
+      "request": {
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:a1a3b2ff309772dd8d62ac177f1fe7ec46330cc25d9c06291c408f6c9097da2e",
+        "asset": "USD",
+        "evaluated_at": "2026-10-01T00:00:00Z",
+        "nonce": "TXOMHG9meMZA2kacDHC6pQ",
+        "mode": "final",
+        "lines": [
+          {
+            "item": "attest.call",
+            "quantity": "1500"
+          }
+        ]
+      },
+      "expect": {
+        "receipt": {
+          "spec": "pricebook.md/0.2",
+          "outcome": "quoted",
+          "reason": "ok",
+          "pricebook_digest": "sha256:a1a3b2ff309772dd8d62ac177f1fe7ec46330cc25d9c06291c408f6c9097da2e",
+          "request_digest": "sha256:482c200d90a0cd29e8cef122f12c283446e7f9b01b05fdb8e6aa9c9629d26718",
+          "seller_origin": "https://api.example.com",
+          "serial": 1,
+          "asset": {
+            "code": "USD",
+            "scale": 2
+          },
+          "mode": "final",
+          "evaluated_at": "2026-10-01T00:00:00Z",
+          "expires_at": "2026-10-01T00:15:00Z",
+          "nonce": "TXOMHG9meMZA2kacDHC6pQ",
+          "lines": [
+            {
+              "item": "attest.call",
+              "model": "graduated",
+              "quantity": "1500",
+              "billable_quantity": "1500",
+              "per": "1000",
+              "bands": [
+                {
+                  "band": 1,
+                  "quantity": "1000",
+                  "amount": "500"
+                },
+                {
+                  "band": 2,
+                  "quantity": "500",
+                  "amount": "350"
+                }
+              ],
+              "gross": "675",
+              "discount_bps": 0,
+              "discount": "0",
+              "net": "675"
+            }
+          ],
+          "total": "675"
+        },
+        "receipt_digest": "sha256:9d69f138d3691228abea42ed1ce6db9faebf6496644b131b992cdadf59a27484"
+      }
+    },
+    {
+      "id": "per-order-prior-quantity-refused",
+      "description": "prior_quantity on a graduated line of a pricebook without the usage profile is refused, even as 0.",
+      "pricebook": "per_order",
+      "request": {
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:a1a3b2ff309772dd8d62ac177f1fe7ec46330cc25d9c06291c408f6c9097da2e",
+        "asset": "USD",
+        "evaluated_at": "2026-10-01T00:00:00Z",
+        "nonce": "0tapxdGLKwCU7dJzggHf9Q",
+        "mode": "final",
+        "lines": [
+          {
+            "item": "attest.call",
+            "quantity": "1500",
+            "prior_quantity": "0"
+          }
+        ]
+      },
+      "expect": {
+        "receipt": {
+          "spec": "pricebook.md/0.2",
+          "outcome": "rejected",
+          "reason": "prior_quantity_not_applicable",
+          "pricebook_digest": "sha256:a1a3b2ff309772dd8d62ac177f1fe7ec46330cc25d9c06291c408f6c9097da2e",
+          "request_digest": "sha256:9c73976eee62ad8f9648c006db831a543737748939428f10d59185d96d862d1b",
+          "evaluated_at": "2026-10-01T00:00:00Z",
+          "nonce": "0tapxdGLKwCU7dJzggHf9Q"
+        },
+        "receipt_digest": "sha256:08daed60ec88a801d43d39519bee9b7b137c3bbc7350099abb3dee07a904de89"
+      }
+    },
+    {
+      "id": "per-order-discount-held-at-minimum-charge",
+      "description": "10 pages at 3 = 30, raised to the minimum charge of 50; 50% off would net 25, so the net is held at 50 and the discount is 0. Two half-size orders cannot each net below the minimum.",
+      "pricebook": "per_order",
+      "request": {
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:a1a3b2ff309772dd8d62ac177f1fe7ec46330cc25d9c06291c408f6c9097da2e",
+        "asset": "USD",
+        "evaluated_at": "2026-10-01T00:00:00Z",
+        "nonce": "8fz0fzIA9E0NwdwmzGdb0A",
+        "mode": "final",
+        "lines": [
+          {
+            "item": "scan.page",
+            "quantity": "10"
+          }
+        ],
+        "entitlements": [
+          {
+            "id": "half",
+            "proof_digest": "sha256:a11ae06469c63740d7b0ecf802f282a0d46e94f31a654dfcd3c0dc6dc277f904"
+          }
+        ]
+      },
+      "expect": {
+        "receipt": {
+          "spec": "pricebook.md/0.2",
+          "outcome": "quoted",
+          "reason": "ok",
+          "pricebook_digest": "sha256:a1a3b2ff309772dd8d62ac177f1fe7ec46330cc25d9c06291c408f6c9097da2e",
+          "request_digest": "sha256:e1c874bb6f60fd52282e0bace9165c99e0552255fd6f803b9e7c9a3c6c02e0e5",
+          "seller_origin": "https://api.example.com",
+          "serial": 1,
+          "asset": {
+            "code": "USD",
+            "scale": 2
+          },
+          "mode": "final",
+          "evaluated_at": "2026-10-01T00:00:00Z",
+          "expires_at": "2026-10-01T00:15:00Z",
+          "nonce": "8fz0fzIA9E0NwdwmzGdb0A",
+          "lines": [
+            {
+              "item": "scan.page",
+              "model": "per_unit",
+              "quantity": "10",
+              "billable_quantity": "10",
+              "per": "1",
+              "entitlement": "half",
+              "gross": "50",
+              "discount_bps": 5000,
+              "discount": "0",
+              "net": "50"
+            }
+          ],
+          "total": "50"
+        },
+        "receipt_digest": "sha256:ca9955e38e3998698632bf0f329a3a8efd74e8cab33ffcdc39fb780d5c3e939d"
+      }
+    },
+    {
+      "id": "per-order-discount-down-to-minimum-charge",
+      "description": "40 pages at 3 = 120; 50% off would net 60, above the minimum charge of 50: the discount of 60 stands.",
+      "pricebook": "per_order",
+      "request": {
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:a1a3b2ff309772dd8d62ac177f1fe7ec46330cc25d9c06291c408f6c9097da2e",
+        "asset": "USD",
+        "evaluated_at": "2026-10-01T00:00:00Z",
+        "nonce": "x221eERUgJwjrtKDFEgFaw",
+        "mode": "final",
+        "lines": [
+          {
+            "item": "scan.page",
+            "quantity": "40"
+          }
+        ],
+        "entitlements": [
+          {
+            "id": "half",
+            "proof_digest": "sha256:a11ae06469c63740d7b0ecf802f282a0d46e94f31a654dfcd3c0dc6dc277f904"
+          }
+        ]
+      },
+      "expect": {
+        "receipt": {
+          "spec": "pricebook.md/0.2",
+          "outcome": "quoted",
+          "reason": "ok",
+          "pricebook_digest": "sha256:a1a3b2ff309772dd8d62ac177f1fe7ec46330cc25d9c06291c408f6c9097da2e",
+          "request_digest": "sha256:0d1d999d055b0ea2d91aba99dad6ee517e4e062cfad66eae20580c0d8c1338b2",
+          "seller_origin": "https://api.example.com",
+          "serial": 1,
+          "asset": {
+            "code": "USD",
+            "scale": 2
+          },
+          "mode": "final",
+          "evaluated_at": "2026-10-01T00:00:00Z",
+          "expires_at": "2026-10-01T00:15:00Z",
+          "nonce": "x221eERUgJwjrtKDFEgFaw",
+          "lines": [
+            {
+              "item": "scan.page",
+              "model": "per_unit",
+              "quantity": "40",
+              "billable_quantity": "40",
+              "per": "1",
+              "entitlement": "half",
+              "gross": "120",
+              "discount_bps": 5000,
+              "discount": "60",
+              "net": "60"
+            }
+          ],
+          "total": "60"
+        },
+        "receipt_digest": "sha256:247d154122c5a5b3f6fe88fda1c25c0d96834af57b97705054ccd2e01df83318"
+      }
+    },
+    {
+      "id": "per-order-discount-clipped-at-minimum-charge",
+      "description": "20 pages at 3 = 60; 50% off would net 30, so the net is raised to 50 and the discount is 60 - 50 = 10.",
+      "pricebook": "per_order",
+      "request": {
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:a1a3b2ff309772dd8d62ac177f1fe7ec46330cc25d9c06291c408f6c9097da2e",
+        "asset": "USD",
+        "evaluated_at": "2026-10-01T00:00:00Z",
+        "nonce": "yHBWcAgKpPtlUpT_p-SWjQ",
+        "mode": "final",
+        "lines": [
+          {
+            "item": "scan.page",
+            "quantity": "20"
+          }
+        ],
+        "entitlements": [
+          {
+            "id": "half",
+            "proof_digest": "sha256:a11ae06469c63740d7b0ecf802f282a0d46e94f31a654dfcd3c0dc6dc277f904"
+          }
+        ]
+      },
+      "expect": {
+        "receipt": {
+          "spec": "pricebook.md/0.2",
+          "outcome": "quoted",
+          "reason": "ok",
+          "pricebook_digest": "sha256:a1a3b2ff309772dd8d62ac177f1fe7ec46330cc25d9c06291c408f6c9097da2e",
+          "request_digest": "sha256:13b49aeebdc942ce0d15abec03f4dde4c67a7fe62753119c6ecdbbb8b65d13ee",
+          "seller_origin": "https://api.example.com",
+          "serial": 1,
+          "asset": {
+            "code": "USD",
+            "scale": 2
+          },
+          "mode": "final",
+          "evaluated_at": "2026-10-01T00:00:00Z",
+          "expires_at": "2026-10-01T00:15:00Z",
+          "nonce": "yHBWcAgKpPtlUpT_p-SWjQ",
+          "lines": [
+            {
+              "item": "scan.page",
+              "model": "per_unit",
+              "quantity": "20",
+              "billable_quantity": "20",
+              "per": "1",
+              "entitlement": "half",
+              "gross": "60",
+              "discount_bps": 5000,
+              "discount": "10",
+              "net": "50"
+            }
+          ],
+          "total": "50"
+        },
+        "receipt_digest": "sha256:fd742867731005e17af775c695079ae4191b1e5d8504b950fe42be0c509ac322"
       }
     },
     {
@@ -7504,8 +7927,8 @@
       "description": "10,000 basis points is the whole price. Net 0, and the quote succeeds.",
       "pricebook": "extras",
       "request": {
-        "spec": "pricebook.md/0.1",
-        "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
+        "spec": "pricebook.md/0.2",
+        "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
         "asset": "USD",
         "evaluated_at": "2026-10-01T00:00:00Z",
         "nonce": "llOrVAPzBmhv5KNf9rYftw",
@@ -7529,11 +7952,11 @@
       },
       "expect": {
         "receipt": {
-          "spec": "pricebook.md/0.1",
+          "spec": "pricebook.md/0.2",
           "outcome": "quoted",
           "reason": "ok",
-          "pricebook_digest": "sha256:05784541120cf91ae55c711d11863d2b68ed81a18792aa8c3406ad58e5d70da6",
-          "request_digest": "sha256:e7c9bbe261961b04382476e0cea5a7eb4947eebcd09ec6e94b7695e17e1aa342",
+          "pricebook_digest": "sha256:3ff886b2af08e8c409201449cda004f3172b958d3d76a602d458582a0e7aefa0",
+          "request_digest": "sha256:eade80087592f13b16415aa5dd236f5f408726e990bcdf1dbf56b3fe12cc7730",
           "seller_origin": "https://extras.example.com",
           "serial": 1,
           "asset": {
@@ -7558,7 +7981,7 @@
           ],
           "total": "0"
         },
-        "receipt_digest": "sha256:d5a067d17c8ee3864628c563bfcdb8b3c173398ae358bc7cb837636a1db59c46"
+        "receipt_digest": "sha256:dfa61829a59efafae5d75ed84e79a2da19d5070d01e9bdf417ce890266224789"
       }
     }
   ]
