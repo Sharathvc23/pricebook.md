@@ -102,7 +102,7 @@ The first line of the quote says what was checked:
 verified https://shop.example: serial 1 (first), matches its PRICEBOOK.md
 ```
 
-Or paste your address into the playground's **Check a site** tab, which also tells you whether
+Or paste your address into the playground's **Quote a seller** tab, which also tells you whether
 a browser can read the files.
 
 ## Next

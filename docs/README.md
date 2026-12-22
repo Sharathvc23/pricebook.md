@@ -1,13 +1,14 @@
 # pricebook.md documentation
 
-Read these pages online at <https://www.pricebook.md/docs/>, where you can also
-try every example in your browser. This file is the table of contents: the website builds its
+Read these pages online at <https://www.pricebook.md/docs/>, where the playground also lets you
+get a quote and check receipts in your browser. This file is the table of contents: the website builds its
 navigation from it, and a test checks that every page in this folder is listed here.
 
-Every command on these pages is run by CI, against the live sample seller at
-`https://www.pricebook.md` or against files the page has just written, and the
-output shown is compared with what the command prints. A page that stops working fails the
-build.
+Every command on these pages, apart from install and deploy commands, is run by CI, and the
+output shown is compared with what the command prints. Quotes from the sample seller
+`https://www.pricebook.md` are answered offline from its files in
+[`examples/sample-seller/site`](../examples/sample-seller/site), the same bytes the website
+serves. A page that stops working fails the build.
 
 ## Get started
 

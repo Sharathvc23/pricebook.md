@@ -17,7 +17,7 @@ const b64 = (bytes) => Buffer.from(bytes).toString('base64');
 function handle(req) {
   switch (req.op) {
     case 'hello':
-      return { name: 'pricebook-md (JavaScript reference)', spec: SPEC };
+      return { name: 'pricebook-md (JavaScript)', spec: SPEC };
     case 'parse': {
       const value = strictParse(unb64(req.bytes_b64), { maxBytes: req.limit === 'receipt' ? MAX_RECEIPT_BYTES : MAX_BYTES });
       return { ok: true, canonical_b64: b64(canonicalize(value)), digest: digest(value) };

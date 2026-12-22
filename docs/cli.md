@@ -39,8 +39,8 @@ pricebook init [--seller SELLER] [--name NAME] [--dir DIR]
 
 | Argument | Meaning |
 |---|---|
-| `--seller SELLER` | the https origin you will publish from |
-| `--name NAME` | your name as buyers should see it |
+| `--seller SELLER` | the https origin you will publish from (default https://seller.example) |
+| `--name NAME` | your name as buyers should see it (default Example Seller) |
 | `--dir DIR` | where to write (default: here) |
 
 ## pricebook build
@@ -73,7 +73,7 @@ pricebook lint [files ...] [--keys KEYS] [--origin ORIGIN] [--now NOW]
 | `files` | files to check (default pricebook.toml) |
 | `--keys KEYS` | also verify a signed pricebook against this key set |
 | `--origin ORIGIN` | the origin the key set belongs to |
-| `--now NOW` | judge validity windows at this time |
+| `--now NOW` | build pricebook.toml as if at this time, to see whether it would already be expired; a signed file is not judged by time |
 
 ## pricebook explain
 
@@ -134,7 +134,7 @@ pricebook check file [request] [receipt] [--keys KEYS] [--origin ORIGIN] [--pin 
 | `--digest DIGEST` | expected pricebook digest (sha256:...) |
 | `--pretty` | indent the output |
 | `--now NOW` | check the quote's lifetime at this time instead of the system clock |
-| `--historical` | only check that the receipt recomputes; ignore its lifetime |
+| `--historical` | skip the check that the quote is live (SPEC.md 9.5); everything else is still checked and reported |
 | `--prior ITEM=N` | the seller's figure for the buyer's prior usage of a graduated item, just before it accepts this receipt; checks the price against it (SPEC.md 9.6); can be repeated |
 
 ## pricebook render

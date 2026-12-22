@@ -13,5 +13,5 @@ The first public draft.
   for implementations in any language.
 - Three implementations that agree byte for byte: Python with the `pricebook` command,
   JavaScript for Node.js, and an independent implementation in Go.
-- Documentation in `docs/`, run by CI as written, and a sample seller at
+- Documentation in `docs/`, whose examples CI runs as written, and a sample seller at
   `https://www.pricebook.md`.

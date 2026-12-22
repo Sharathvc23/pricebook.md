@@ -6,16 +6,18 @@ implementation regressed.
 
 ## A check script
 
-Keep each receipt as the folder `pricebook quote --save` writes, under `receipts/`. This script
-checks every folder against the seller named in its receipt. `--historical` asks only whether
-the receipt is the right price for its request, not whether the quote is still live.
+Keep each receipt as the folder `pricebook quote --save` writes, under `receipts/`. The folders
+are ones you saved yourself, so the key set in each is the one the seller served when you
+quoted. This script checks every folder against that key set and the seller its price list
+names, which a rejected receipt does not repeat. `--historical` asks only whether the receipt is
+the right price for its request, not whether the quote is still live.
 
 ```sh file=check-receipts.sh
 #!/bin/sh
 # Check every saved quote under receipts/. Exit 1 if any fails.
 status=0
 for folder in receipts/*/; do
-  origin=$(sed -n 's/.*"seller_origin":"\([^"]*\)".*/\1/p' "$folder/receipt.json")
+  origin=$(sed -n 's/.*"seller":{[^}]*"origin":"\([^"]*\)".*/\1/p' "$folder/pricebook.json")
   pricebook check "$folder" --origin "$origin" --historical > /dev/null 2>&1
   case $? in
     0) echo "holds       $folder" ;;

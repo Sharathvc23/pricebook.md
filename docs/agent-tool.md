@@ -71,7 +71,7 @@ The input schema to give the model:
 }
 ```
 
-The folder holds the same five files as `pricebook quote --save`, so `pricebook check` reads
+The folder holds the same files as `pricebook quote --save`, so `pricebook check` reads
 it. Receipts are written in canonical form, the exact bytes evaluation produces.
 
 ## Rules worth giving the model

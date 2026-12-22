@@ -33,8 +33,8 @@ pricebook_digest: "sha256:7f0eb03f20b7a6bfaa5c99a363417cfb16913c22834aeae3fec4bf
 ...
 ```
 
-The pin is not YAML. It has exactly the form above, one `name: "value"` per line, and the
-rules are in section [2.1](../SPEC.md#21-pricebookmd). Never take a price from the Markdown.
+The pin is not YAML. It has the form above, one `name: "value"` per line, in any order; other
+names are skipped. The rules are in section [2.1](../SPEC.md#21-pricebookmd). Never take a price from the Markdown.
 
 ## pricebook.json
 
@@ -53,7 +53,8 @@ form, one exact sequence of bytes, so the same body always has the same fingerpr
     "asset": { "code": "USD", "scale": 2 },
     "items": [
       { "id": "api.call", "model": "per_unit", "unit": "call", "per": "10", "amount": "5",
-        "description": "One API call." }
+        "description": "One API call." },
+      ...
     ],
     "entitlements": [ ... ]
   },
@@ -113,8 +114,8 @@ from by digest, and every line, band and discount:
   "spec": "pricebook.md/0.1",
   "outcome": "quoted",
   "reason": "ok",
-  "pricebook_digest": "sha256:c640c0e4...",
-  "request_digest": "sha256:853775f0...",
+  "pricebook_digest": "sha256:7f0eb03f...",
+  "request_digest": "sha256:21672766...",
   "seller_origin": "https://www.pricebook.md",
   "serial": 1,
   "asset": { "code": "USD", "scale": 2 },

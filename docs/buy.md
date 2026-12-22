@@ -77,18 +77,21 @@ error: the pricebook has no item `api.cal`
   hint: did you mean `api.call`?
 ```
 
-A refused price list is not priced at all. Every refusal has a reason code, such as
-`digest_mismatch` or `expired`, and `pricebook explain <code>` says what it means. They are all
-listed in [Reason codes](REASONS.md).
+That is an error in the order, so nothing was priced, and the exit status is 2. When the price
+list itself is refused, the refusal has a reason code, such as `digest_mismatch` or `expired`,
+and `pricebook explain <code>` says what it means. They are all listed in
+[Reason codes](REASONS.md).
 
-In code, a price list that cannot be verified or fetched raises an error. A price list that
-verifies but cannot price this order, for example because it has expired, does not raise:
-`quote.ok` is false and `quote.reason` says why.
+In code, an order the price list cannot take, such as an unknown item or a malformed quantity,
+raises `ToolError` before anything is priced. A price list that cannot be fetched raises
+`FetchError`, and one that is refused, for example because its signature or pin does not check,
+raises `PricebookError`. A price list that verifies but cannot price this order, for example
+because it has expired, does not raise: `quote.ok` is false and `quote.reason` says why.
 
 ## 3. Keep it and prove it
 
-`--save` keeps the five files needed to check the quote later: the signed price list, the key
-set, `PRICEBOOK.md`, the request and the receipt.
+`--save` keeps the files needed to check the quote later: the signed price list, the key set,
+the request, the receipt, and the seller's `PRICEBOOK.md` when it publishes one.
 
 ```sh
 pricebook quote https://www.pricebook.md api.call=2500 --save order
@@ -113,7 +116,7 @@ folder gets the same answer, with any implementation. See
 | `--claim partner=sha256:...` | Claim a discount you have proved. See [Discounts that need evidence](discounts.md) |
 | `--prior tokens=800000` | State your usage so far this period, for prices by band. See [Prices by band and prior usage](tiered-pricing.md) |
 | `--state seen.json` | Remember the last price list accepted from each seller and refuse an older one |
-| `--save DIR` | Keep the five files in `DIR` |
+| `--save DIR` | Keep the files needed to check the quote in `DIR` |
 
 All options are in the [command line reference](cli.md).
 

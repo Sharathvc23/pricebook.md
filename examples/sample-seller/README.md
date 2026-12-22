@@ -1,7 +1,8 @@
 # Sample seller
 
 The price list served at <https://www.pricebook.md>, so that anyone can try
-pricebook.md against a live seller. Every quote command in [`docs/`](../../docs/) uses it.
+pricebook.md against a live seller. Most quote commands in [`docs/`](../../docs/) use it; the
+others quote a price list the page has just built.
 Nothing here is for sale: quotes are real and can be checked, but there is no checkout.
 
 | File | What |
@@ -17,4 +18,4 @@ seller's address from this folder, so the docs are checked offline against the s
 Its prices stand until 2028-01-01. The signing key is not kept in any repository: to change
 the prices, follow [Rotate your signing key](../../docs/rotate-keys.md) and keep the current
 public key in the key set until 2028-01-01 plus 15 minutes, the last moment a quote from this
-price list can be live.
+price list can be live, and as section 5.3 of the specification recommends, a day longer.

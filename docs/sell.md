@@ -125,7 +125,8 @@ Shop (https://shop.example), pricebook serial 1, prices in USD
 
 Upload the contents of `site/`, including the hidden `.well-known` folder, to the root of
 `https://shop.example`. Any static host works. [Host the files](hosting.md) has the details
-for common hosts, and the two headers that let agents in browsers read the files.
+for common hosts, and the headers to set: one lets agents in browsers read the files, the other
+labels them.
 
 Then check the live files from anywhere:
 
@@ -134,7 +135,8 @@ pricebook quote https://shop.example api.call=1 --explain
 ```
 
 To change a price later, edit `pricebook.toml` and run `pricebook build` again. Each build
-gets the next serial number, so buyers can tell new prices from old. See
+gets the next serial number, so buyers can tell new prices from old; `build` reads the last one
+from `site/`, so keep that folder. See
 [Change prices safely](change-prices.md).
 
 ## Next

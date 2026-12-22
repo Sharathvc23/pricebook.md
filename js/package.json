@@ -1,7 +1,7 @@
 {
   "name": "pricebook-md",
   "version": "0.1.0",
-  "description": "Reference implementation of pricebook.md: signed pricebooks and recomputable quote receipts",
+  "description": "JavaScript implementation of pricebook.md: signed pricebooks and recomputable quote receipts",
   "license": "MIT",
   "author": "StellarMinds.ai",
   "homepage": "https://github.com/Sharathvc23/pricebook.md#readme",

@@ -75,7 +75,7 @@ _ROWS: tuple[tuple[str, str, str, str], ...] = (
     (
         "Reading a pin",
         "unsupported_spec",
-        "The document is for a version of the format this software does not implement.",
+        "The pin or the pricebook is for a version of the format this software does not implement. A request for another version is `request_invalid`.",
         "Upgrade the software, or ask the seller for a pricebook in a version you support. A version is never half-understood.",
     ),
     (
@@ -105,14 +105,14 @@ _ROWS: tuple[tuple[str, str, str, str], ...] = (
     (
         "Verification",
         "keys_invalid",
-        "The key set is not a usable JWK Set: it is malformed, or an Ed25519 key in it is not a valid point or has small order.",
+        "The key set is not a usable JWK Set: it is not an object with a `keys` array of objects, or an Ed25519 key in it is not the canonical encoding of a valid point, or has small order. A key set that is not strict JSON gets a reading code instead.",
         "Publish the `pricebook-keys.json` that `pricebook build` wrote. One bad Ed25519 key makes the whole set unusable, on purpose.",
     ),
     (
         "Verification",
         "no_trusted_signature",
-        "No Ed25519 signature on the file was made by a key in the seller's key set.",
-        "As a seller, publish the key set that matches the signing key; after a key change, keep the old key listed for as long as SPEC.md 5.3 requires: until every pricebook it signed is past `valid_until` plus `quote_ttl_seconds`. As a buyer, refuse.",
+        "No Ed25519 signature on the file names a key in the seller's key set.",
+        "As a seller, publish the key set that matches the signing key; after a key change, keep the old key listed for as long as SPEC.md 5.3 requires: until every pricebook signed only by it is past `valid_until` plus `quote_ttl_seconds`, and ideally a day longer. As a buyer, refuse.",
     ),
     (
         "Verification",
@@ -219,7 +219,7 @@ _ROWS: tuple[tuple[str, str, str, str], ...] = (
     (
         "Receipts",
         "quantity_out_of_range",
-        "The quantity, with prior usage for a graduated item, goes past the end of the item's last band.",
+        "The billable quantity (the quantity, or the item's `minimum_quantity` if that is larger), with prior usage for a graduated item, goes past the end of the item's last band.",
         "The seller has set no price up there. Order less, or ask the seller to set the last band's `up_to` to `null`.",
     ),
     (
@@ -311,7 +311,9 @@ def render_reasons_markdown() -> str:
     out = [
         "# Reason codes",
         "",
-        "Every refusal in pricebook.md carries one of these codes. The codes are defined by",
+        "Every refusal by a reader, verifier, replacement check or evaluator carries one of these",
+        "codes. A relying party's checks of a receipt (SPEC.md 9.3) name the step that failed",
+        "instead, and a tool's own errors, such as a mistyped item, have none. The codes are defined by",
         "[`SPEC.md`](../SPEC.md) section 14 and the list is closed for this version. The explanations",
         "are help text: compare against the code, not the sentence.",
         "",

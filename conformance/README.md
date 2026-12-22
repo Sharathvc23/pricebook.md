@@ -29,6 +29,8 @@ Failures (2):
 Roles (SPEC.md section 11):
   Evaluator  fail         needs parse, schema, evaluate, large
   Verifier   pass         needs parse, schema, verify, pin, succession
+
+327/329 cases passed
 ```
 
 The runner needs Python 3.9 or later and nothing else. It does not use any pricebook.md
@@ -46,9 +48,11 @@ implementation, so it judges yours by the vectors alone.
 | `--json` | Print the whole report as JSON, every case with its status and message |
 | `--vectors DIR` | Use another copy of the vectors |
 
-All but `--timeout`, `--show` and `--json` can be repeated. Exit status: 0 when every case
-that ran passed and, with `--role`, the role is fully supported; 1 when anything failed; 2
-when the run could not happen (the adapter would not start or answered `hello` wrongly).
+`--suite`, `--role` and `--case` can be repeated; `--suite` and `--role` cannot be given
+together. Exit status: 0 when no case failed and, with `--role`, the role is fully supported (a
+case the adapter answers `unsupported` is not a failure); 1 when anything failed; 2 when the run
+could not happen: a bad command line, vector files that could not be read, an adapter that would
+not start or answered `hello` wrongly, or one that had to be restarted more than 20 times.
 
 ## Writing an adapter
 

@@ -300,6 +300,9 @@ def _explain(args: argparse.Namespace) -> int:
 
 def _keygen(args: argparse.Namespace) -> int:
     private, jwk = _new_key()
+    # Refuse before writing anything, so a bad --public never leaves a private key behind.
+    if not Path(args.public).resolve().parent.is_dir():
+        raise ToolError(f"no folder for --public {args.public}")
     _write_private(Path(args.private), private)
     Path(args.public).write_text(json.dumps({"keys": [jwk]}, indent=2) + "\n")
     print(f"private key: {args.private} (keep secret)\npublic key set: {args.public} (publish at /.well-known/pricebook-keys.json)")
@@ -591,7 +594,13 @@ def _check(args: argparse.Namespace) -> int:
 
 
 def _render(args: argparse.Namespace) -> int:
-    sys.stdout.write(render_markdown(_body_of(_load(args.file)), args.url))
+    page = render_markdown(_body_of(_load(args.file)), args.url)
+    # The pin must read back, or every buyer would refuse the page (SPEC.md 2.1).
+    try:
+        parse_pin(page)
+    except PricebookError as exc:
+        raise ToolError(f"--url {args.url} cannot go in a PRICEBOOK.md pin ({exc.reason})", "give the https URL where the signed JSON is published") from exc
+    sys.stdout.write(page)
     return 0
 
 
@@ -614,8 +623,8 @@ def _parser() -> argparse.ArgumentParser:
         sub.add_argument("--pretty", action="store_true", help="indent the output")
 
     init = commands.add_parser("init", help="start a pricebook: write pricebook.toml and a signing key")
-    init.add_argument("--seller", default="https://seller.example", help="the https origin you will publish from")
-    init.add_argument("--name", default="Example Seller", help="your name as buyers should see it")
+    init.add_argument("--seller", default="https://seller.example", help="the https origin you will publish from (default https://seller.example)")
+    init.add_argument("--name", default="Example Seller", help="your name as buyers should see it (default Example Seller)")
     init.add_argument("--dir", default=".", help="where to write (default: here)")
     init.set_defaults(run=_init)
 
@@ -632,7 +641,7 @@ def _parser() -> argparse.ArgumentParser:
     lint.add_argument("files", nargs="*", help=f"files to check (default {SOURCE})")
     lint.add_argument("--keys", help="also verify a signed pricebook against this key set")
     lint.add_argument("--origin", help="the origin the key set belongs to")
-    lint.add_argument("--now", help="judge validity windows at this time")
+    lint.add_argument("--now", help="build pricebook.toml as if at this time, to see whether it would already be expired; a signed file is not judged by time")
     lint.set_defaults(run=_lint)
 
     explain_cmd = commands.add_parser("explain", help="what a reason code means and what to do about it")
@@ -661,7 +670,7 @@ def _parser() -> argparse.ArgumentParser:
     check.add_argument("receipt", nargs="?", help="the receipt to check")
     verification(check, False)
     check.add_argument("--now", help="check the quote's lifetime at this time instead of the system clock")
-    check.add_argument("--historical", action="store_true", help="only check that the receipt recomputes; ignore its lifetime")
+    check.add_argument("--historical", action="store_true", help="skip the check that the quote is live (SPEC.md 9.5); everything else is still checked and reported")
     check.add_argument("--prior", action="append", default=[], metavar="ITEM=N", help="the seller's figure for the buyer's prior usage of a graduated item, just before it accepts this receipt; checks the price against it (SPEC.md 9.6)")
     check.set_defaults(run=_check)
 
@@ -701,6 +710,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     except ToolError as exc:
         _note(f"error: {exc.message}" + (f"\n  hint: {exc.hint}" if exc.hint else ""))
+        return 2
+    except OSError as exc:
+        # A file that could not be read or written: the command could not run.
+        _note(f"error: {exc.strerror or exc}" + (f": {exc.filename}" if exc.filename else ""))
         return 2
 
 

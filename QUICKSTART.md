@@ -50,7 +50,7 @@ graduated = [
 ```
 
 There is no floating point anywhere. `"0.005"` is read digit by digit and stored exactly, as
-5 cents per 10 calls. The four pricing models are `price` (per unit), `fee` (once per order),
+5 cents per 10 calls. The four ways to write a price are `price` (per unit), `fee` (once per order),
 `graduated` (each unit priced by its band) and `volume` (the band reached prices every unit).
 
 Check it, then build it:
@@ -72,7 +72,9 @@ site/PRICEBOOK.md                      a readable summary that pins the signed f
 Upload the contents of `site/` to `https://acme.example`, so that
 `https://acme.example/.well-known/pricebook.json` answers. To change a price, edit
 `pricebook.toml` and run `pricebook build` again. Each build gets the next serial number, so
-buyers can tell new prices from old ones and refuse a stale copy.
+buyers can tell new prices from old ones and refuse a stale copy. `build` finds the last serial
+in `site/`; in a fresh checkout, name the published price list with
+`--previous https://acme.example`, or it starts again at serial 1.
 
 ## 2. Buy: get a quote
 
@@ -123,13 +125,13 @@ A few options:
 If something is wrong, the message says what to do:
 
 ```shell
-$ pricebook quote https://acme.example api.cal=1
+$ pricebook quote https://acme.example api.cal=1 --from-dir site
 error: the pricebook has no item `api.cal`
   hint: did you mean `api.call`?
 ```
 
-Every refusal has a reason code. `pricebook explain <code>` says what it means and how to fix
-it, and [`docs/REASONS.md`](docs/REASONS.md) lists them all.
+That is a mistake in the order, exit status 2. A price list that is refused has a reason code
+instead: `pricebook explain <code>` says what it means and how to fix it, and [`docs/REASONS.md`](docs/REASONS.md) lists them all.
 
 ## 3. Prove it: keep a receipt and check it
 
@@ -184,8 +186,9 @@ console.log(quote.receiptDigest);
 ```
 
 Both refuse to price an order unless the pricebook verified against the seller's own key set.
-A refusal to price, such as an expired pricebook, is not an exception: `quote.ok` is false and
-`quote.reason` says why.
+A price list that is refused, or cannot be fetched, raises `PricebookError` or `FetchError`, and
+an unknown item raises `ToolError`. A price list that verifies but cannot price the order, such
+as an expired one, is not an exception: `quote.ok` is false and `quote.reason` says why.
 
 Without the network, the libraries work on bytes you already hold: `verify_file`, `evaluate`
 and `build_request` in Python; `verifyFile`, `evaluate` and `buildRequest` in JavaScript.

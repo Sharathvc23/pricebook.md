@@ -1,4 +1,4 @@
-// pricebook.md reference implementation for Node.js (spec pricebook.md/0.1).
+// pricebook.md implementation for Node.js (spec pricebook.md/0.1).
 
 export { PricebookError, MAX_BYTES, MAX_DEPTH, MAX_RECEIPT_BYTES, canonicalize, digest, strictParse } from './canonical.mjs';
 export { AMOUNT_LIMIT, evaluate, roundHalfUp } from './evaluate.mjs';

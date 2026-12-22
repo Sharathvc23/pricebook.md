@@ -29,11 +29,14 @@ are the only functions that touch the network, and they never follow a redirect.
 
 | Python | JavaScript | Returns |
 |---|---|---|
-| `fetch_pricebook(origin, known=None)` | `fetchPricebook(origin, { known })` | the verified price list, its digest and key id, and `known` to pass next time |
+| `fetch_pricebook(origin, *, known=None)` | `fetchPricebook(origin, { known })` | the verified price list, its digest and key id, and `known` to pass next time |
 | `fetch_quote(origin, lines, mode=, claims=, prior=, known=)` | `fetchQuote(origin, lines, { mode, claims, prior, known })` | `ok`, the `request`, the `receipt`, its digest, and what was fetched |
 
 A price list that is refused or cannot be fetched raises `PricebookError` or `FetchError`. An
-order the price list cannot price is not an error: `ok` is false and the receipt says why.
+order that names an item or discount the price list does not have, or a quantity that is not a
+whole number, raises `ToolError` before anything is priced. An order the price list refuses to
+price, for example because it has expired, is not an error: `ok` is false and the receipt says
+why.
 
 ## Work on bytes you hold
 
@@ -146,7 +149,9 @@ Python names are shown; JavaScript uses the same names in camelCase (`verifyFile
 | `check_prior_usage(...)` | The seller's check of a graduated line's prior usage (Python only) | [9.6](../SPEC.md#96-prior-usage) |
 | `sign_pricebook(body, seed)` | Sign a price list body (Python only) | [5.2](../SPEC.md#52-what-is-signed) |
 
-Every refusal is a `PricebookError` whose `reason` is one of the [reason codes](REASONS.md).
+A function that refuses raises `PricebookError` (in Go, returns a `*Refusal`) whose `reason`
+is one of the [reason codes](REASONS.md). Two return their refusal instead: `verify_file`
+returns `{"result": "failed", "reason": ...}`, and `evaluate` returns a rejected receipt.
 
 ## Next
 

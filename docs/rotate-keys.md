@@ -29,7 +29,8 @@ built Shop pricebook, serial 2
 
 `build` signed serial 2 with the new key and added the new public key to
 `site/.well-known/pricebook-keys.json`, next to the old one. It never removes a key; that is
-your decision. (`new-key.json` is the new key on its own; `build` does not need it.)
+your decision. It reads keys only from that file, so in a fresh checkout copy the published key
+set there before building, or the old key is dropped. (`new-key.json` is the new key on its own; `build` does not need it.)
 
 Upload the key set before or together with the new price list, never after: a buyer that sees
 the new price list with the old key set is refused with `no_trusted_signature`.
@@ -53,7 +54,8 @@ Quotes from price lists that only the leaked key signed then fail to verify. Tha
 intended effect: you cannot tell those quotes from forgeries any more.
 
 A party that has to check an old receipt after a rotation keeps the key set it checked with.
-`pricebook quote --save` does that.
+`pricebook quote --save` keeps it in the folder; the seller's origin is not saved, so give it to
+`pricebook check --origin` again.
 
 ## Next
 

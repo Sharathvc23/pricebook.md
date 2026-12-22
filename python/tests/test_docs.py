@@ -231,3 +231,27 @@ def test_relative_links_resolve(path):
 def test_the_command_line_reference_is_current():
     done = subprocess.run([sys.executable, str(ROOT / "tools" / "cli_reference.py"), "--check"], capture_output=True, text=True)
     assert done.returncode == 0, done.stdout + done.stderr
+
+
+def test_the_format_examples_are_one_quote_of_the_sample_seller():
+    """formats.md shows the five files of one quote by hand; they must still agree with each other."""
+    import json
+
+    from pricebook.evaluate import evaluate
+
+    page = (DOCS / "formats.md").read_text(encoding="utf-8")
+    section = lambda name: page.split(f"## {name}", 1)[1].split("```json", 1)[1].split("```", 1)[0]  # noqa: E731
+    site = ROOT / "examples" / "sample-seller" / "site"
+    body = json.loads((site / ".well-known" / "pricebook.json").read_bytes())["pricebook"]
+    request = json.loads(section("request.json"))
+    receipt = evaluate(body, request)
+    pin = (site / "PRICEBOOK.md").read_text(encoding="utf-8").split("\n---\n", 1)[0]
+    assert pin in page, "the pin shown is not the sample seller's"
+    assert receipt["pricebook_digest"] in section("request.json")
+    shown = section("receipt.json")
+    for name in ("pricebook_digest", "request_digest"):
+        assert f'"{name}": "{receipt[name][:15]}...",' in shown, name
+    for name in ("total", "evaluated_at", "expires_at", "seller_origin"):
+        assert f'"{name}": "{receipt[name]}"' in shown, name
+    keys = json.loads((site / ".well-known" / "pricebook-keys.json").read_bytes())
+    assert keys["keys"][0]["x"] in page

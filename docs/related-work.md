@@ -32,7 +32,7 @@ amount. That binding is not defined in this version.
 
 | Project | What it does | How pricebook.md differs |
 | --- | --- | --- |
-| [The Value Project: pricing-models](https://github.com/the-value-project/pricing-models) | Deterministic price calculation with conformance vectors, and pricing pages that embed the model as JSON in Markdown front matter. | pricebook.md signs the list and binds it to the seller's website, uses integers only, and defines a receipt. Its Markdown carries only a fingerprint. Both publish conformance vectors. |
+| [The Value Project: pricing-models](https://github.com/the-value-project/pricing-models) | Deterministic price calculation with conformance vectors, and pricing pages that embed the model as JSON in Markdown front matter. | pricebook.md signs the list and binds it to the seller's website, uses integers only, and defines a receipt. Its Markdown only summarizes and pins the signed list; no price is read from it. Both publish conformance vectors. |
 | [AGTP-Commerce](https://datatracker.ietf.org/doc/html/draft-hood-agtp-commerce-01) (IETF individual draft) | A signed pricing manifest within a larger agent transfer protocol. | pricebook.md is independent of transport and covers only the price list, its evaluation and the receipt, with conformance vectors for the evaluation. |
 | [Lago agent storefront and `BILLING.md`](https://getlago.com/docs/guide/ai-agents/agent-storefront.md) | Plans described to agents in a Markdown file at a known path. | Prose for a model to read. pricebook.md prices only from the signed JSON. |
 | [pricing.md](https://pricing.md/) | Pricing published as a Markdown file for language models. | No schema, evaluation rules or signature. |

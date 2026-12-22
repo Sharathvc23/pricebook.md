@@ -1,7 +1,8 @@
 # Change prices safely
 
 Every build of a price list gets a serial number one higher than the last, and names the one it
-replaces by fingerprint. Buyers that remember what they accepted can then refuse an older price
+replaces by fingerprint. `build` finds the last one in `site/`, or wherever `--previous` points;
+with neither, it starts again at serial 1. Buyers that remember what they accepted can then refuse an older price
 list, whether it comes from a stale cache or from someone replaying it.
 
 ## 1. Edit and build again
@@ -74,7 +75,11 @@ quote_ttl = "15m"          # how long a quote made from them stays good
 Choose `valid_for` to match how quickly you might need a price change to take effect, and
 rebuild before it runs out: an expired price list prices nothing (`expired`). A short window
 with a scheduled rebuild, for example a daily CI job that runs `pricebook build` and deploys,
-gives you both.
+gives you both. `build` reads the last serial and the key set from `site/`, so keep `site/` in the
+repository the job checks out. Otherwise, before building, copy the published
+`/.well-known/pricebook-keys.json` into `site/.well-known/` and build with
+`--previous https://shop.example`; a build from an empty folder starts again at serial 1 with
+only the current key.
 
 ## Next
 

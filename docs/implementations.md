@@ -1,8 +1,8 @@
 # Implementations and conformance
 
 pricebook.md is defined by its [specification](../SPEC.md) and by 329 conformance vectors: an
-input, and the exact output or refusal it must produce. Any implementation that passes them
-computes the same receipts as every other, byte for byte.
+input, and the exact output or refusal it must produce. An implementation that passes them
+agrees with every other on every case they cover; the fuzzer below checks the rest.
 
 ## The three implementations
 
@@ -13,12 +13,12 @@ computes the same receipts as every other, byte for byte.
 | [`go/`](../go/) | Go 1.24+ | 329 / 329 | An independent implementation, written from the specification |
 
 CI runs every vector against all three on every change, and also feeds them random price lists,
-requests and damaged files and fails on any difference between them.
+requests and damaged files and fails on any difference in a receipt or a verdict. (A damaged
+file with several faults may be refused for a different one of them.)
 
-The Go implementation is the check on the text. Its author was given only the specification
-and the vector inputs, so where the text left a choice open, it showed. Each of those places is
-now settled in the text and pinned by a vector. [`go/README.md`](../go/README.md) tells the
-story.
+The Go implementation, written independently from the specification and the conformance
+vectors, is the check on the text: where it could be read two ways, the implementations would
+disagree, and the vectors or the fuzzer would show it.
 
 ## Run the vectors against your own
 
@@ -32,7 +32,7 @@ python3 conformance/run.py -- ./your-adapter
 This is the JavaScript implementation's run, through its adapter:
 
 ```text
-pricebook.md conformance for pricebook-md (JavaScript reference) (pricebook.md/0.1)
+pricebook.md conformance for pricebook-md (JavaScript) (pricebook.md/0.1)
 
   parse.json         35/35   section 3
   schema.json        78/78   section 4
@@ -56,8 +56,8 @@ lines. [`vectors/README.md`](../vectors/README.md) describes the vector files th
 
 ## Roles
 
-An implementation need not do everything. Section [11](../SPEC.md#11-conformance) defines two
-roles, and the runner reports which you meet:
+An implementation need not do everything. Section [11](../SPEC.md#11-conformance) defines four
+roles. The vectors test two of them, and the runner reports which of those you meet:
 
 - An **evaluator** prices requests and produces receipts.
 - A **verifier** checks signed price lists, pins and serials.

@@ -23,10 +23,25 @@ def published(tmp_path):
     return tmp_path
 
 
-def test_keygen_refuses_to_overwrite_a_private_key(published):
-    with pytest.raises(FileExistsError):
-        main(["keygen", "--private", str(published / "key.json"), "--public", str(published / "other.json")])
+def test_keygen_refuses_to_overwrite_a_private_key(published, capsys):
+    before = (published / "key.json").read_bytes()
+    assert main(["keygen", "--private", str(published / "key.json"), "--public", str(published / "other.json")]) == 2
+    assert "error:" in capsys.readouterr().err
+    assert (published / "key.json").read_bytes() == before
     assert (published / "key.json").stat().st_mode & 0o077 == 0
+
+
+def test_keygen_writes_nothing_when_the_public_path_has_no_folder(tmp_path, capsys):
+    assert main(["keygen", "--private", str(tmp_path / "key.json"), "--public", str(tmp_path / "missing" / "keys.json")]) == 2
+    assert "no folder for --public" in capsys.readouterr().err
+    assert not (tmp_path / "key.json").exists()
+
+
+def test_render_refuses_a_url_that_cannot_be_pinned(published, capsys):
+    for url in ("http://acme.example/.well-known/pricebook.json", 'https://acme.example/"x'):
+        assert main(["render", str(published / "pricebook.json"), "--url", url]) == 2
+        captured = capsys.readouterr()
+        assert captured.out == "" and "cannot go in a PRICEBOOK.md pin" in captured.err
 
 
 def test_sign_verify_quote(published, capsys):

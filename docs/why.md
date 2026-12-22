@@ -18,8 +18,8 @@ price list that is signed, exact, and evaluated the same way everywhere.
 ## Three properties
 
 **Signed.** The price list is signed with the seller's key, and the key set is served by the
-seller's own website. An agent can tell the seller's prices from anyone else's, and an old
-price list from the current one.
+seller's own website. An agent can tell the seller's prices from anyone else's, and, if it
+remembers the last serial it accepted, an old price list from a newer one.
 
 **Exact.** Every amount is a whole number of the currency's smallest unit, written as a string
 of digits. There is no floating point anywhere, and rounding happens at two named points, half

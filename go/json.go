@@ -2,8 +2,8 @@
 // form, pricebook bodies, signed files and key sets, the PRICEBOOK.md pin,
 // succession, and the evaluation of quote requests into receipts.
 //
-// It was written from the text of SPEC.md alone, without reading any other
-// implementation, and uses only the Go standard library.
+// It was written independently, from SPEC.md and the conformance vectors, and
+// uses only the Go standard library.
 //
 // This file holds the strict JSON profile, the canonical form and digests
 // (SPEC section 3).

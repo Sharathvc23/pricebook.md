@@ -36,6 +36,7 @@ pricebook quote https://www.pricebook.md tokens=1500000 --prior tokens=800000 --
   tokens  1,500,000 token, after 800,000 already used, graduated
       band 1: 200,000 at 0.0005 USD/token   100.00
       band 2: 1,300,000 at 0.00035 USD/token   455.00
+      line, rounded to the smallest unit   555.00
   Total   555.00 USD
 ```
 
@@ -104,6 +105,7 @@ pricebook quote https://shop.example storage.gb=500 --from-dir storage/site --ex
 ```output
   storage.gb  500 gb_month, volume
       band 2: 500 at 0.08 USD/gb_month    40.00
+      line, rounded to the smallest unit    40.00
   Total                                   40.00 USD
 ```
 

@@ -54,7 +54,7 @@ seller                                             buyer / relying party
 | Path | What |
 |---|---|
 | [`QUICKSTART.md`](QUICKSTART.md) | Publish, buy and check a receipt in ten minutes |
-| [`docs/`](docs/) | The documentation: guides, reference and concepts. Every command in it runs in CI |
+| [`docs/`](docs/) | The documentation: guides, reference and concepts. Every example in it runs in CI, apart from install and deploy commands |
 | [`SPEC.md`](SPEC.md) | The specification |
 | [`vectors/`](vectors/) | 329 conformance vectors; 218 of them are things that must be refused |
 | [`conformance/`](conformance/) | Runs the vectors against your own implementation, in any language, through a small adapter |
@@ -64,18 +64,18 @@ seller                                             buyer / relying party
 | [`examples/acme/`](examples/acme/) | A complete worked example with a real signature |
 | [`examples/sample-seller/`](examples/sample-seller/) | The live sample seller at `https://www.pricebook.md` |
 | [`docs/REASONS.md`](docs/REASONS.md) | Every reason code, what it means and what to do |
+| [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version |
 | [`schemas/`](schemas/) | JSON Schemas (informative) |
 | [`tools/`](tools/) | The vector builder, the cross-implementation fuzzer and the command line reference generator |
 
 All three implementations pass every vector and produce byte-identical receipts. CI also
-feeds them random pricebooks, requests and damaged files and fails on any difference.
+feeds them random pricebooks, requests and damaged files and fails on any difference in a
+receipt or a verdict. (A damaged file with several faults may be refused for a different one
+of them.)
 
-The Go implementation is the check on the specification itself. It was written by an
-implementer who was given only `SPEC.md` and the vector inputs, and it passed every vector
-on its first run. Its author then reported each place where the text had left a choice
-open, and each of those is now settled in the text and pinned by a vector. Run against the
-other two on random inputs, it also exposed a bug that the Python and JavaScript
-implementations shared, because one author had made the same mistake twice.
+The Go implementation, written independently from `SPEC.md` and the conformance vectors, is the
+check on the specification itself: where the text could be read two ways, the implementations
+would disagree, and the vectors or the fuzzer would show it.
 
 ## Try it
 
@@ -125,7 +125,7 @@ and prices the order:
 ```python
 from pricebook.fetch import fetch_quote
 
-quote = fetch_quote("https://acme.example", {"attest.call": 2500})
+quote = fetch_quote("https://www.pricebook.md", {"api.call": 2500})
 if not quote.ok:
     raise SystemExit(quote.reason)
 print(quote.total_text, quote.receipt_digest)
@@ -134,7 +134,7 @@ print(quote.total_text, quote.receipt_digest)
 ```js
 import { fetchQuote } from 'pricebook-md';
 
-const quote = await fetchQuote('https://acme.example', { 'attest.call': 2500 });
+const quote = await fetchQuote('https://www.pricebook.md', { 'api.call': 2500 });
 if (!quote.ok) throw new Error(quote.reason);
 console.log(quote.total, quote.receiptDigest);
 ```
@@ -204,7 +204,8 @@ python3 conformance/run.py -- ./your-adapter
 The adapter reads one JSON request per line and writes one reply per line;
 [`conformance/README.md`](conformance/README.md) defines the seven requests, and three
 working adapters (Python, Node.js, Go) are there to copy. The runner reports each suite,
-each failure with what was expected, and which roles of section 11 you meet.
+each failure with what was expected, and which of the two roles of section 11 that the vectors
+test you meet.
 `vectors/README.md` describes the files themselves. If your implementation and a vector
 disagree and you think the vector is wrong, open an issue: that is the most useful report
 this project can get.

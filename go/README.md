@@ -23,4 +23,5 @@ go run ./cmd/vectors            # runs ../vectors, exits 1 on any failure
 
 Go's `crypto/ed25519` checks the signature equation and the range of `S`. The rules of
 sections 5.2 and 5.3 that it does not enforce (small-order `R`, and public keys that are
-non-canonical, off the curve or of small order) are added in `edwards.go` and `verify.go`.
+non-canonical or of small order) are added in `edwards.go` and `verify.go`, which also refuse a
+key that is off the curve when the key set is read, rather than when a signature is checked.
