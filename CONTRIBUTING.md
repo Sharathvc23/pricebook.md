@@ -47,8 +47,8 @@ is stored.
 
 1. Set the version in `python/pyproject.toml` and `python/pricebook/__init__.py` (a test
    checks that they agree) and add it to [`CHANGELOG.md`](CHANGELOG.md).
-2. Run the workflow by hand from the Actions tab to upload to TestPyPI, and try
-   `pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ pricebook-md`.
+2. Optionally, run the workflow by hand from the Actions tab: it builds and tests the wheel
+   and uploads nothing.
 3. Publish a GitHub release tagged `python-v` and the version, for example `python-v0.1.0`.
    The workflow uploads that version to PyPI, and refuses a tag that does not match.
 

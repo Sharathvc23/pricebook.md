@@ -3,9 +3,9 @@ name: release
 # Builds the Python package, tests the built wheel, and uploads it with PyPI trusted
 # publishing, so no token is stored anywhere.
 #
-# Run this workflow by hand (Actions > release > Run workflow) to upload to TestPyPI.
 # Publish a GitHub release whose tag is python-v<version>, for example python-v0.1.0,
 # to upload that version to PyPI. The tag must match the version in python/pyproject.toml.
+# Run it by hand (Actions > release > Run workflow) to build and test without uploading.
 
 on:
   workflow_dispatch:
@@ -74,24 +74,6 @@ jobs:
           pricebook build
           pricebook quote https://ci.example api.call=1000 --from-dir site --save order --explain
           pricebook check order --origin https://ci.example
-
-  testpypi:
-    if: github.event_name == 'workflow_dispatch'
-    needs: test
-    runs-on: ubuntu-latest
-    environment:
-      name: testpypi
-      url: https://test.pypi.org/p/pricebook-md
-    permissions:
-      id-token: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          repository-url: https://test.pypi.org/legacy/
 
   pypi:
     if: github.event_name == 'release'
