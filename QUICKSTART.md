@@ -115,7 +115,8 @@ A few options:
 * `--cap` asks for a not-to-exceed quote instead of a final one.
 * `--claim partner=sha256:...` claims a discount you have proved. Claim it only if you have
   checked the evidence; the evaluator takes claims as proved.
-* `--prior tokens=250000` gives your prior usage this billing period, for graduated prices:
+* `--prior tokens=250000` gives your prior usage this billing period, for graduated prices of
+  a price list that counts usage (the `usage` profile; the sample seller's does):
   the billable units in `final` receipts the seller has already accepted. Leaving it out
   says none. Either way the quote holds only if the seller's own count gives the same price,
   so ask the seller for its count first.

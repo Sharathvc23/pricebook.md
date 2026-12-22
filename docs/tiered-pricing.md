@@ -1,11 +1,11 @@
 # Prices by band and prior usage
 
 Two pricing models use bands: ranges of quantity with a rate each. They differ in which rate a
-unit gets, and one of them depends on how much the buyer has already used.
+unit gets, and one of them can depend on how much the buyer has already used.
 
 | Model | Each unit is priced at | Depends on usage so far |
 |---|---|---|
-| `graduated` | the rate of the band that unit falls in | yes |
+| `graduated` | the rate of the band that unit falls in | only with `usage = true` |
 | `volume` | the rate of the band the whole quantity reaches | no |
 
 ## Graduated: each unit by its band
@@ -24,9 +24,15 @@ graduated = [
 ]
 ```
 
-The first million tokens of a billing period cost 0.50 per thousand, the next nine million
-0.35, and the rest 0.20. So the price of an order depends on how many tokens the buyer has
-used this period already: its **prior usage**.
+The sample seller also sets `usage = true`, which puts the `usage` profile in its price list.
+With it, the first million tokens of a billing period cost 0.50 per thousand, the next nine
+million 0.35, and the rest 0.20. So the price of an order depends on how many tokens the buyer
+has used this period already: its **prior usage**.
+
+Leave `usage` out and the bands count from zero in every order: the first million tokens of
+each order cost 0.50 per thousand. That is simpler, since neither side has to agree on a count,
+and a request that states prior usage is refused with `prior_quantity_not_applicable`. Choose
+it unless you bill by the period.
 
 ```sh
 pricebook quote https://www.pricebook.md tokens=1500000 --prior tokens=800000 --explain
@@ -71,7 +77,7 @@ $ pricebook check usage --origin https://www.pricebook.md --prior tokens=900000
 A seller accepts one receipt at a time, each against the count that includes every receipt
 accepted before it. A buyer that quotes a second order before the first is accepted may find
 that one of them fails, so wait for each acceptance. The rules are in section 9.6 of the
-[specification](../SPEC.md#96-prior-usage).
+[specification](../SPEC.md#96-prior-usage-usage-profile).
 
 ## Volume: every unit at the rate reached
 

@@ -72,6 +72,7 @@ JWKS_1 = {"keys": [KEY_1["jwk"]]}
 BASE: dict[str, Any] = {
     "spec": SPEC,
     "seller": {"origin": "https://api.example.com", "name": "Example Vendor"},
+    "profiles": ["usage"],
     "serial": 3,
     "previous": "sha256:" + "ab" * 32,
     "valid_from": "2026-10-01T00:00:00Z",
@@ -143,6 +144,7 @@ YEAR_END = {
 EXTRAS: dict[str, Any] = {
     "spec": SPEC,
     "seller": {"origin": "https://extras.example.com"},
+    "profiles": ["usage"],
     "serial": 1,
     "valid_from": "2026-10-01T00:00:00Z",
     "valid_until": "2026-10-08T00:00:00Z",
@@ -162,6 +164,30 @@ EXTRAS: dict[str, Any] = {
     ],
 }
 
+# A second book of the same origin, priced per order: no usage profile, so graduated bands
+# count from zero in every request and prior_quantity is refused (SPEC.md 4.8, 4.9).
+PER_ORDER: dict[str, Any] = {
+    "spec": SPEC,
+    "seller": {"origin": "https://api.example.com", "name": "Example Vendor"},
+    "book": "per-order",
+    "serial": 1,
+    "valid_from": "2026-10-01T00:00:00Z",
+    "valid_until": "2026-10-08T00:00:00Z",
+    "quote_ttl_seconds": 900,
+    "asset": {"code": "USD", "scale": 2},
+    "items": [
+        {
+            "id": "attest.call",
+            "model": "graduated",
+            "unit": "call",
+            "per": "1000",
+            "bands": [{"up_to": "1000", "amount": "500"}, {"up_to": None, "amount": "350"}],
+        },
+        {"id": "scan.page", "model": "per_unit", "unit": "page", "per": "1", "amount": "3", "minimum_charge": "50"},
+    ],
+    "entitlements": [{"id": "half", "discount_bps": 5000, "items": ["attest.call", "scan.page"]}],
+}
+
 # Two bodies that are not valid, for the cases where evaluation must fail without a receipt.
 MALFORMED = {**copy.deepcopy(BASE), "surcharge": "5"}
 FUTURE = {**copy.deepcopy(BASE), "spec": "pricebook.md/1.0"}
@@ -171,7 +197,7 @@ LAST_WINDOW = {**copy.deepcopy(LEAP), "valid_from": "9998-12-01T00:00:00Z", "val
 
 PRICEBOOKS = {
     "base": BASE, "limits": LIMITS, "leap": LEAP, "year_end": YEAR_END, "last_window": LAST_WINDOW,
-    "extras": EXTRAS, "malformed": MALFORMED, "future": FUTURE,
+    "extras": EXTRAS, "per_order": PER_ORDER, "malformed": MALFORMED, "future": FUTURE,
 }
 
 
@@ -474,8 +500,27 @@ def build_evaluate() -> None:
       "extras", [line("vol.floor", "0")], [("100", "0", "100")], "100", check=lambda r: r["lines"][0]["bands"] == [])
     Q("discount-on-fixed-item", "A 25% entitlement on a fixed fee of 1,000.",
       "extras", [line("setup.fee", "1")], [("1000", "250", "750")], "750", entitlements=claim("launch"))
-    Q("discount-after-minimum-charge", "The discount applies to the gross amount after the minimum charge: 250 is raised to 300, then 25% off = 75.",
-      "extras", [line("grad.min", "5", "20")], [("300", "75", "225")], "225", entitlements=claim("launch"))
+    Q("discount-stops-at-minimum-charge", "250 is raised to the minimum charge of 300; 25% off would net 225, below the minimum, "
+      "so the net is held at 300 and the discount becomes 0. A line never nets below its minimum charge.",
+      "extras", [line("grad.min", "5", "20")], [("300", "0", "300")], "300", entitlements=claim("launch"))
+    Q("discount-partly-held-by-minimum-charge", "1,000 units: 10 x 100 + 990 x 50 = 50,500, capped at 2,000; 25% off would net 1,500, "
+      "above the minimum of 300, so the discount stands.",
+      "extras", [line("grad.min", "1000")], [("2000", "500", "1500")], "1500", entitlements=claim("launch"))
+    # ---- books and profiles (SPEC.md 4.8, 4.9) ----
+    Q("per-order-graduated", "Without the usage profile, bands count from zero in each request: 1,500 calls = 1,000 at 500 + 500 at 350 "
+      "= 675,000 / 1,000 = 675. The receipt line has no prior_quantity.",
+      "per_order", [line("attest.call", "1500")], [("675", "0", "675")], "675", check=lambda r: "prior_quantity" not in r["lines"][0])
+    R("per-order-prior-quantity-refused", "prior_quantity on a graduated line of a pricebook without the usage profile is refused, even as 0.",
+      "per_order", [line("attest.call", "1500", "0")], "prior_quantity_not_applicable")
+    Q("per-order-discount-held-at-minimum-charge", "10 pages at 3 = 30, raised to the minimum charge of 50; 50% off would net 25, "
+      "so the net is held at 50 and the discount is 0. Two half-size orders cannot each net below the minimum.",
+      "per_order", [line("scan.page", "10")], [("50", "0", "50")], "50", entitlements=claim("half"))
+    Q("per-order-discount-down-to-minimum-charge", "40 pages at 3 = 120; 50% off would net 60, above the minimum charge of 50: "
+      "the discount of 60 stands.",
+      "per_order", [line("scan.page", "40")], [("120", "60", "60")], "60", entitlements=claim("half"))
+    Q("per-order-discount-clipped-at-minimum-charge", "20 pages at 3 = 60; 50% off would net 30, so the net is raised to 50 and the "
+      "discount is 60 - 50 = 10.",
+      "per_order", [line("scan.page", "20")], [("60", "10", "50")], "50", entitlements=claim("half"))
     Q("discount-of-everything", "10,000 basis points is the whole price. Net 0, and the quote succeeds.",
       "extras", [line("setup.fee", "1")], [("1000", "1000", "0")], "0", entitlements=claim("comp", "launch"), check=lambda r: r["lines"][0]["entitlement"] == "comp")
 
@@ -511,6 +556,20 @@ def build_schema() -> None:
     S("valid-first-serial", "Serial 1 has no previous digest.", lambda b: (b.update(serial=1), b.pop("previous")), None)
     S("valid-extensions", "The extensions object is signed and otherwise ignored.", lambda b: b.update(extensions={"com.example": {"note": "anything", "n": 1}}), None)
     S("valid-no-entitlements", "Entitlements are optional.", lambda b: b.pop("entitlements"), None)
+    S("valid-no-profiles", "profiles is optional. Without it the pricebook prices each request on its own.", lambda b: b.pop("profiles"), None)
+    S("valid-book", "A named book.", lambda b: b.update(book="usdc"), None)
+    S("valid-book-longest", "A book name of 32 characters.", lambda b: b.update(book="a" + "-0" * 15 + "z"), None)
+    S("book-named-default", "The default book is written by leaving book out, so one book has one spelling.", lambda b: b.update(book="default"), bad)
+    S("book-too-long", "A book name of 33 characters.", lambda b: b.update(book="a" * 33), bad)
+    S("book-upper-case", "Book names are lower case.", lambda b: b.update(book="USDC"), bad)
+    S("book-leading-hyphen", "A book name starts with a letter or digit.", lambda b: b.update(book="-usdc"), bad)
+    S("book-empty", "An empty book name.", lambda b: b.update(book=""), bad)
+    S("book-with-slash", "A book name is one path segment.", lambda b: b.update(book="a/b"), bad)
+    S("book-not-a-string", "book is a string.", lambda b: b.update(book=1), bad)
+    S("profiles-empty", "An empty profiles list is refused; leave it out instead.", lambda b: b.update(profiles=[]), bad)
+    S("profiles-unknown", "A profile this version does not define is refused: a pricebook is never half understood.", lambda b: b.update(profiles=["usage", "metered"]), bad)
+    S("profiles-repeated", "A profile named twice.", lambda b: b.update(profiles=["usage", "usage"]), bad)
+    S("profiles-not-a-list", "profiles is an array.", lambda b: b.update(profiles="usage"), bad)
     S("unsupported-spec", "A pricebook for another spec version is refused as unsupported, whatever else it contains.", lambda b: (b.update(spec="pricebook.md/1.0"), b.update(new_thing=True)), "unsupported_spec")
     S("missing-amount", "A missing price is an error. It is never read as zero and never filled from another field.", lambda b: item(b, "priority.tx").pop("amount"), bad)
     S("amount-is-a-number", "Money is a digit string. A JSON number is refused, integer or not.", lambda b: item(b, "priority.tx").update(amount=25), bad)
@@ -676,9 +735,9 @@ def sig_entry(key: dict[str, Any], message: bytes, **over: Any) -> dict[str, Any
     return out
 
 
-def verify_case(case_id: str, description: str, data: bytes, expect: str, jwks: Any = None, pin: str | None = None, origin: str | None = None, key_id_is: str | None = None) -> None:
+def verify_case(case_id: str, description: str, data: bytes, expect: str, jwks: Any = None, pin: str | None = None, origin: str | None = None, key_id_is: str | None = None, book: str | None = None) -> None:
     jwks = JWKS_1 if jwks is None else jwks
-    result = verify_file(data, jwks, pin, origin)
+    result = verify_file(data, jwks, pin, origin, book)
     assert key_id_is is None or result.get("key_id") == key_id_is, (case_id, result)
     body = result.pop("pricebook", None)
     if expect == "verified":
@@ -695,6 +754,8 @@ def verify_case(case_id: str, description: str, data: bytes, expect: str, jwks: 
         case["pin"] = pin
     if origin is not None:
         case["origin"] = origin
+    if book is not None:
+        case["book"] = book
     case["expect"] = result
     VERIFY.append(case)
 
@@ -759,6 +820,44 @@ def build_verify() -> None:
     V("key-set-bad-key", "An Ed25519 key whose x member is not 32 bytes.", good, "keys_invalid", jwks={"keys": [{"kty": "OKP", "crv": "Ed25519", "x": "AAAA"}]})
     V("key-set-other-key-types-ignored", "Keys of other types in the set are skipped.", good, "verified",
       jwks={"keys": [{"kty": "EC", "crv": "P-256", "x": "AA", "y": "AA"}, KEY_1["jwk"]]})
+    build_verify_books(good)
+
+
+def build_verify_books(good: bytes) -> None:
+    """Books (SPEC.md 4.8) and min_serial (SPEC.md 5.3). BASE is the default book, serial 3."""
+    V = verify_case
+    keys = [KEY_1["jwk"]]
+    named = sign_pricebook(copy.deepcopy(PER_ORDER), KEY_1["seed"])
+    V("book-default-asked", "The default book, fetched from the default path.", good, "verified", book="default", origin="https://api.example.com")
+    V("book-named-asked", "A named book, fetched from its own path.", named, "verified", book="per-order", origin="https://api.example.com")
+    V("book-mismatch-named-for-default", "A named book served at the default path. Both are signed by the seller; the consumer asked for the other one.",
+      named, "book_mismatch", book="default")
+    V("book-mismatch-default-for-named", "The default book served at a named book's path.", good, "book_mismatch", book="per-order")
+    V("book-mismatch-other-name", "One named book served at another's path.", named, "book_mismatch", book="usdc")
+    V("book-not-checked", "Without a book to compare, a named book verifies; a consumer that fetched it from a path gives the book.", named, "verified")
+    V("min-serial-below", "The key set raises the default book's min_serial to 4. Serial 3 is withdrawn, though its signature is valid.",
+      good, "serial_revoked", jwks={"keys": keys, "min_serial": {"default": 4}})
+    V("min-serial-equal", "min_serial 3 and serial 3: still in force.", good, "verified", jwks={"keys": keys, "min_serial": {"default": 3}})
+    V("min-serial-other-book", "A min_serial for another book does not touch this one.", good, "verified", jwks={"keys": keys, "min_serial": {"per-order": 9}})
+    V("min-serial-named-book", "A named book at serial 1 under min_serial 2 for that book.", named, "serial_revoked",
+      jwks={"keys": keys, "min_serial": {"per-order": 2}}, book="per-order")
+    V("min-serial-after-signature", "A wrong signature on a withdrawn serial reports the signature: min_serial is checked last.",
+      envelope(BASE, [sig_entry(KEY_1, b"something else")]), "signature_invalid", jwks={"keys": keys, "min_serial": {"default": 4}})
+    V("min-serial-highest", "The largest min_serial allowed, 2^53 - 1.", good, "serial_revoked", jwks={"keys": keys, "min_serial": {"default": 9007199254740991}})
+    V("min-serial-zero", "A min_serial of 0 is malformed; serials start at 1.", good, "keys_invalid", jwks={"keys": keys, "min_serial": {"default": 0}})
+    V("min-serial-too-large", "A min_serial of 2^53 is outside the integers strict JSON allows, so the key set is refused while it is read. "
+      "Given as bytes, since not every JSON parser reads 2^53 exactly.",
+      good, "integer_out_of_range", jwks=json.dumps({"keys": keys, "min_serial": {"default": 2**53}}, separators=(",", ":")).encode())
+    V("min-serial-string", "A min_serial value is an integer, not a string.", good, "keys_invalid", jwks={"keys": keys, "min_serial": {"default": "4"}})
+    V("min-serial-bad-book", "A min_serial key that is not a book name.", good, "keys_invalid", jwks={"keys": keys, "min_serial": {"Default": 4}})
+    V("min-serial-not-an-object", "min_serial is an object.", good, "keys_invalid", jwks={"keys": keys, "min_serial": [4]})
+    V("min-serial-too-many", "At most 64 books in min_serial.", good, "keys_invalid",
+      jwks={"keys": keys, "min_serial": {f"b{n}": 1 for n in range(65)}})
+    V("min-serial-sixty-four", "64 books in min_serial is allowed.", good, "verified",
+      jwks={"keys": keys, "min_serial": {f"b{n}": 9 for n in range(64)}})
+    unsupported = {**copy.deepcopy(BASE), "spec": "pricebook.md/0.1"}
+    V("previous-draft", "A file for the previous draft, pricebook.md/0.1. Drafts are not mixed.",
+      envelope(unsupported, [sig_entry(KEY_1, b"pricebook.md/0.1/pricebook\n" + canonicalize(unsupported))]), "unsupported_spec")
 
 
 def jwk_for(raw: bytes) -> dict[str, str]:
@@ -1010,6 +1109,7 @@ def build_example() -> None:
     body = {
         "spec": SPEC,
         "seller": {"origin": "https://acme.example", "name": "Acme Agent Services"},
+        "profiles": ["usage"],
         "serial": 1,
         "valid_from": "2027-01-04T00:00:00Z",
         "valid_until": "2027-01-11T00:00:00Z",

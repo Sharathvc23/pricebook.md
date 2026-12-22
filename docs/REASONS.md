@@ -103,6 +103,12 @@ The pricebook names a different seller origin than the one its keys were fetched
 
 **What to do.** As a seller, set `seller` to the exact origin you serve from. As a buyer, treat this as a pricebook being passed off under someone else's keys.
 
+### `book_mismatch`
+
+The pricebook belongs to a different book of the seller than the one it was fetched as: a pricebook without `book` served at a book's path, or the other way round.
+
+**What to do.** As a seller, upload each book's file to its own path: the default book to `/.well-known/pricebook.json`, book `b` to `/.well-known/pricebook/b.json`. As a buyer, refuse; quoting from it would use another price list.
+
 ### `digest_mismatch`
 
 The pricebook is not the one that PRICEBOOK.md pins.
@@ -111,7 +117,7 @@ The pricebook is not the one that PRICEBOOK.md pins.
 
 ### `keys_invalid`
 
-The key set is not a usable JWK Set: it is not an object with a `keys` array of objects, or an Ed25519 key in it is not the canonical encoding of a valid point, or has small order. A key set that is not strict JSON gets a reading code instead.
+The key set is not a usable JWK Set: it is not an object with a `keys` array of objects, or an Ed25519 key in it is not the canonical encoding of a valid point, or has small order, or its `min_serial` is not an object of at most 64 book names, each mapped to an integer from 1 to 2^53 - 1. A key set that is not strict JSON gets a reading code instead.
 
 **What to do.** Publish the `pricebook-keys.json` that `pricebook build` wrote. One bad Ed25519 key makes the whole set unusable, on purpose.
 
@@ -126,6 +132,12 @@ No Ed25519 signature on the file names a key in the seller's key set.
 A signature names a trusted key but does not verify.
 
 **What to do.** The body changed after signing, or the signature is damaged. Rebuild and upload again. As a buyer, refuse.
+
+### `serial_revoked`
+
+The pricebook is validly signed, but its serial is below the `min_serial` the seller's key set gives for its book: the seller has withdrawn it.
+
+**What to do.** As a buyer, refuse and fetch the current pricebook. As a seller, publish a pricebook at or above `min_serial` before raising it, or the book has none in force.
 
 
 ## Replacement

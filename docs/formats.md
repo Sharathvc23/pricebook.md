@@ -24,9 +24,9 @@ fingerprint. The rest is free Markdown and has no effect on any price.
 
 ```text
 ---
-pricebook_spec: "pricebook.md/0.1"
+pricebook_spec: "pricebook.md/0.2"
 pricebook_url: "https://www.pricebook.md/.well-known/pricebook.json"
-pricebook_digest: "sha256:7f0eb03f20b7a6bfaa5c99a363417cfb16913c22834aeae3fec4bf46f291e26b"
+pricebook_digest: "sha256:eeb8eb2cf39425acd49ed1b6ef2cfb67df2a52f932d15e66128608870a88db29"
 ---
 
 # Sample Seller pricebook
@@ -44,9 +44,11 @@ form, one exact sequence of bytes, so the same body always has the same fingerpr
 ```json
 {
   "pricebook": {
-    "spec": "pricebook.md/0.1",
+    "spec": "pricebook.md/0.2",
     "seller": { "origin": "https://www.pricebook.md", "name": "Sample Seller" },
-    "serial": 1,
+    "profiles": [ "usage" ],
+    "serial": 2,
+    "previous": "sha256:7f0eb03f...",
     "valid_from": "2026-12-01T00:00:00Z",
     "valid_until": "2028-01-01T00:00:00Z",
     "quote_ttl_seconds": 900,
@@ -59,7 +61,7 @@ form, one exact sequence of bytes, so the same body always has the same fingerpr
     "entitlements": [ ... ]
   },
   "signatures": [
-    { "alg": "Ed25519", "key_id": "-I17djzxz7LQuRS37gb-9nv6GCNk5D5JB1Cwkt9kQ2o", "sig": "MnGW_tXI..." }
+    { "alg": "Ed25519", "key_id": "SpWK93RtSUgCNZFepI6cHOB9M8B4jlKWb-25Kquy8vc", "sig": "-9KJN8lW..." }
   ]
 }
 ```
@@ -76,12 +78,15 @@ The seller's public keys, as a JWK Set. A key's id is computed from the key, nev
 ```json
 {
   "keys": [
+    { "kty": "OKP", "crv": "Ed25519", "x": "r6QYDTSJZG1k_WhtWVQon4yE_cPD4nhB9_ulXI5jKNs" },
     { "kty": "OKP", "crv": "Ed25519", "x": "j4YXr15oZAQvjjePWd8NjcZQUUyxjgEIJ8kTdv9YtYE" }
   ]
 }
 ```
 
-It is trusted because the seller's own origin serves it over HTTPS. See section
+It is trusted because the seller's own origin serves it over HTTPS. The second key here is
+the one that signed the previous draft's price list, kept until quotes from it have expired.
+A key set can also carry `min_serial`, the lowest serial of each book still in force. See section
 [5.3](../SPEC.md#53-the-key-set).
 
 ## request.json
@@ -91,8 +96,8 @@ nonce that makes the request unique.
 
 ```json
 {
-  "spec": "pricebook.md/0.1",
-  "pricebook_digest": "sha256:7f0eb03f20b7a6bfaa5c99a363417cfb16913c22834aeae3fec4bf46f291e26b",
+  "spec": "pricebook.md/0.2",
+  "pricebook_digest": "sha256:eeb8eb2cf39425acd49ed1b6ef2cfb67df2a52f932d15e66128608870a88db29",
   "asset": "USD",
   "evaluated_at": "2026-12-21T22:33:44Z",
   "nonce": "1VXdnVRZbPd9I3DYTZlvlA",
@@ -101,7 +106,8 @@ nonce that makes the request unique.
 }
 ```
 
-A line can add `prior_quantity`, and the request can add `entitlements` claims. See section
+A line can add `prior_quantity` when the price list has the `usage` profile, and the request
+can add `entitlements` claims. See section
 [7](../SPEC.md#7-the-quote-request).
 
 ## receipt.json
@@ -111,13 +117,13 @@ from by digest, and every line, band and discount:
 
 ```json
 {
-  "spec": "pricebook.md/0.1",
+  "spec": "pricebook.md/0.2",
   "outcome": "quoted",
   "reason": "ok",
-  "pricebook_digest": "sha256:7f0eb03f...",
-  "request_digest": "sha256:21672766...",
+  "pricebook_digest": "sha256:eeb8eb2c...",
+  "request_digest": "sha256:8e075998...",
   "seller_origin": "https://www.pricebook.md",
-  "serial": 1,
+  "serial": 2,
   "asset": { "code": "USD", "scale": 2 },
   "mode": "final",
   "evaluated_at": "2026-12-21T22:33:44Z",

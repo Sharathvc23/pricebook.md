@@ -12,10 +12,12 @@ module is the one exception, and it is opt-in: nothing imports it unless you do.
 
 1. Read the key set from ``<origin>/.well-known/pricebook-keys.json``. Redirects are refused,
    so the keys can only come from the origin that was asked.
-2. Read the signed file from ``<origin>/.well-known/pricebook.json``.
-3. Read ``<origin>/PRICEBOOK.md`` if there is one and take the digest it pins. A missing file
-   is fine. A file that is present and malformed is a refusal, not a skip.
-4. Verify: canonical bytes, schema, origin, pinned digest, signature.
+2. Read the signed file from ``<origin>/.well-known/pricebook.json``, or for a book other than
+   the default from ``<origin>/.well-known/pricebook/<book>.json``.
+3. For the default book, read ``<origin>/PRICEBOOK.md`` if there is one and take the digest
+   it pins. A missing file is fine. A file that is present and malformed is a refusal, not a
+   skip.
+4. Verify: canonical bytes, schema, origin, book, pinned digest, signature, ``min_serial``.
 5. Compare with the last pricebook accepted from this origin, if the caller remembers one,
    and refuse a rollback.
 
@@ -40,13 +42,20 @@ from .evaluate import evaluate
 from .pin import parse_pin
 from .render import format_amount
 from .request import Lines, build_request
-from .schema import _Fail, _origin
+from .schema import DEFAULT_BOOK, _Fail, _origin, is_book_name
 from .succession import check_succession
 from .verify import verify_file
 
 PRICEBOOK_PATH = "/.well-known/pricebook.json"
 KEYS_PATH = "/.well-known/pricebook-keys.json"
 PIN_PATH = "/PRICEBOOK.md"
+
+
+def book_path(book: str = DEFAULT_BOOK) -> str:
+    """Where a book's signed file is served, under its origin (SPEC.md 4.8)."""
+    if not is_book_name(book):
+        raise ToolError(f"`{book}` is not a book name", "a book is lower-case letters, digits and hyphens, at most 32")
+    return PRICEBOOK_PATH if book == DEFAULT_BOOK else f"/.well-known/pricebook/{book}.json"
 
 Transport = Callable[[str], "tuple[int, bytes]"]
 """Takes a URL and returns the HTTP status and the body. Raises :class:`FetchError` on failure."""
@@ -61,6 +70,7 @@ class Fetched:
     """A pricebook that was fetched from its seller and passed every check."""
 
     origin: str
+    book: str
     pricebook: dict[str, Any]
     pricebook_digest: str
     key_id: str
@@ -157,7 +167,10 @@ def directory_transport(origin: str, directory: str | Path) -> Transport:
         if not url.startswith(origin + "/"):
             raise FetchError(f"{url} is not under {origin}")
         relative = url[len(origin) + 1 :]
-        if relative not in (PRICEBOOK_PATH[1:], KEYS_PATH[1:], PIN_PATH[1:]):
+        book = relative.removeprefix(".well-known/pricebook/").removesuffix(".json")
+        if relative not in (PRICEBOOK_PATH[1:], KEYS_PATH[1:], PIN_PATH[1:]) and not (
+            relative == f".well-known/pricebook/{book}.json" and is_book_name(book) and book != DEFAULT_BOOK
+        ):
             return 404, b""
         path = root / relative
         if not path.is_file():
@@ -200,13 +213,16 @@ def _get(transport: Transport, url: str, *, optional: bool = False) -> bytes | N
 def fetch_pricebook(
     origin: str,
     *,
+    book: str = DEFAULT_BOOK,
     known: Mapping[str, Any] | None = None,
     use_pin: bool = True,
     transport: Transport | None = None,
 ) -> Fetched:
-    """Fetch the pricebook that ``origin`` publishes, verify it, and return it.
+    """Fetch the pricebook that ``origin`` publishes as ``book``, verify it, and return it.
 
-    ``known`` is what an earlier call returned as ``Fetched.known`` for this origin. Pass it
+    ``book`` names one of the origin's books (SPEC.md 4.8); the default is ``default``, served
+    at ``/.well-known/pricebook.json``. ``known`` is what an earlier call returned as
+    ``Fetched.known`` for this origin and book. Pass it
     back to refuse a pricebook older than one already accepted. Without it every pricebook
     looks like the first.
 
@@ -215,22 +231,24 @@ def fetch_pricebook(
     :class:`~pricebook.errors.ToolError` when ``origin`` is not an origin.
     """
     check_origin(origin)
+    path = book_path(book)
     transport = transport or https_transport()
     keys = _get(transport, origin + KEYS_PATH)
-    file = _get(transport, origin + PRICEBOOK_PATH)
+    file = _get(transport, origin + path)
     assert keys is not None and file is not None
     pinned = page = None
-    if use_pin:
+    if use_pin and book == DEFAULT_BOOK:
         page = _get(transport, origin + PIN_PATH, optional=True)
         if page is not None:
             pinned = parse_pin(page)["digest"]
-    result = verify_file(file, keys, pinned, origin)
+    result = verify_file(file, keys, pinned, origin, book)
     if result["result"] != "verified":
         raise PricebookError(result["reason"], f"the pricebook from {origin} was refused")
     body = result["pricebook"]
     succession = check_succession(dict(known) if known is not None else None, body)
     return Fetched(
         origin=origin,
+        book=book,
         pricebook=body,
         pricebook_digest=result["pricebook_digest"],
         key_id=result["key_id"],
@@ -251,6 +269,7 @@ def fetch_quote(
     prior: Mapping[str, int | str] | None = None,
     evaluated_at: int | str | None = None,
     nonce: str | None = None,
+    book: str = DEFAULT_BOOK,
     known: Mapping[str, Any] | None = None,
     use_pin: bool = True,
     transport: Transport | None = None,
@@ -261,6 +280,6 @@ def fetch_quote(
     exception: it is a receipt with ``outcome`` ``rejected``, and ``Quote.ok`` is false. Check
     ``ok`` before using ``total``.
     """
-    fetched = fetch_pricebook(origin, known=known, use_pin=use_pin, transport=transport)
+    fetched = fetch_pricebook(origin, book=book, known=known, use_pin=use_pin, transport=transport)
     request = build_request(fetched.pricebook, lines, mode=mode, claims=claims, prior=prior, evaluated_at=evaluated_at, nonce=nonce)
     return Quote(fetched=fetched, request=request, receipt=evaluate(fetched.pricebook, request))

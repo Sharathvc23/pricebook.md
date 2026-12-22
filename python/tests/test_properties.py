@@ -98,10 +98,14 @@ def test_receipts_hold_their_own_arithmetic(seed):
             continue
         quoted += 1
         assert sum(int(line["net"]) for line in receipt["lines"]) == int(receipt["total"]) <= AMOUNT_LIMIT
+        items = {item["id"]: item for item in pricebook["items"]}
         for line in receipt["lines"]:
             gross, discount, net = int(line["gross"]), int(line["discount"]), int(line["net"])
             assert 0 <= discount <= gross and net == gross - discount
-            assert discount == round_half_up(gross * line["discount_bps"], 10000)
+            expected = round_half_up(gross * line["discount_bps"], 10000)
+            floor = int(items[line["item"]].get("minimum_charge", "0"))
+            # SPEC.md 8.4: the discount never takes a line below its minimum charge.
+            assert discount == min(expected, gross - floor) and net >= floor
     assert quoted > 300
 
 
@@ -168,6 +172,7 @@ def test_prior_usage_check_against_an_independent_reckoning(seed):
     checked = 0
     for case in range(3000):
         pricebook = fuzz_diff.make_pricebook(rng)
+        pricebook["profiles"] = ["usage"]  # prior usage is checked only under the usage profile
         request = fuzz_diff.make_request(rng, pricebook, case)
         receipt = evaluate(pricebook, request)
         if receipt["outcome"] != "quoted":

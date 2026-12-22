@@ -108,6 +108,10 @@ def make_pricebook(rng: random.Random) -> dict[str, Any]:
         "items": [make_item(rng, item_id) for item_id in ids],
     }
     if rng.random() < 0.6:
+        body["profiles"] = ["usage"]
+    if rng.random() < 0.2:
+        body["book"] = rng.choice(["usdc", "eu", "b2b-2027"])
+    if rng.random() < 0.6:
         names = rng.sample(["partner", "edu", "nonprofit", "constructor", "volume-10"], rng.randint(1, 4))
         body["entitlements"] = [
             {"id": name, "discount_bps": rng.choice([1, 50, 333, 1500, 5000, 9999, 10000, rng.randint(1, 10000)]), "items": rng.sample(ids, rng.randint(1, len(ids)))}

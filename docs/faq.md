@@ -41,7 +41,7 @@ out, so that what is in could be made exact.
 
 ## Is the format stable?
 
-Not yet. This is draft `pricebook.md/0.1`. Drafts before 1.0 may change, and each will get a
+Not yet. This is draft `pricebook.md/0.2`. Drafts before 1.0 may change, and each will get a
 new version string and its own vectors. An implementation refuses any version it does not
 know, so a new version is never half understood.
 

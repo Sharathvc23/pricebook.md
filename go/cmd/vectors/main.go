@@ -114,9 +114,9 @@ func runVerify(c *pb.Value) (string, string) {
 	var res *pb.Verified
 	var r *pb.Refusal
 	if c.Get("keys_b64") != nil {
-		res, r = pb.Verify(b64(c, "file_b64"), b64(c, "keys_b64"), optStr(c, "origin"), optStr(c, "pin"))
+		res, r = pb.Verify(b64(c, "file_b64"), b64(c, "keys_b64"), optStr(c, "origin"), optStr(c, "book"), optStr(c, "pin"))
 	} else {
-		res, r = pb.VerifyParsed(b64(c, "file_b64"), c.Get("keys"), optStr(c, "origin"), optStr(c, "pin"))
+		res, r = pb.VerifyParsed(b64(c, "file_b64"), c.Get("keys"), optStr(c, "origin"), optStr(c, "book"), optStr(c, "pin"))
 	}
 	var got string
 	if r != nil {

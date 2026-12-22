@@ -14,6 +14,12 @@ addresses answer, at the exact origin your price list names in `seller`:
 | `https://shop.example/.well-known/pricebook-keys.json` | your public key set |
 | `https://shop.example/PRICEBOOK.md` | the readable summary and its pin |
 
+A second price list at the same origin, for example one in another currency, is a **book**:
+set `book = "usdc"` in its `pricebook.toml` and `build` writes it to
+`/.well-known/pricebook/usdc.json`, beside the others. Buyers ask for it with
+`pricebook quote --book usdc`. All books share the one key set, and `PRICEBOOK.md` pins the
+default book only.
+
 Four things go wrong most often:
 
 - **The folder is hidden.** `.well-known` starts with a dot, and some upload tools and site

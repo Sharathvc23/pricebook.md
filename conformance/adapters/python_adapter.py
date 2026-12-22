@@ -52,7 +52,7 @@ def handle(req):
         return {"ok": True, "pricebook_digest": digest(req["pricebook"])}
     if op == "verify":
         keys = unb64(req["keys_b64"]) if "keys_b64" in req else req["keys"]
-        result = verify_file(unb64(req["file_b64"]), keys, req.get("pin"), req.get("origin"))
+        result = verify_file(unb64(req["file_b64"]), keys, req.get("pin"), req.get("origin"), req.get("book"))
         if result["result"] != "verified":
             return {"ok": False, "reason": result["reason"]}
         return {"ok": True, "pricebook_digest": result["pricebook_digest"], "key_id": result["key_id"]}

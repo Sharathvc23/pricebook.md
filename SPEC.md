@@ -1,6 +1,6 @@
 # pricebook.md specification
 
-**Version:** `pricebook.md/0.1` (draft)
+**Version:** `pricebook.md/0.2` (draft)
 **Status:** Working draft. Anything may change before 1.0. Each published draft has its own
 version string, and an implementation refuses versions it does not know.
 
@@ -22,8 +22,8 @@ pricebook.md defines four things that make that possible:
 
 The fourth point is the purpose of the other three. A quote receipt is not trusted because
 someone signed it. It is trusted because anyone can recompute it. Two of its inputs are
-assertions that recomputing cannot check: a claimed entitlement (8.4) and, for graduated
-prices, the buyer's prior usage (8.3). Sections 9.3 and 9.6 say how a relying party checks
+assertions that recomputing cannot check: a claimed entitlement (8.4) and, in a pricebook
+with the usage profile (4.9), the buyer's prior usage (8.3). Sections 9.3 and 9.6 say how a relying party checks
 them.
 
 ### 1.1 Design rules
@@ -63,9 +63,11 @@ RFC 8174 when they appear in capitals.
   payment facilitator or an auditor.
 * **Accepting a receipt**: the seller agreeing to honor a receipt for a buyer. It is done
   once, for the whole receipt (9.6).
-* **Time of reliance**: the moment a receipt is relied on. For the seller, and for a receipt
-  with a graduated line, it is the moment the seller accepts the receipt (9.6). For any other
-  party and a receipt with no graduated line, it is the moment that party checks it.
+* **Usage receipt**: a `quoted` receipt from a pricebook with the usage profile (4.9) that
+  has a `graduated` line. Every other receipt can be checked by anyone, offline, on its own.
+* **Time of reliance**: the moment a receipt is relied on. For the seller, and for a usage
+  receipt, it is the moment the seller accepts the receipt (9.6). For any other party and
+  any other receipt, it is the moment that party checks it.
 * **Atomic unit**: the smallest amount of an asset that this pricebook can express. For US
   dollars with `scale` 2 it is one cent.
 * **Digit string**: a JSON string holding a non-negative integer in decimal with no sign, no
@@ -80,11 +82,15 @@ A seller is identified by an **origin**: `https://` followed by a host name and,
 
 | What | Where | Required |
 |---|---|---|
-| Signed pricebook | `<origin>/.well-known/pricebook.json` | yes |
+| Signed pricebook, default book | `<origin>/.well-known/pricebook.json` | yes |
+| Signed pricebook, book `<book>` | `<origin>/.well-known/pricebook/<book>.json` | no |
 | Key set | `<origin>/.well-known/pricebook-keys.json` | yes |
 | Discovery file | `<origin>/PRICEBOOK.md` | no |
 
-All three are fetched over HTTPS. A consumer MUST NOT use a key set that was served by any
+An origin can publish several pricebooks, called **books**, for example one per asset
+(4.8). Every book of an origin is verified against the origin's one key set.
+
+All of these are fetched over HTTPS. A consumer MUST NOT use a key set that was served by any
 origin other than the seller's, and MUST NOT follow a redirect to another origin when fetching
 the key set. The signed pricebook itself can be served from anywhere, because its signature
 and its `seller.origin` member tie it to the key set.
@@ -94,14 +100,15 @@ A consumer MUST refuse any of these files if it is larger than 1,048,576 bytes.
 ### 2.1 PRICEBOOK.md
 
 `PRICEBOOK.md` is a Markdown file for readers. It begins with a **pin**: a front matter block
-that names the signed pricebook and its digest. Everything after the pin is free Markdown and
+that names the signed pricebook of the default book (4.8) and its digest. A consumer that
+fetches another book does not use the pin. Everything after the pin is free Markdown and
 has no effect on any price.
 
 ```text
 ---
-pricebook_spec: "pricebook.md/0.1"
+pricebook_spec: "pricebook.md/0.2"
 pricebook_url: "https://acme.example/.well-known/pricebook.json"
-pricebook_digest: "sha256:8a4f96977241d28a5085821b1a0235520b583673f006baec160d473ec1c5f7c3"
+pricebook_digest: "sha256:b983a1608849f509ce2e78a97d9d750303a4f1458c585e4fda77550a1a9c416a"
 ---
 
 # Acme Agent Services pricebook
@@ -123,7 +130,7 @@ The pin is deliberately not YAML. It is parsed by these rules and no others:
    skips. Names other than the three below are skipped.
 5. Rules 1 to 4 are applied first, and a failure there keeps its own reason whatever
    `pricebook_spec` says. Then `pricebook_spec` MUST be present, and if its value is not
-   `pricebook.md/0.1` the pin is refused with `unsupported_spec`, whatever rule 6 would
+   `pricebook.md/0.2` the pin is refused with `unsupported_spec`, whatever rule 6 would
    find.
 6. `pricebook_url` and `pricebook_digest` MUST both be present. `pricebook_url` MUST match
    `https://[!-~]{1,2040}`. `pricebook_digest` MUST be a digest (section 3.3).
@@ -218,7 +225,7 @@ inside `extensions`.
 
 | Member | Type | Required | Meaning |
 |---|---|---|---|
-| `spec` | string | yes | `pricebook.md/0.1` |
+| `spec` | string | yes | `pricebook.md/0.2` |
 | `seller` | object | yes | Who is selling (4.1) |
 | `serial` | integer | yes | 1 to 2^53 − 1. Higher replaces lower (section 10) |
 | `previous` | digest | see 4.2 | The digest of the pricebook this one replaces |
@@ -229,8 +236,10 @@ inside `extensions`.
 | `items` | array | yes | 1 to 1,024 items (4.4) |
 | `entitlements` | array | no | 0 to 64 entitlements (4.6) |
 | `extensions` | object | no | Anything. Signed, and never read by evaluation (4.7) |
+| `book` | string | no | Which of the origin's books this is (4.8). Absent: the default book |
+| `profiles` | array | no | The profiles the pricebook uses (4.9) |
 
-`spec` is checked first. If it is a string other than `pricebook.md/0.1`, the body is refused
+`spec` is checked first. If it is a string other than `pricebook.md/0.2`, the body is refused
 with `unsupported_spec` whatever else it contains, and no other rule of this section is
 applied. Every other failure in this section is `schema_invalid`, including a `spec` that is
 missing or is not a string.
@@ -285,7 +294,7 @@ have `previous`, which is the `pricebook_digest` of the pricebook it replaces.
 
 Every amount in the pricebook and in every receipt computed from it is a count of atomic
 units of this one asset. A pricebook has one asset. A seller that prices in two assets
-publishes two pricebooks at two origins.
+publishes two books of one origin (4.8), one per asset.
 
 `code` is what a buyer's request is matched against. Codes are not globally unique: two
 tokens on two ledgers can share a code. Where that matters the seller SHOULD give `ref`, for
@@ -357,7 +366,7 @@ total quantity falls in prices every unit.
 | Member | Type | Meaning |
 |---|---|---|
 | `minimum_quantity` | quantity | A line is billed for at least this many units |
-| `minimum_charge` | amount | A line's gross amount is at least this |
+| `minimum_charge` | amount | A line's gross amount, and its net amount after any discount, are at least this (8.3, 8.4) |
 | `maximum_charge` | amount | A line's gross amount is at most this |
 
 If both charges are present, `minimum_charge` MUST NOT exceed `maximum_charge`. A `fixed`
@@ -384,11 +393,42 @@ the digest and the signature. Evaluation MUST NOT read it, so nothing in it can 
 receipt. To avoid collisions, a member name SHOULD be a domain name the publisher controls,
 then a dot and a field name, such as `example.com.sla`.
 
+### 4.8 `book`
+
+`book` names one of an origin's pricebooks. It matches `[a-z0-9][a-z0-9-]{0,31}` and MUST NOT
+be `default`. A body without `book` belongs to the origin's **default book**, which is called
+`default` wherever a book has to be named (5.3, 6, 10). So every book has exactly one
+spelling.
+
+The default book is served at `/.well-known/pricebook.json`, and book `b` at
+`/.well-known/pricebook/b.json`. All of an origin's books are verified against its one key set
+(5.3), so a seller that prices in several assets keeps one origin, one certificate and one set
+of keys.
+
+Books are independent price lists. Each has its own asset, items, validity window, serials
+and `previous` chain (10). A receipt names its pricebook by digest, and the digest covers
+`book`, so a receipt never mixes books. Prior usage is counted per origin, across all of its
+books (9.6).
+
+### 4.9 `profiles`
+
+`profiles` is an array of 1 to 8 strings, none repeated, each naming a profile that this
+version defines. A body that names any other profile is refused (`schema_invalid`): a consumer
+that does not implement a profile cannot price a pricebook that relies on it.
+
+This version defines one profile, `usage`. With it, a graduated line may state the buyer's
+prior usage (8.3), and a usage receipt is honored only after the seller accepts it (9.6).
+
+Without the usage profile a pricebook is **stateless**: a graduated item is tiered within one
+line of one order, every receipt can be checked by anyone, offline and in parallel, and no
+receipt waits on the seller's records. A seller that bills tiers by usage over a period, such
+as the first million calls in a month at one price and the rest at another, uses the profile.
+
 ## 5. The signed file and keys
 
 ### 5.1 The file
 
-The file at `/.well-known/pricebook.json` is a JSON object with exactly two members:
+The signed file, served at its book's path (4.8), is a JSON object with exactly two members:
 
 ```text
 {"pricebook": <body>, "signatures": [<signature>, ...]}
@@ -415,7 +455,7 @@ signatures, and so nothing for two implementations to normalize differently.
 An `Ed25519` signature is a pure Ed25519 signature (RFC 8032, section 5.1) over these bytes:
 
 ```text
-"pricebook.md/0.1/pricebook" LF canonical(body)
+"pricebook.md/0.2/pricebook" LF canonical(body)
 ```
 
 That is the 26 ASCII bytes of the context string, one byte 0x0A, then the canonical form of
@@ -486,6 +526,13 @@ padding, of the ASCII string
 
 Any `kid` member in the JWK is ignored. The id of a key is computed, never declared.
 
+The set MAY have a member `min_serial`: an object with at most 64 members, whose names are
+book names (4.8, `default` for the default book) and whose values are integers from 1 to
+2^53 − 1. A `min_serial` that is not such an object makes the set invalid (`keys_invalid`). A
+pricebook of book `b` whose `serial` is below `min_serial.b` is **withdrawn**: verification
+refuses it (`serial_revoked`, section 6 step 10). A book without a member has nothing
+withdrawn.
+
 A consumer treats the key set as authoritative because it was served over HTTPS by the
 seller's origin. The key set is not itself signed. Section 12 discusses what follows from
 that.
@@ -499,18 +546,33 @@ A receipt is checked by verifying its pricebook against the key set the origin s
 time (9.3), so a key removed sooner makes live quotes impossible to check. A pricebook signed
 by both the old and the new key (5.1 allows up to eight signatures) is covered by either.
 
+When it rotates, a seller SHOULD publish at least one pricebook signed by both the outgoing
+and the incoming key. That file is evidence, which anyone can check, that whoever held the old
+key endorsed the new one. A chain of such files links every later key to an earlier one, so a
+party that trusts one of the seller's keys can follow the chain to the key that signed a
+receipt's pricebook (9.5).
+
+To withdraw a pricebook before its `valid_until`, for example one published with a wrong
+price, a seller publishes a replacement and raises `min_serial` for that book above the
+serial of the bad one. Its keys stay in the set, so the book's later pricebooks and the
+origin's other books are unaffected. Every pricebook of that book with a lower serial is
+withdrawn at once, including correct ones whose quotes are still live. A seller MUST NOT
+lower a book's `min_serial`, and MUST NOT remove a book from `min_serial` once it is there.
+
 A seller whose key is compromised MUST remove it from the set at once, whatever this rule
 would otherwise require. Quotes from pricebooks that no remaining key signed then fail step 1
 of 9.3, and that is the intended effect. This version has no other way to signal a
-compromise.
+compromise: `min_serial` withdraws prices, not keys, and a thief who holds a key can sign a
+pricebook with any serial.
 
-Removing a key does not reach back into what others already hold. A party that will need to
+Removing a key or raising `min_serial` does not reach back into what others already hold. A party that will need to
 check a receipt after its quote has expired keeps the key set it verified with (9.5).
 
 ## 6. Verification
 
 Verification takes the bytes of a signed file, a key set, optionally the origin the key set
-was fetched from, and optionally a pinned digest. It answers `verified` or `failed` with one
+was fetched from, optionally the book the file was fetched as (4.8), and optionally a pinned
+digest. It answers `verified` or `failed` with one
 reason. A consumer MUST NOT evaluate a pricebook that has not been verified.
 
 A file is verified when all of these hold. They are checked in this order, and the first
@@ -521,23 +583,30 @@ that fails gives the reason:
 3. The value is a file as in 5.1 (`schema_invalid`). Then its body is valid as in section 4,
    whose own order decides between `unsupported_spec` and `schema_invalid`.
 4. If an origin was given, `seller.origin` equals it (`origin_mismatch`).
-5. If a pinned digest was given, the body's digest equals it (`digest_mismatch`).
-6. The key set is acceptable by section 5.3 (the reasons in 3.1, or `keys_invalid`).
-7. At least one signature entry has `alg` `Ed25519` and a `key_id` that is the id of a key in
+5. If a book was given, the body's book (4.8: `book`, or `default` if it has none) equals it
+   (`book_mismatch`).
+6. If a pinned digest was given, the body's digest equals it (`digest_mismatch`).
+7. The key set is acceptable by section 5.3 (the reasons in 3.1, or `keys_invalid`).
+8. At least one signature entry has `alg` `Ed25519` and a `key_id` that is the id of a key in
    the set (`no_trusted_signature`).
-8. At least one of those entries is valid by section 5.2 (`signature_invalid`).
+9. At least one of those entries is valid by section 5.2 (`signature_invalid`).
+10. If the key set's `min_serial` has a member for the body's book, `serial` is not below it
+    (`serial_revoked`).
 
 One valid signature from one key in the set is enough. Other entries may be wrong or
 unknown. The key reported is that of the first valid entry in the order of `signatures`.
 
 A consumer that fetched the key set from the network MUST give its origin in step 4. Without
 that check, anyone can publish a correctly signed pricebook that claims to be someone else's.
+A consumer that fetched the file from a book's path MUST give that book in step 5. Without
+that check, a file of another book of the same origin, signed by the same key, could be
+passed off as this one.
 
 On success verification yields the body, its `pricebook_digest` and the id of the key that
 verified.
 
-The order of the eight steps is normative. Only inside step 1, and inside the strict reading
-of the key set in step 6, is the reason left open when one document has several of the
+The order of the ten steps is normative. Only inside step 1, and inside the strict reading
+of the key set in step 7, is the reason left open when one document has several of the
 defects of section 3.1.
 
 Verification does not look at `valid_from` or `valid_until`. Whether a pricebook is in force
@@ -549,7 +618,7 @@ A request is a JSON object. Members not listed MUST NOT appear.
 
 | Member | Type | Required | Meaning |
 |---|---|---|---|
-| `spec` | string | yes | `pricebook.md/0.1` |
+| `spec` | string | yes | `pricebook.md/0.2` |
 | `pricebook_digest` | digest | yes | The pricebook the buyer means |
 | `asset` | asset code (4.3) | yes | The asset the buyer expects to pay in |
 | `evaluated_at` | timestamp | yes | The instant the price is computed for |
@@ -564,7 +633,7 @@ Each line is an object with these members and no others:
 |---|---|---|---|
 | `item` | identifier | yes | An item id |
 | `quantity` | quantity | yes | How many units |
-| `prior_quantity` | quantity | no | The buyer's prior usage of the item (8.3). Valid on any line; evaluation rejects it on a line whose item is not graduated (8.3 step 1, `prior_quantity_not_applicable`). On a graduated line, leaving it out states 0 |
+| `prior_quantity` | quantity | no | The buyer's prior usage of the item (8.3). Valid on any line; evaluation rejects it unless the pricebook has the usage profile (4.9) and the line's item is graduated (8.3 step 1, `prior_quantity_not_applicable`). On a graduated line of such a pricebook, leaving it out states 0 |
 
 Each claim is an object with exactly `id` (an identifier) and `proof_digest` (a digest).
 
@@ -628,8 +697,8 @@ inputs.
 
 Let `q` be the line's `quantity` and `m` the item's `minimum_quantity`, or 0 if it has none.
 
-1. If the line has `prior_quantity` and the item's model is not `graduated`:
-   `prior_quantity_not_applicable`.
+1. If the line has `prior_quantity`, and either the pricebook does not have the usage
+   profile (4.9) or the item's model is not `graduated`: `prior_quantity_not_applicable`.
 2. **`fixed`**: if `q` is not 1: `invalid_quantity`. Otherwise the gross amount is `amount`
    and the remaining steps are skipped.
 3. If the model is `volume` and the request's `mode` is `cap`: `cap_unavailable`.
@@ -655,10 +724,14 @@ Let `q` be the line's `quantity` and `m` the item's `minimum_quantity`, or 0 if 
 Rounding happens once, in step 6, after every band has been added. Bands are never rounded
 one at a time.
 
-`prior_quantity` exists because a graduated price depends on how much the buyer has already
-used in the billing period. That number is the buyer's **prior usage** of the item: the sum
+Without the usage profile, `s` is always 0: a graduated item is tiered within the line, and
+the rest of this section does not apply.
+
+With the usage profile, `prior_quantity` exists because a graduated price depends on how much
+the buyer has already used in the billing period. That number is the buyer's **prior usage** of the item: the sum
 of the billable quantities `b` of the lines for that item in the `final` receipts the seller
-has already accepted from the buyer in the period, under any pricebook from the same origin.
+has already accepted from the buyer in the period, under any pricebook of any book of the
+same origin.
 It counts `b`, not `q`: a line billed for the item's `minimum_quantity` was charged for that
 many units of the bands, and they count in full. A line with no billable quantity (`fixed`)
 adds nothing, and neither does a `cap` receipt: the usage a cap covers counts when a `final`
@@ -686,6 +759,12 @@ in byte order applies. Discounts do not stack.
 discount = round_half_up(gross × discount_bps, 10000)
 net      = gross − discount
 ```
+
+If the item has `minimum_charge` and `net` is below it, `net` becomes `minimum_charge` and
+`discount` becomes `gross − minimum_charge`. Since `gross` is already at least
+`minimum_charge` (8.3 step 7), `discount` is never negative. So a line of an item with
+`minimum_charge` never nets less than it, whatever discount applies, and many small receipts
+cannot each round down to nothing (12).
 
 ### 8.5 `final` and `cap`
 
@@ -716,7 +795,7 @@ A receipt is a JSON object. Its `outcome` is `quoted` or `rejected`.
 
 | Member | Meaning |
 |---|---|
-| `spec` | `pricebook.md/0.1` |
+| `spec` | `pricebook.md/0.2` |
 | `outcome` | `rejected` |
 | `reason` | A reason code from section 8 |
 | `pricebook_digest` | The digest of the body that was evaluated |
@@ -730,7 +809,7 @@ It has no `lines` and no `total`. A rejection never carries a partial price.
 
 | Member | Meaning |
 |---|---|
-| `spec` | `pricebook.md/0.1` |
+| `spec` | `pricebook.md/0.2` |
 | `outcome` | `quoted` |
 | `reason` | `ok` |
 | `pricebook_digest` | The digest of the body that was evaluated |
@@ -755,13 +834,13 @@ Each entry of `lines`:
 | `period` | `fixed` items that have one | Copied from the item |
 | `billable_quantity` | all but `fixed` | `b` from 8.3 |
 | `per` | all but `fixed` | Copied from the item |
-| `prior_quantity` | `graduated` | `s` from 8.3, `"0"` if the line gave none |
+| `prior_quantity` | `graduated`, in a pricebook with the usage profile | `s` from 8.3, `"0"` if the line gave none |
 | `bands` | `graduated`, `volume` | The bands that contributed, in order |
 | `entitlement` | when the line had a candidate (8.4) | The id of the entitlement that applied, even if `discount` rounds to 0 |
 | `gross` | always | From 8.3 |
 | `discount_bps` | always | From 8.4, 0 if none |
 | `discount` | always | From 8.4 |
-| `net` | always | `gross − discount` |
+| `net` | always | From 8.4: `gross − discount` |
 
 Each entry of a line's `bands` has `band` (the band's position in the item, counting from
 1), `quantity` (the units priced in it) and `amount` (the band's `amount`). Bands that
@@ -784,24 +863,25 @@ the steps below. For a `rejected` receipt, steps 1 to 3 apply.
    profile, whose size limit for a receipt is that of 9.4.
 4. Check that the time of reliance (1.3) is not before `evaluated_at` and is before
    `expires_at`. A party takes that time from its own clock, except a party other than the
-   seller checking a receipt with a graduated line, which takes the time of acceptance the
+   seller checking a usage receipt, which takes the time of acceptance the
    seller reports (9.6). A relying party MAY allow a small clock difference; 60 seconds is
    suggested.
 5. If the request carries claims, hold the evidence for each, check that its digest is the
    claim's `proof_digest`, and check that it proves the entitlement, by whatever means the
    seller's `proof` kind implies (8.4).
-6. If the receipt has a line whose `model` is `graduated`, check its prior usage as 9.6
-   describes. This applies when the request left the number out: the receipt then states
-   `"0"`, and that is checked like any other value.
+6. If the receipt is a usage receipt (1.3), check its prior usage as 9.6 describes. This
+   applies when the request left the number out: the receipt then states `"0"`, and that is
+   checked like any other value. Any other receipt skips this step.
 
 A party that only needs to *transmit* a quote can send the request and the receipt digest.
 The receipt itself can always be recomputed. Relying on it still needs the evidence for any
-claim (step 5) and, for graduated lines, the seller's figure for prior usage (step 6).
+claim (step 5) and, for a usage receipt, the seller's figure for prior usage (step 6).
 
 A seller that publishes a pricebook is offering to honor any `quoted` receipt computed from
 it whose `evaluated_at` lies in the validity window, until that receipt's `expires_at`,
-provided that its claims pass step 5 and its graduated lines pass step 6 when the seller
-checks it (9.6). For a `cap` the offer is the ceiling of 8.5, with the limit stated there. A
+provided that its claims pass step 5, that a usage receipt passes step 6 when the seller
+checks it (9.6), and that the seller has not withdrawn its pricebook with `min_serial` (5.3)
+before the check; step 1 then fails with `serial_revoked`. For a `cap` the offer is the ceiling of 8.5, with the limit stated there. A
 receipt that fails step 6 is outside the offer, whichever way its price differs. The
 seller's exposure is bounded by `valid_until` plus `quote_ttl_seconds`. The legal force of
 that offer is outside this specification.
@@ -832,19 +912,23 @@ counting the receipt itself.
 The seller may have rotated its key by then (5.3). A party that expects to check a receipt
 after its quote has expired SHOULD keep these together: the signed pricebook file, the key set
 it verified the file with and the origin that served that key set, the request, the receipt,
-the evidence for each claim, and, for each graduated line, the time of reliance and the
-prior usage step 6 used. Step 1 is then repeated with the kept key set and origin in place
+the evidence for each claim, and, for a usage receipt, the time of reliance and the prior
+usage step 6 used. Step 1 is then repeated with the kept key set and origin in place
 of the origin's current key set.
 
 A later check cannot see a compromise announced after the key set was kept, because this
 version has no way to announce one (5.3). And a key set is not signed: the party that fetched
 it adds no trust by keeping it, but a third party given a kept key set is trusting whoever
-kept it.
+kept it. A third party that already trusts one of the seller's keys can do better where the
+seller signed a pricebook with both keys at each rotation (5.3): those files, which anyone can
+verify, link the key it trusts to the key that signed the receipt's pricebook, and need no
+trust in the keeper.
 
-### 9.6 Prior usage
+### 9.6 Prior usage (usage profile)
 
-A graduated price depends on the buyer's prior usage of the item (8.3), and the buyer
-states that number itself. Step 6 of 9.3 checks it against the seller's record, as follows.
+This section applies only to pricebooks with the usage profile (4.9). There a graduated
+price depends on the buyer's prior usage of the item (8.3), and the buyer states that number
+itself. Step 6 of 9.3 checks it against the seller's record, as follows.
 
 **Whose number, and when.** The seller's record counts: prior usage is the number 8.3
 defines, summed over the `final` receipts the seller has accepted from the buyer in the
@@ -870,7 +954,7 @@ therefore cannot both be accepted when the first changes the price of the second
 adds nothing when accepted (8.3); the `final` receipt that later charges its usage is
 checked like any other.
 
-**Who may rely, and when.** A seller MUST NOT accept a receipt with a graduated line unless
+**Who may rely, and when.** A seller MUST NOT accept a usage receipt unless
 step 6 passes when it checks the receipt for acceptance. A relying party other than the
 seller MUST NOT pay or settle on such a receipt until the seller has accepted it. Only that
 acceptance is a time of reliance. A payment facilitator or other relying party learns from
@@ -883,11 +967,12 @@ where a billing period begins; the seller and buyer agree those outside the pric
 receipt counts in the period in which the seller accepts it, and is checked against that
 period's prior usage: a receipt quoted at the end of one period and accepted in the next
 has to state the new period's prior usage, so the buyer quotes it again. Prior usage counts by
-item id, whichever pricebook from the origin priced the receipt, including two whose
-validity windows overlap; a seller that changes what an item's unit counts SHOULD give the
-item a new id. It is counted per origin. A seller that sells the same item from two origins,
-for example one pricing it in USD and one in USDC, keeps two separate counts, and a buyer can
-divide its usage between them (12).
+item id, whichever pricebook of whichever book of the origin priced the receipt, including
+two whose validity windows overlap; a seller that changes what an item's unit counts SHOULD
+give the item a new id. It is counted per origin. A seller that prices the same item in USD
+and in USDC does so as two books of one origin (4.8), and keeps one count for both. A seller
+that sells it from two origins keeps two counts, and a buyer can divide its usage between
+them (12).
 
 **What the seller controls.** The seller decides when, and in what order, it accepts a
 buyer's receipts, and so the prior usage each is checked against. A buyer that quotes a
@@ -902,10 +987,11 @@ usage, so that the buyer can state it.
 
 A seller replaces a pricebook by publishing one with a higher `serial`. There is no
 revocation list. A seller limits how long an old price can be used by keeping validity
-windows short.
+windows short, and withdraws a bad one at once with `min_serial` (5.3).
 
-A consumer that remembers the last pricebook it accepted from an origin, as a serial and a
-digest, MUST apply these rules to each newly verified pricebook from that origin:
+Each book has its own serials (4.8). A consumer that remembers the last pricebook it accepted
+from a book of an origin, as a serial and a digest, MUST apply these rules to each newly
+verified pricebook of that book:
 
 | Candidate serial | Condition | Result |
 |---|---|---|
@@ -941,10 +1027,13 @@ An implementation can claim one or more of these roles:
   `parse.json`, `schema.json`, `verify.json`, `pin.json` and `succession.json`.
 * **Publisher**: produces signed files, key sets and `PRICEBOOK.md` files that a conforming
   verifier accepts, and keeps keys in its key set for as long as 5.3 requires.
-* **Accepting seller**: accepts receipts for a seller with graduated items. It keeps the
-  record of prior usage that 8.3 defines, accepts a buyer's receipts one at a time, and
-  accepts none whose graduated lines fail step 6 of 9.3 (9.6). It MUST also be an Evaluator,
-  since step 6 is an evaluation. No vector covers the record itself.
+* **Accepting seller** (usage profile): accepts usage receipts for a seller whose pricebooks
+  have the usage profile. It keeps the record of prior usage that 8.3 defines, accepts a
+  buyer's receipts one at a time, and accepts none that fails step 6 of 9.3 (9.6). It MUST
+  also be an Evaluator, since step 6 is an evaluation. No vector covers the record itself.
+
+Evaluating a request with `prior_quantity` is part of the Evaluator role, since it is pure.
+Only accepting usage receipts needs state, and only a seller that uses the profile needs it.
 
 `vectors/README.md` describes the file formats.
 
@@ -963,7 +1052,14 @@ that someone signed.
 seller has published a replacement. A buyer that has not seen the replacement can still be
 quoted from the old one. Sellers control this with short windows; consumers that keep state
 control it with section 10. A relying party MUST apply step 4 of section 9.3, which stops a
-buyer from choosing an `evaluated_at` in the past to revive an expired price.
+buyer from choosing an `evaluated_at` in the past to revive an expired price. A seller that
+published a wrong price withdraws it with `min_serial` (5.3). That reaches every party that
+verifies after the key set changed, but not a party that relied on a receipt before.
+
+**`min_serial` rides on the unsigned key set.** A party that can serve the seller's origin
+can raise it and withdraw the seller's prices, but such a party can already remove the keys,
+so it gains nothing. Lowering it again revives what was withdrawn, which is why a seller
+MUST NOT lower it (5.3).
 
 **The buyer picks `evaluated_at`.** It is an input, so that evaluation is reproducible. A
 relying party checks it against its own clock.
@@ -978,19 +1074,19 @@ twice is the job of whoever settles.
 **Entitlement claims are assertions.** Evaluation prices what it is told was proved. A
 relying party that does not check the evidence behind a claim has not checked the discount.
 
-**`prior_quantity` is an assertion.** A buyer that understates prior usage under bands
+**`prior_quantity` is an assertion** (usage profile). A buyer that understates prior usage under bands
 whose prices rise, or overstates it under bands whose prices fall, gets a lower price.
 Leaving the number out states 0. Splitting one order into several quotes against the same
 prior usage, or dating a quote before recent usage, lowers the price the same way. Section
 9.6 closes these for the choice of band: the number is the seller's, it is taken when the
 seller accepts the receipt, and each accepted receipt counts against the next. It does not
 close rounding. Each line is rounded once per receipt (8.3 step 6), so many small receipts
-can cost less than one large one, down to nothing when each rounds to 0. A seller that minds
-sets `minimum_quantity`, which bills every line of the item for at least that many units.
-`minimum_charge` is weaker here: it bounds the gross amount, before any discount (8.3 step 7
-and 8.4), so a discounted line can still come to less. Nor does 9.6 close a split across
-origins: each origin keeps its own count, so a buyer of the same item from two origins can
-stay in the low bands of both. The seller's control of the order of acceptance and the
+can cost less than one large one, down to nothing when each rounds to 0, in any pricebook. A
+seller that minds sets `minimum_quantity`, which bills every line of the item for at least
+that many units, or `minimum_charge`, which no line of the item nets below, discount or not
+(8.4). A split across the books of one origin gains nothing, since prior usage is counted per
+origin (4.8). A split across origins does: each origin keeps its own count, so a buyer of the
+same item from two origins can stay in the low bands of both. The seller's control of the order of acceptance and the
 buyer's inability to check the seller's count are also limits of this version (9.6).
 
 **Resource limits.** The size, depth and count limits in sections 2, 2.1, 3, 4, 5.1, 7 and
@@ -1019,10 +1115,13 @@ Left out on purpose, so that what is here could be made exact:
 * Naming the buyer or the billing period in a request.
 * Tax.
 * Proration, trials, seats and committed-use contracts.
-* Multiple assets in one pricebook, and currency conversion.
+* Multiple assets in one pricebook, and currency conversion. An origin prices in several
+  assets with several books (4.8).
 * Negative amounts, refunds and credits.
 * Stacking discounts, coupons and negotiated prices.
-* Revocation before `valid_until`.
+* Revoking one pricebook without its predecessors, and revocation lists. `min_serial`
+  (5.3) withdraws every pricebook of a book below a serial.
+* Profiles other than `usage` (4.9).
 * Signature algorithms other than Ed25519.
 * Signed receipts and signed requests.
 * Bindings to particular payment protocols.
@@ -1041,8 +1140,9 @@ receipt names the step that failed.
 **Reading a pin (2.1):** `too_large`, `invalid_utf8`, `pin_invalid`, `unsupported_spec`.
 
 **Verification (6):** the reading codes, for the file and for the key set, and
-`non_canonical`, `schema_invalid`, `unsupported_spec`, `origin_mismatch`, `digest_mismatch`,
-`keys_invalid`, `no_trusted_signature`, `signature_invalid`.
+`non_canonical`, `schema_invalid`, `unsupported_spec`, `origin_mismatch`, `book_mismatch`,
+`digest_mismatch`, `keys_invalid`, `no_trusted_signature`, `signature_invalid`,
+`serial_revoked`.
 
 **Replacement (10):** `serial_rollback`, `serial_conflict`, `previous_mismatch`.
 
@@ -1056,7 +1156,8 @@ receipt names the step that failed.
 
 ## 15. Worked example
 
-The files are in `examples/acme/`. The pricebook, in US cents:
+The files are in `examples/acme/`. The pricebook uses the `usage` profile, and its prices are
+in US cents:
 
 * `attest.call`, graduated, per 1,000 calls: 500 for calls 1 to 1,000; 350 for calls 1,001
   to 10,000; 200 beyond.
@@ -1065,7 +1166,8 @@ The files are in `examples/acme/`. The pricebook, in US cents:
 * Entitlement `partner`: 15% off `attest.call` and `sandbox.second`.
 
 The request asks for 2,500 calls, 6,000 seconds and one priority transaction, and claims
-`partner`.
+`partner`. It states no prior usage, so the `attest.call` bands count from the first call,
+and the receipt line says `"prior_quantity": "0"`.
 
 | Line | Numerator | Divided by | Gross | Discount | Net |
 |---|---|---|---|---|---|

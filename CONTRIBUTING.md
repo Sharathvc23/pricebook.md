@@ -49,7 +49,7 @@ is stored.
    checks that they agree) and add it to [`CHANGELOG.md`](CHANGELOG.md).
 2. Optionally, run the workflow by hand from the Actions tab: it builds and tests the wheel
    and uploads nothing.
-3. Publish a GitHub release tagged `python-v` and the version, for example `python-v0.1.0`.
+3. Publish a GitHub release tagged `python-v` and the version, for example `python-v0.2.0`.
    The workflow uploads that version to PyPI, and refuses a tag that does not match.
 
 ## Rules for every change

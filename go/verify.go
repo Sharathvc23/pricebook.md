@@ -21,7 +21,7 @@ const maxSigChars = 131072
 
 // sigContext is the line that precedes the canonical body in the signed
 // bytes (SPEC 5.2).
-const sigContext = "pricebook.md/0.1/pricebook\n"
+const sigContext = "pricebook.md/0.2/pricebook\n"
 
 // decodeCanonicalB64 decodes unpadded base64url and refuses any spelling that
 // is not the canonical one for the decoded bytes.
@@ -51,6 +51,40 @@ func ParseKeySetBytes(b []byte) (KeySet, *Refusal) {
 
 // ParseKeySet reads a key set that has already been parsed (SPEC 5.3).
 func ParseKeySet(v *Value) (KeySet, *Refusal) {
+	if _, r := MinSerials(v); r != nil {
+		return nil, r
+	}
+	return parseKeys(v)
+}
+
+// MinSerials reads a key set's min_serial (SPEC 5.3): book name to the lowest
+// serial still in force. A key set without one gives an empty map.
+func MinSerials(v *Value) (map[string]int64, *Refusal) {
+	bad := func(d string) (map[string]int64, *Refusal) { return nil, refuse("keys_invalid", d) }
+	if v == nil || v.K != KObj {
+		return bad("key set is not an object")
+	}
+	out := map[string]int64{}
+	mv := v.Get("min_serial")
+	if mv == nil {
+		return out, nil
+	}
+	if mv.K != KObj || len(mv.O) > 64 {
+		return bad("min_serial is not an object of at most 64 members")
+	}
+	for _, m := range mv.O {
+		if !reBook.MatchString(m.Name) {
+			return bad("min_serial: a key is not a book name")
+		}
+		if m.Val.K != KInt || m.Val.I < 1 || m.Val.I > MaxSafe {
+			return bad("min_serial: a value is not an integer from 1 to 2^53 - 1")
+		}
+		out[m.Name] = m.Val.I
+	}
+	return out, nil
+}
+
+func parseKeys(v *Value) (KeySet, *Refusal) {
 	bad := func(d string) (KeySet, *Refusal) { return nil, refuse("keys_invalid", d) }
 	if v == nil || v.K != KObj {
 		return bad("key set is not an object")
@@ -125,18 +159,19 @@ type Verified struct {
 }
 
 // Verify implements SPEC section 6 for a key set given as the bytes of the
-// key set file. origin and pin are optional (nil).
-func Verify(file, keySet []byte, origin, pin *string) (*Verified, *Refusal) {
-	return verify(file, func() (KeySet, *Refusal) { return ParseKeySetBytes(keySet) }, origin, pin)
+// key set file. origin, book and pin are optional (nil). book is the book the
+// file was fetched as (SPEC 4.8).
+func Verify(file, keySet []byte, origin, book, pin *string) (*Verified, *Refusal) {
+	return verify(file, func() (*Value, *Refusal) { return Parse(keySet) }, origin, book, pin)
 }
 
 // VerifyParsed is Verify for a key set that the caller has already parsed
 // under the strict profile.
-func VerifyParsed(file []byte, keySet *Value, origin, pin *string) (*Verified, *Refusal) {
-	return verify(file, func() (KeySet, *Refusal) { return ParseKeySet(keySet) }, origin, pin)
+func VerifyParsed(file []byte, keySet *Value, origin, book, pin *string) (*Verified, *Refusal) {
+	return verify(file, func() (*Value, *Refusal) { return keySet, nil }, origin, book, pin)
 }
 
-func verify(file []byte, keys func() (KeySet, *Refusal), origin, pin *string) (*Verified, *Refusal) {
+func verify(file []byte, keySet func() (*Value, *Refusal), origin, book, pin *string) (*Verified, *Refusal) {
 	// 1. The bytes parse under the strict profile.
 	v, r := Parse(file)
 	if r != nil {
@@ -175,16 +210,25 @@ func verify(file []byte, keys func() (KeySet, *Refusal), origin, pin *string) (*
 	if origin != nil && body.Origin != *origin {
 		return nil, refuse("origin_mismatch", body.Origin+" is not "+*origin)
 	}
-	// 5. The pinned digest.
+	// 5. The book the file was fetched as.
+	if book != nil && body.Book != *book {
+		return nil, refuse("book_mismatch", body.Book+" is not "+*book)
+	}
+	// 6. The pinned digest.
 	if pin != nil && body.Digest != *pin {
 		return nil, refuse("digest_mismatch", body.Digest+" is not "+*pin)
 	}
-	// 6. The key set.
-	ks, r := keys()
+	// 7. The key set.
+	kv, r := keySet()
 	if r != nil {
 		return nil, r
 	}
-	// 7. Ed25519 entries that name a key in the set.
+	ks, r := ParseKeySet(kv)
+	if r != nil {
+		return nil, r
+	}
+	floors, _ := MinSerials(kv)
+	// 8. Ed25519 entries that name a key in the set.
 	var cands []sigEntry
 	for _, s := range sigs {
 		if s.alg != "Ed25519" {
@@ -197,10 +241,14 @@ func verify(file []byte, keys func() (KeySet, *Refusal), origin, pin *string) (*
 	if len(cands) == 0 {
 		return nil, refuse("no_trusted_signature", "no Ed25519 entry names a key in the set")
 	}
-	// 8. The first of those that is valid by 5.2.
+	// 9. The first of those that is valid by 5.2.
 	msg := append([]byte(sigContext), Canonical(body.V)...)
 	for _, s := range cands {
 		if validEd25519(ks[s.keyID], msg, s.sig) {
+			// 10. The serial is not below the key set's min_serial for its book.
+			if floor, ok := floors[body.Book]; ok && body.Serial < floor {
+				return nil, refuse("serial_revoked", "serial is below min_serial")
+			}
 			return &Verified{Body: body, Digest: body.Digest, KeyID: s.keyID}, nil
 		}
 	}

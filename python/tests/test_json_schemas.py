@@ -62,4 +62,4 @@ def test_request_and_receipt_schemas_agree_with_the_reference():
             outcomes.add(receipt["reason"])
     assert len(outcomes) == 14  # ok and all thirteen rejection reasons appear in the vectors
     assert receipt_check.is_valid(json.loads((ROOT / "examples/acme/receipt.json").read_text()))
-    assert not receipt_check.is_valid({"spec": "pricebook.md/0.1", "outcome": "rejected", "reason": "ok"})
+    assert not receipt_check.is_valid({"spec": "pricebook.md/0.2", "outcome": "rejected", "reason": "ok"})

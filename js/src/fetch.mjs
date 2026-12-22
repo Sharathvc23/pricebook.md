@@ -6,10 +6,11 @@
 //
 //   1. Read the key set from <origin>/.well-known/pricebook-keys.json. Redirects are refused,
 //      so the keys can only come from the origin that was asked.
-//   2. Read the signed file from <origin>/.well-known/pricebook.json.
-//   3. Read <origin>/PRICEBOOK.md if there is one and take the digest it pins. A missing file is
-//      fine. A file that is present and malformed is a refusal, not a skip.
-//   4. Verify: canonical bytes, schema, origin, pinned digest, signature.
+//   2. Read the signed file from <origin>/.well-known/pricebook.json, or for a book other than
+//      the default from <origin>/.well-known/pricebook/<book>.json.
+//   3. For the default book, read <origin>/PRICEBOOK.md if there is one and take the digest it
+//      pins. A missing file is fine. A file that is present and malformed is a refusal, not a skip.
+//   4. Verify: canonical bytes, schema, origin, book, pinned digest, signature, min_serial.
 //   5. Compare with the last pricebook accepted from this origin, if you remember one.
 //
 // Nothing is read from a URL that fetched content supplies: the pin's pricebook_url is not
@@ -19,13 +20,19 @@ import { MAX_BYTES, PricebookError, digest } from './canonical.mjs';
 import { evaluate } from './evaluate.mjs';
 import { parsePin } from './pin.mjs';
 import { ToolError, buildRequest } from './request.mjs';
-import { isOrigin } from './schema.mjs';
+import { DEFAULT_BOOK, isBookName, isOrigin } from './schema.mjs';
 import { checkSuccession } from './succession.mjs';
 import { verifyFile } from './verify.mjs';
 
 export const PRICEBOOK_PATH = '/.well-known/pricebook.json';
 export const KEYS_PATH = '/.well-known/pricebook-keys.json';
 export const PIN_PATH = '/PRICEBOOK.md';
+
+/** Where a book's signed file is served, under its origin (SPEC.md 4.8). */
+export function bookPath(book = DEFAULT_BOOK) {
+  if (!isBookName(book)) throw new ToolError(`\`${book}\` is not a book name`, 'a book is lower-case letters, digits and hyphens, at most 32');
+  return book === DEFAULT_BOOK ? PRICEBOOK_PATH : `/.well-known/pricebook/${book}.json`;
+}
 
 /** The network, not the pricebook, is the problem: no answer, a redirect, an error status. */
 export class FetchError extends ToolError {
@@ -93,26 +100,30 @@ export function checkOrigin(origin) {
 
 /**
  * Fetch the pricebook that `origin` publishes, verify it, and return
- * {origin, pricebook, pricebookDigest, keyId, succession, pinned, known, file, keys}.
+ * {origin, book, pricebook, pricebookDigest, keyId, succession, pinned, known, file, keys}.
  *
- * `known` is the `known` value an earlier call returned for this origin; pass it back to refuse
+ * `book` names one of the origin's books (SPEC.md 4.8); the default, 'default', is served at
+ * /.well-known/pricebook.json. `known` is the `known` value an earlier call returned for this
+ * origin and book; pass it back to refuse
  * a pricebook older than one already accepted. Throws PricebookError (with a reason code) when
  * the pricebook is refused, FetchError when it could not be fetched.
  */
-export async function fetchPricebook(origin, { known = null, usePin = true, fetch: fetchImpl = globalThis.fetch } = {}) {
+export async function fetchPricebook(origin, { book = DEFAULT_BOOK, known = null, usePin = true, fetch: fetchImpl = globalThis.fetch } = {}) {
   checkOrigin(origin);
+  const path = bookPath(book);
   const keys = await get(fetchImpl, origin + KEYS_PATH);
-  const file = await get(fetchImpl, origin + PRICEBOOK_PATH);
+  const file = await get(fetchImpl, origin + path);
   let pinned = null;
-  if (usePin) {
+  if (usePin && book === DEFAULT_BOOK) {
     const page = await get(fetchImpl, origin + PIN_PATH, { optional: true });
     if (page !== null) pinned = parsePin(page).digest;
   }
-  const result = verifyFile(file, keys, pinned, origin);
+  const result = verifyFile(file, keys, pinned, origin, book);
   if (result.result !== 'verified') throw new PricebookError(result.reason, `the pricebook from ${origin} was refused`);
   const succession = checkSuccession(known, result.pricebook);
   return {
     origin,
+    book,
     pricebook: result.pricebook,
     pricebookDigest: result.pricebook_digest,
     keyId: result.key_id,
@@ -129,8 +140,8 @@ export async function fetchPricebook(origin, { known = null, usePin = true, fetc
  * {fetched, request, receipt, ok, reason, total, receiptDigest}. A refusal to price is not an
  * exception: it is a receipt whose outcome is 'rejected', and `ok` is false.
  */
-export async function fetchQuote(origin, lines, { known = null, usePin = true, fetch: fetchImpl = globalThis.fetch, ...requestOptions } = {}) {
-  const fetched = await fetchPricebook(origin, { known, usePin, fetch: fetchImpl });
+export async function fetchQuote(origin, lines, { book = DEFAULT_BOOK, known = null, usePin = true, fetch: fetchImpl = globalThis.fetch, ...requestOptions } = {}) {
+  const fetched = await fetchPricebook(origin, { book, known, usePin, fetch: fetchImpl });
   const request = buildRequest(fetched.pricebook, lines, requestOptions);
   const receipt = evaluate(fetched.pricebook, request);
   return {
@@ -154,7 +165,9 @@ export function directoryFetch(origin, directory) {
     const { join } = await import('node:path');
     if (!url.startsWith(`${origin}/`)) throw new Error(`${url} is not under ${origin}`);
     const relative = url.slice(origin.length);
-    if (![PRICEBOOK_PATH, KEYS_PATH, PIN_PATH].includes(relative)) return new Response(null, { status: 404 });
+    const named = /^\/\.well-known\/pricebook\/([a-z0-9][a-z0-9-]{0,31})\.json$/.exec(relative);
+    const isBook = named !== null && named[1] !== DEFAULT_BOOK;
+    if (![PRICEBOOK_PATH, KEYS_PATH, PIN_PATH].includes(relative) && !isBook) return new Response(null, { status: 404 });
     try {
       return new Response(await readFile(join(directory, relative)), { status: 200 });
     } catch (error) {

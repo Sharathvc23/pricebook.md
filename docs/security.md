@@ -40,8 +40,15 @@ them those two checks are skipped, with a note saying so.
 
 ## The known limits
 
-- **A signed price list cannot be withdrawn.** It can be quoted until `valid_until`, and those
-  quotes stay live for `quote_ttl_seconds` after. Keep windows short and see [Change prices safely](change-prices.md).
+- **Withdrawing a price list reaches only those who look.** Raising `min_serial` in the key set
+  ([Rotate your signing key](rotate-keys.md#withdraw-a-price-list)) makes every party that fetches the key
+  set refuse the old price list. A party that verified it earlier, or checks it against a key
+  set it kept, can still quote from it until `valid_until`, and those quotes stay live for
+  `quote_ttl_seconds` after. Keep windows short and see [Change prices safely](change-prices.md).
+- **`min_serial` rides on the key set, which is not signed.** Whoever can serve your origin can
+  raise it, which only refuses prices, or lower it, which brings a withdrawn price list back for
+  parties that never saw the higher number. The same party could replace your keys, so this
+  adds no new attacker; it is why the key set must come from your origin over HTTPS.
 - **Claims and prior usage are the buyer's word.** Evaluation trusts them; the evidence and the
   seller's count are checked separately. See [Discounts that need evidence](discounts.md) and
   [Prices by band and prior usage](tiered-pricing.md).

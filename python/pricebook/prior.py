@@ -32,6 +32,8 @@ def check_prior_usage(pricebook: dict[str, Any], request: dict[str, Any], receip
     """
     if receipt.get("outcome") != "quoted":
         raise ToolError("only a quoted receipt has prices to check")
+    if "usage" not in pricebook.get("profiles", []):
+        raise ToolError("this pricebook does not count usage, so there is no prior usage to check", "its tiers apply within one order (SPEC.md 4.9)")
     graduated = {line["item"] for line in receipt["lines"] if line["model"] == "graduated"}
     for item in recorded:
         if item not in graduated:

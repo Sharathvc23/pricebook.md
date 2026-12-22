@@ -3,7 +3,7 @@
 ``evaluate(pricebook, request)`` reads no clock, opens no socket and keeps no state. The same
 two inputs give the same receipt, byte for byte, in every conforming implementation. All
 arithmetic is over non-negative integers; the only rounding is half-up, once per line gross and
-once per line discount.
+once per line discount. A line never nets below its item's ``minimum_charge``.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from .canonical import digest
-from .schema import SPEC, format_time, parse_time, validate_pricebook, validate_request
+from .schema import SPEC, format_time, has_profile, parse_time, validate_pricebook, validate_request
 
 AMOUNT_LIMIT = 10**30 - 1
 
@@ -27,10 +27,10 @@ def round_half_up(numerator: int, denominator: int) -> int:
     return (2 * numerator + denominator) // (2 * denominator)
 
 
-def _gross(item: dict[str, Any], line: dict[str, Any], mode: str, out: dict[str, Any]) -> int:
+def _gross(item: dict[str, Any], line: dict[str, Any], mode: str, usage: bool, out: dict[str, Any]) -> int:
     model = item["model"]
     quantity = int(line["quantity"])
-    if "prior_quantity" in line and model != "graduated":
+    if "prior_quantity" in line and (not usage or model != "graduated"):
         raise _Reject("prior_quantity_not_applicable")
     if model == "fixed":
         if quantity != 1:
@@ -55,7 +55,8 @@ def _gross(item: dict[str, Any], line: dict[str, Any], mode: str, out: dict[str,
         if model == "graduated":
             start = int(line.get("prior_quantity", "0"))
             end = start + billable
-            out["prior_quantity"] = str(start)
+            if usage:
+                out["prior_quantity"] = str(start)
             if last is not None and end > int(last):
                 raise _Reject("quantity_out_of_range")
             lower = 0
@@ -129,6 +130,7 @@ def evaluate(pricebook: dict[str, Any], request: dict[str, Any]) -> dict[str, An
         claimed[claim["id"]] = offered[claim["id"]]
 
     items = {item["id"]: item for item in pricebook["items"]}
+    usage = has_profile(pricebook, "usage")
     seen: set[str] = set()
     lines: list[dict[str, Any]] = []
     total = 0
@@ -141,7 +143,7 @@ def evaluate(pricebook: dict[str, Any], request: dict[str, Any]) -> dict[str, An
         seen.add(line["item"])
         out: dict[str, Any] = {"item": item["id"], "model": item["model"], "quantity": line["quantity"]}
         try:
-            gross = _gross(item, line, request["mode"], out)
+            gross = _gross(item, line, request["mode"], usage, out)
         except _Reject as exc:
             return rejected(exc.reason)
         best: dict[str, Any] | None = None
@@ -151,6 +153,9 @@ def evaluate(pricebook: dict[str, Any], request: dict[str, Any]) -> dict[str, An
                 best = entitlement
         discount_bps = best["discount_bps"] if best else 0
         discount = round_half_up(gross * discount_bps, 10000)
+        if "minimum_charge" in item and gross - discount < int(item["minimum_charge"]):
+            # SPEC.md 8.4: no line nets below its minimum charge. gross >= minimum_charge, so discount >= 0.
+            discount = gross - int(item["minimum_charge"])
         if best:
             out["entitlement"] = best["id"]
         out["gross"] = str(gross)

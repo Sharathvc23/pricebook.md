@@ -53,8 +53,8 @@ console.log(quote.receiptDigest);  // sha256:...
 The command prints:
 
 ```output
-verified https://www.pricebook.md: serial 1 (first), matches its PRICEBOOK.md
-Sample Seller (https://www.pricebook.md), pricebook serial 1, prices in USD
+verified https://www.pricebook.md: serial 2 (first), matches its PRICEBOOK.md
+Sample Seller (https://www.pricebook.md), pricebook serial 2, prices in USD
   api.call  2,500 call at 0.005 USD/call  12.50
   Total                                   12.50 USD
 Quote (final) good from ... until ...

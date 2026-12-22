@@ -141,10 +141,12 @@ def _init(args: argparse.Namespace) -> int:
     return 0
 
 
-def _previous_body(text: str | None, out: Path) -> dict[str, Any] | None:
+def _previous_body(text: str | None, out: Path, book: str = "default") -> dict[str, Any] | None:
     """The body a new build replaces: from --previous, else whatever the output already holds."""
+    from .fetch import book_path
+
     if text is None:
-        existing = out / ".well-known" / "pricebook.json"
+        existing = out / book_path(book)[1:]
         if not existing.exists():
             return None
         _note(f"replacing the pricebook in {existing} (pass --previous or --first to say otherwise)")
@@ -152,7 +154,7 @@ def _previous_body(text: str | None, out: Path) -> dict[str, Any] | None:
     if text.startswith("https://"):
         from .fetch import fetch_pricebook
 
-        return fetch_pricebook(text).pricebook
+        return fetch_pricebook(text, book=book).pricebook
     document = _load(text)
     validate_file(document)
     return document["pricebook"]
@@ -163,41 +165,52 @@ def _build(args: argparse.Namespace) -> int:
 
     now = _time(args.now)
     out = Path(args.out)
+    from .fetch import book_path
+
     source = parse_source(_read(args.source))
-    previous = None if args.first else _previous_body(args.previous, out)
+    book = source.get("book", "default") if isinstance(source.get("book"), str) else "default"
+    previous = None if args.first else _previous_body(args.previous, out, book)
     body = compile_source(source, now=now, previous=previous)
+    book = body.get("book", "default")
+    path = book_path(book)
     seed, public = _read_private(args.key)
-    signed = sign_pricebook(body, seed)
+    also = [_read_private(path) for path in args.also_key or []]
+    signed = sign_pricebook(body, seed, *(more for more, _ in also))
 
     keys_path = out / ".well-known" / "pricebook-keys.json"
     key_set: dict[str, Any] = {"keys": []}
     if keys_path.exists():
         key_set = _load(keys_path)
         trusted_keys(key_set)
-    if key_id(public["x"]) not in trusted_keys(key_set):
-        key_set = {**key_set, "keys": [*key_set["keys"], public]}
+    for listed in (public, *(more for _, more in also)):
+        if key_id(listed["x"]) not in trusted_keys(key_set):
+            key_set = {**key_set, "keys": [*key_set["keys"], listed]}
     keys_bytes = (json.dumps(key_set, indent=2) + "\n").encode("utf-8")
 
     origin = body["seller"]["origin"]
-    page = render_markdown(body, origin + "/.well-known/pricebook.json").encode("utf-8")
-    check = verify_file(signed, keys_bytes, parse_pin(page)["digest"], origin)
+    # PRICEBOOK.md pins the default book only (SPEC.md 2.1).
+    page = render_markdown(body, origin + path).encode("utf-8") if book == "default" else None
+    check = verify_file(signed, keys_bytes, parse_pin(page)["digest"] if page else None, origin, book)
     if check["result"] != "verified":  # pragma: no cover - a bug in this package if it happens
         raise ToolError(f"the signed file did not verify: {check['reason']}")
 
-    keys_path.parent.mkdir(parents=True, exist_ok=True)
-    (out / ".well-known" / "pricebook.json").write_bytes(signed)
+    (out / path[1:]).parent.mkdir(parents=True, exist_ok=True)
+    (out / path[1:]).write_bytes(signed)
     keys_path.write_bytes(keys_bytes)
-    (out / "PRICEBOOK.md").write_bytes(page)
+    if page is not None:
+        (out / "PRICEBOOK.md").write_bytes(page)
     for warning in warnings(source, body, now=now):
         _note(f"warning: {warning}")
-    print(f"built {body['seller'].get('name', origin)} pricebook, serial {body['serial']}")
+    named = "" if book == "default" else f", book {book}"
+    print(f"built {body['seller'].get('name', origin)} pricebook{named}, serial {body['serial']}")
     print(f"  digest  {check['pricebook_digest']}")
     print(f"  valid   {body['valid_from']} until {body['valid_until']}")
     print(f"  items   {len(body['items'])}, prices in {body['asset']['code']}")
     print(f"\nupload the contents of {out}/ so that these addresses answer:")
-    for path in ("/.well-known/pricebook.json", "/.well-known/pricebook-keys.json", "/PRICEBOOK.md"):
-        print(f"  {origin}{path}")
-    print(f"\ntry it first:  pricebook quote {origin} {body['items'][0]['id']}=1 --from-dir {out} --explain")
+    for address in (path, "/.well-known/pricebook-keys.json", *(("/PRICEBOOK.md",) if page is not None else ())):
+        print(f"  {origin}{address}")
+    flag = "" if book == "default" else f" --book {book}"
+    print(f"\ntry it first:  pricebook quote {origin} {body['items'][0]['id']}=1{flag} --from-dir {out} --explain")
     return 0
 
 
@@ -312,7 +325,8 @@ def _keygen(args: argparse.Namespace) -> int:
 def _sign(args: argparse.Namespace) -> int:
     body = _load(args.body)
     seed, _ = _read_private(args.key)
-    Path(args.out).write_bytes(sign_pricebook(body, seed))
+    also = [_read_private(path)[0] for path in args.also_key or []]
+    Path(args.out).write_bytes(sign_pricebook(body, seed, *also))
     print(digest(body))
     return 0
 
@@ -336,7 +350,7 @@ def _verified_body(args: argparse.Namespace) -> tuple[dict[str, Any] | None, dic
     pin = args.digest
     if getattr(args, "pin", None):
         pin = parse_pin(_read(args.pin))["digest"]
-    result = verify_file(_read(args.file), _read(args.keys), pin, args.origin)
+    result = verify_file(_read(args.file), _read(args.keys), pin, args.origin, args.book)
     body = result.pop("pricebook", None)
     if body is not None:
         result.update(_summary(body))
@@ -393,9 +407,12 @@ def _source_pricebook(args: argparse.Namespace) -> tuple[dict[str, Any], bytes |
             raise ToolError("--keys and --unverified apply to a local file; an origin serves its own keys")
         transport = directory_transport(origin, args.from_dir) if args.from_dir else None
         state = _load_state(args.state)
-        fetched = fetch_pricebook(origin, known=state.get(origin), transport=transport)
+        # Each book has its own serials (SPEC.md 10), so the state remembers each one apart.
+        book = args.book or "default"
+        remembered = origin if book == "default" else f"{origin} {book}"
+        fetched = fetch_pricebook(origin, book=book, known=state.get(remembered), transport=transport)
         if args.state:
-            state[origin] = fetched.known
+            state[remembered] = fetched.known
             Path(args.state).write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
         pin = "matches its PRICEBOOK.md" if fetched.pinned else "no PRICEBOOK.md"
         _note(f"verified {origin}: serial {fetched.pricebook['serial']} ({fetched.succession}), {pin}")
@@ -465,7 +482,7 @@ def _quote(args: argparse.Namespace) -> int:
     else:
         _print(receipt, args.pretty)
     _note(f"receipt_digest: {digest(receipt)}")
-    if receipt["outcome"] == "quoted":
+    if receipt["outcome"] == "quoted" and "usage" in body.get("profiles", []):
         for asked, priced in zip(request["lines"], receipt["lines"]):
             if priced["model"] == "graduated" and "prior_quantity" not in asked:
                 item = priced["item"]
@@ -549,12 +566,13 @@ def _check(args: argparse.Namespace) -> int:
             out["checked_at"] = format_time(now)
         for claim in request.get("entitlements", []):
             outstanding.append({"check": "entitlement_evidence", "entitlement": claim["id"], "proof_digest": claim["proof_digest"]})
-        # Every graduated line, stated or not: leaving prior_quantity out states 0 (SPEC.md 9.6).
+        # Every graduated line of a usage receipt, stated or not: leaving prior_quantity out
+        # states 0 (SPEC.md 9.6). Without the usage profile there is nothing to check.
         recorded = _pairs(args.prior, "--prior")
         if recorded:
             out["prior_usage"] = check_prior_usage(body, request, receipt, recorded)
         for asked, priced in zip(request["lines"], receipt["lines"]):
-            if priced["model"] == "graduated" and priced["item"] not in recorded:
+            if "prior_quantity" in priced and priced["item"] not in recorded:
                 prior = priced["prior_quantity"]
                 outstanding.append({"check": "prior_usage", "item": priced["item"], "prior_quantity": prior, "stated": "prior_quantity" in asked})
     elif args.prior:
@@ -610,7 +628,7 @@ def _render(args: argparse.Namespace) -> int:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pricebook",
-        description="Publish a signed price list, or get a quote you can prove. Spec pricebook.md/0.1.",
+        description="Publish a signed price list, or get a quote you can prove. Spec pricebook.md/0.2.",
         epilog="Start here: pricebook init (to sell), or pricebook quote https://seller.example item=1 (to buy).",
     )
     from . import __version__
@@ -621,6 +639,7 @@ def _parser() -> argparse.ArgumentParser:
     def verification(sub: argparse.ArgumentParser, keys_required: bool) -> None:
         sub.add_argument("--keys", required=keys_required, help="seller JWK Set")
         sub.add_argument("--origin", help="origin the key set was fetched from, e.g. https://seller.example")
+        sub.add_argument("--book", help="which of the origin's pricebooks this is, or is to be fetched as (default: its default book)")
         sub.add_argument("--pin", help="PRICEBOOK.md whose front matter pins the digest")
         sub.add_argument("--digest", help="expected pricebook digest (sha256:...)")
         sub.add_argument("--pretty", action="store_true", help="indent the output")
@@ -638,6 +657,7 @@ def _parser() -> argparse.ArgumentParser:
     build.add_argument("--previous", help="the published pricebook this replaces: a file, or the seller's https origin")
     build.add_argument("--first", action="store_true", help="build serial 1 even if the output folder holds a pricebook")
     build.add_argument("--now", help="build as if at this time (YYYY-MM-DDTHH:MM:SSZ)")
+    build.add_argument("--also-key", action="append", metavar="KEY", help="sign with this private key too, as when rotating keys (repeatable)")
     build.set_defaults(run=_build)
 
     lint = commands.add_parser("lint", help="check pricebook.toml or any pricebook file and say what to fix")
@@ -656,7 +676,7 @@ def _parser() -> argparse.ArgumentParser:
     quote.add_argument("source", help="the seller's https origin, or a signed pricebook.json")
     quote.add_argument("order", nargs="*", help="item=quantity ..., or one request.json")
     quote.add_argument("--claim", action="append", default=[], metavar="ID=DIGEST", help="an entitlement you have proved, with its evidence digest")
-    quote.add_argument("--prior", action="append", default=[], metavar="ITEM=N", help="your prior usage of a graduated item this period: the billable units of final receipts the seller has already accepted (SPEC.md 8.3)")
+    quote.add_argument("--prior", action="append", default=[], metavar="ITEM=N", help="your prior usage of a graduated item this period, for a pricebook that counts usage: the billable units of final receipts the seller has already accepted (SPEC.md 8.3)")
     quote.add_argument("--cap", action="store_true", help="ask for a not-to-exceed quote")
     quote.add_argument("--now", help="date the request at this time instead of now")
     quote.add_argument("--from-dir", metavar="DIR", help="answer for the origin from this local folder instead of the network")
@@ -691,6 +711,7 @@ def _parser() -> argparse.ArgumentParser:
     sign.add_argument("body", help="pricebook body JSON (any formatting)")
     sign.add_argument("--key", required=True, help="private JWK")
     sign.add_argument("--out", required=True, help="path for the signed pricebook.json")
+    sign.add_argument("--also-key", action="append", metavar="KEY", help="sign with this private key too, as when rotating keys (repeatable)")
     sign.set_defaults(run=_sign)
 
     digest_cmd = commands.add_parser("digest", help="print the pricebook digest of a body or signed file")

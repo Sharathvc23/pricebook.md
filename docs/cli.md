@@ -48,7 +48,7 @@ pricebook init [--seller SELLER] [--name NAME] [--dir DIR]
 Compile pricebook.toml, sign it, and write the files to publish.
 
 ```text
-pricebook build [--source SOURCE] [--key KEY] [--out OUT] [--previous PREVIOUS] [--first] [--now NOW]
+pricebook build [--source SOURCE] [--key KEY] [--out OUT] [--previous PREVIOUS] [--first] [--now NOW] [--also-key KEY]
 ```
 
 | Argument | Meaning |
@@ -59,6 +59,7 @@ pricebook build [--source SOURCE] [--key KEY] [--out OUT] [--previous PREVIOUS] 
 | `--previous PREVIOUS` | the published pricebook this replaces: a file, or the seller's https origin |
 | `--first` | build serial 1 even if the output folder holds a pricebook |
 | `--now NOW` | build as if at this time (YYYY-MM-DDTHH:MM:SSZ) |
+| `--also-key KEY` | sign with this private key too, as when rotating keys (repeatable); can be repeated |
 
 ## pricebook lint
 
@@ -93,7 +94,7 @@ pricebook explain [reason] [--markdown]
 Price an order, from a seller's origin or from files you hold.
 
 ```text
-pricebook quote source [order ...] [--claim ID=DIGEST] [--prior ITEM=N] [--cap] [--now NOW] [--from-dir DIR] [--state FILE] [--save DIR] [--explain] [--unverified] [--keys KEYS] [--origin ORIGIN] [--pin PIN] [--digest DIGEST] [--pretty]
+pricebook quote source [order ...] [--claim ID=DIGEST] [--prior ITEM=N] [--cap] [--now NOW] [--from-dir DIR] [--state FILE] [--save DIR] [--explain] [--unverified] [--keys KEYS] [--origin ORIGIN] [--book BOOK] [--pin PIN] [--digest DIGEST] [--pretty]
 ```
 
 | Argument | Meaning |
@@ -101,7 +102,7 @@ pricebook quote source [order ...] [--claim ID=DIGEST] [--prior ITEM=N] [--cap] 
 | `source` | the seller's https origin, or a signed pricebook.json |
 | `order` | item=quantity ..., or one request.json |
 | `--claim ID=DIGEST` | an entitlement you have proved, with its evidence digest; can be repeated |
-| `--prior ITEM=N` | your prior usage of a graduated item this period: the billable units of final receipts the seller has already accepted (SPEC.md 8.3); can be repeated |
+| `--prior ITEM=N` | your prior usage of a graduated item this period, for a pricebook that counts usage: the billable units of final receipts the seller has already accepted (SPEC.md 8.3); can be repeated |
 | `--cap` | ask for a not-to-exceed quote |
 | `--now NOW` | date the request at this time instead of now |
 | `--from-dir DIR` | answer for the origin from this local folder instead of the network |
@@ -111,6 +112,7 @@ pricebook quote source [order ...] [--claim ID=DIGEST] [--prior ITEM=N] [--cap] 
 | `--unverified` | skip signature verification of a local file |
 | `--keys KEYS` | seller JWK Set |
 | `--origin ORIGIN` | origin the key set was fetched from, e.g. https://seller.example |
+| `--book BOOK` | which of the origin's pricebooks this is, or is to be fetched as (default: its default book) |
 | `--pin PIN` | PRICEBOOK.md whose front matter pins the digest |
 | `--digest DIGEST` | expected pricebook digest (sha256:...) |
 | `--pretty` | indent the output |
@@ -120,7 +122,7 @@ pricebook quote source [order ...] [--claim ID=DIGEST] [--prior ITEM=N] [--cap] 
 Recompute a receipt and say whether it holds.
 
 ```text
-pricebook check file [request] [receipt] [--keys KEYS] [--origin ORIGIN] [--pin PIN] [--digest DIGEST] [--pretty] [--now NOW] [--historical] [--prior ITEM=N]
+pricebook check file [request] [receipt] [--keys KEYS] [--origin ORIGIN] [--book BOOK] [--pin PIN] [--digest DIGEST] [--pretty] [--now NOW] [--historical] [--prior ITEM=N]
 ```
 
 | Argument | Meaning |
@@ -130,6 +132,7 @@ pricebook check file [request] [receipt] [--keys KEYS] [--origin ORIGIN] [--pin 
 | `receipt` | the receipt to check |
 | `--keys KEYS` | seller JWK Set |
 | `--origin ORIGIN` | origin the key set was fetched from, e.g. https://seller.example |
+| `--book BOOK` | which of the origin's pricebooks this is, or is to be fetched as (default: its default book) |
 | `--pin PIN` | PRICEBOOK.md whose front matter pins the digest |
 | `--digest DIGEST` | expected pricebook digest (sha256:...) |
 | `--pretty` | indent the output |
@@ -168,7 +171,7 @@ pricebook keygen --private PRIVATE --public PUBLIC
 Sign a pricebook body and write the canonical signed file.
 
 ```text
-pricebook sign body --key KEY --out OUT
+pricebook sign body --key KEY --out OUT [--also-key KEY]
 ```
 
 | Argument | Meaning |
@@ -176,6 +179,7 @@ pricebook sign body --key KEY --out OUT
 | `body` | pricebook body JSON (any formatting) |
 | `--key KEY` | private JWK; required |
 | `--out OUT` | path for the signed pricebook.json; required |
+| `--also-key KEY` | sign with this private key too, as when rotating keys (repeatable); can be repeated |
 
 ## pricebook digest
 
@@ -194,7 +198,7 @@ pricebook digest file
 Verify a signed pricebook file.
 
 ```text
-pricebook verify file --keys KEYS [--origin ORIGIN] [--pin PIN] [--digest DIGEST] [--pretty]
+pricebook verify file --keys KEYS [--origin ORIGIN] [--book BOOK] [--pin PIN] [--digest DIGEST] [--pretty]
 ```
 
 | Argument | Meaning |
@@ -202,6 +206,7 @@ pricebook verify file --keys KEYS [--origin ORIGIN] [--pin PIN] [--digest DIGEST
 | `file` |  |
 | `--keys KEYS` | seller JWK Set; required |
 | `--origin ORIGIN` | origin the key set was fetched from, e.g. https://seller.example |
+| `--book BOOK` | which of the origin's pricebooks this is, or is to be fetched as (default: its default book) |
 | `--pin PIN` | PRICEBOOK.md whose front matter pins the digest |
 | `--digest DIGEST` | expected pricebook digest (sha256:...) |
 | `--pretty` | indent the output |

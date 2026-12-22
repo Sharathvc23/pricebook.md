@@ -14,11 +14,11 @@ Every case has an `id`, a `description` that says what is being tested and why, 
 | File | Cases | Tests |
 |---|---|---|
 | `parse.json` | 35 | Strict parsing and canonical form (SPEC.md section 3) |
-| `schema.json` | 78 | Validation of a pricebook body (section 4) |
-| `verify.json` | 59 | Verification of a signed file (sections 5 and 6) |
+| `schema.json` | 92 | Validation of a pricebook body (section 4) |
+| `verify.json` | 79 | Verification of a signed file (sections 5 and 6) |
 | `pin.json` | 29 | The `PRICEBOOK.md` front matter (section 2.1) |
 | `succession.json` | 8 | Replacing a pricebook (section 10) |
-| `evaluate.json` | 119 | Evaluation and receipts (sections 7 to 9) |
+| `evaluate.json` | 125 | Evaluation and receipts (sections 7 to 9) |
 | `large.json` | 1 | A receipt larger than the 1 MiB reading limit (section 9.4) |
 
 ## `parse.json`
@@ -41,7 +41,8 @@ Expect `{"ok": true, "pricebook_digest"}` or `{"ok": false, "reason"}`.
 ## `verify.json`
 
 Input: `file_b64` (the bytes of the signed file), the key set, and optionally `pin` (a
-pinned digest) and `origin` (the origin the keys came from). The key set is given as `keys`
+pinned digest), `origin` (the origin the keys came from) and `book` (the book the file was
+fetched as). The key set is given as `keys`
 (a JSON value, already parsed) or, where its bytes matter, as `keys_b64` (the bytes of the
 key set file).
 

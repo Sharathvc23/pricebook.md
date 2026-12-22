@@ -1,6 +1,6 @@
 # Implementations and conformance
 
-pricebook.md is defined by its [specification](../SPEC.md) and by 329 conformance vectors: an
+pricebook.md is defined by its [specification](../SPEC.md) and by 369 conformance vectors: an
 input, and the exact output or refusal it must produce. An implementation that passes them
 agrees with every other on every case they cover; the fuzzer below checks the rest.
 
@@ -8,9 +8,9 @@ agrees with every other on every case they cover; the fuzzer below checks the re
 
 | Implementation | Language | Vectors | Notes |
 |---|---|---|---|
-| [`python/`](../python/) | Python 3.11+ | 329 / 329 | The reference implementation, and the `pricebook` command |
-| [`js/`](../js/) | JavaScript, Node.js 20+ | 329 / 329 | Shares no code with the Python one |
-| [`go/`](../go/) | Go 1.24+ | 329 / 329 | An independent implementation, written from the specification |
+| [`python/`](../python/) | Python 3.11+ | 369 / 369 | The reference implementation, and the `pricebook` command |
+| [`js/`](../js/) | JavaScript, Node.js 20+ | 369 / 369 | Shares no code with the Python one |
+| [`go/`](../go/) | Go 1.24+ | 369 / 369 | An independent implementation, written from the specification |
 
 CI runs every vector against all three on every change, and also feeds them random price lists,
 requests and damaged files and fails on any difference in a receipt or a verdict. (A damaged
@@ -32,21 +32,21 @@ python3 conformance/run.py -- ./your-adapter
 This is the JavaScript implementation's run, through its adapter:
 
 ```text
-pricebook.md conformance for pricebook-md (JavaScript) (pricebook.md/0.1)
+pricebook.md conformance for pricebook-md (JavaScript) (pricebook.md/0.2)
 
   parse.json         35/35   section 3
-  schema.json        78/78   section 4
-  verify.json        59/59   sections 5 and 6
+  schema.json        92/92   section 4
+  verify.json        79/79   sections 5 and 6
   pin.json           29/29   section 2.1
   succession.json     8/8    section 10
-  evaluate.json     119/119  sections 7 to 9
+  evaluate.json     125/125  sections 7 to 9
   large.json          1/1    section 9.4
 
 Roles (SPEC.md section 11):
   Evaluator  pass         needs parse, schema, evaluate, large
   Verifier   pass         needs parse, schema, verify, pin, succession
 
-329/329 cases passed
+369/369 cases passed
 ```
 
 The runner needs only Python 3.9 and uses no pricebook.md code, so it judges yours by the

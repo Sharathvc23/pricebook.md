@@ -1,4 +1,4 @@
-// Package pricebook implements pricebook.md/0.1: strict JSON and canonical
+// Package pricebook implements pricebook.md/0.2: strict JSON and canonical
 // form, pricebook bodies, signed files and key sets, the PRICEBOOK.md pin,
 // succession, and the evaluation of quote requests into receipts.
 //
@@ -23,7 +23,7 @@ const (
 	MaxReceiptBytes = 2097152 // SPEC 9.4: receipts only
 	MaxDepth        = 32
 	MaxSafe         = 9007199254740991 // 2^53 - 1
-	SpecID          = "pricebook.md/0.1"
+	SpecID          = "pricebook.md/0.2"
 )
 
 // Refusal is a reason code from SPEC section 14.

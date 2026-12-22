@@ -19,6 +19,7 @@ var (
 	rePeriod = regexp.MustCompile(`^P[1-9][0-9]{0,3}[DWMY]$`)
 	reDigits = regexp.MustCompile(`^(0|[1-9][0-9]*)$`)
 	reTS     = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$`)
+	reBook   = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,31}$`)
 )
 
 type Band struct {
@@ -44,10 +45,15 @@ type Entitlement struct {
 	Items map[string]bool
 }
 
+// DefaultBook names the book of a body without a book member (SPEC 4.8).
+const DefaultBook = "default"
+
 type Body struct {
 	V          *Value
 	Digest     string
 	Origin     string
+	Book       string // DefaultBook when absent
+	Usage      bool   // the usage profile (SPEC 4.9)
 	Serial     int64
 	Previous   string // "" when absent
 	ValidFrom  string
@@ -222,8 +228,8 @@ func ValidateBody(v *Value) (body *Body, ref *Refusal) {
 		bad("number outside the strict profile")
 	}
 	m := members(v, "body", bad, "spec", "seller", "serial", "previous", "valid_from",
-		"valid_until", "quote_ttl_seconds", "asset", "items", "entitlements", "extensions")
-	b := &Body{V: v, ItemByID: map[string]*Item{}, Ents: map[string]*Entitlement{}}
+		"valid_until", "quote_ttl_seconds", "asset", "items", "entitlements", "extensions", "book", "profiles")
+	b := &Body{V: v, Book: DefaultBook, ItemByID: map[string]*Item{}, Ents: map[string]*Entitlement{}}
 
 	// seller
 	if _, ok := m["seller"]; !ok {
@@ -336,6 +342,27 @@ func ValidateBody(v *Value) (body *Body, ref *Refusal) {
 	if xv, ok := m["extensions"]; ok {
 		if xv.K != KObj {
 			bad("extensions is not an object")
+		}
+	}
+
+	// book (4.8): the default book is written by leaving book out.
+	if bv, ok := m["book"]; ok {
+		if bv.K != KStr || !reBook.MatchString(bv.S) || bv.S == DefaultBook {
+			bad("book is not a book name")
+		}
+		b.Book = bv.S
+	}
+
+	// profiles (4.9): 1 to 8 distinct profiles this version defines.
+	if pv, ok := m["profiles"]; ok {
+		if pv.K != KArr || len(pv.A) < 1 || len(pv.A) > 8 {
+			bad("profiles is not an array of 1 to 8 entries")
+		}
+		for _, p := range pv.A {
+			if p.K != KStr || p.S != "usage" || b.Usage {
+				bad("profiles: unknown or repeated profile")
+			}
+			b.Usage = true
 		}
 	}
 

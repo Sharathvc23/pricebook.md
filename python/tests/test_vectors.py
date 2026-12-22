@@ -53,7 +53,7 @@ def test_schema(case):
 @pytest.mark.parametrize("case", cases("verify"))
 def test_verify(case):
     keys = base64.b64decode(case["keys_b64"]) if "keys_b64" in case else case["keys"]
-    result = verify_file(base64.b64decode(case["file_b64"]), keys, case.get("pin"), case.get("origin"))
+    result = verify_file(base64.b64decode(case["file_b64"]), keys, case.get("pin"), case.get("origin"), case.get("book"))
     body = result.pop("pricebook", None)
     assert result == case["expect"]
     assert (body is None) is (result["result"] == "failed")
@@ -127,7 +127,7 @@ def test_no_receipt_can_reach_the_receipt_limit():
              "gross": "9" * 30, "discount_bps": 10000, "discount": "9" * 30, "net": "9" * 30}
     assert len(canonicalize(fixed)) < len(canonicalize(line))
     receipt = {
-        "spec": "pricebook.md/0.1", "outcome": "quoted", "reason": "ok", "pricebook_digest": "sha256:" + "0" * 64,
+        "spec": "pricebook.md/0.2", "outcome": "quoted", "reason": "ok", "pricebook_digest": "sha256:" + "0" * 64,
         "request_digest": "sha256:" + "0" * 64, "seller_origin": "https://" + "a" * 253 + ":65535",
         "serial": 2**53 - 1, "asset": {"code": "A" * 12, "scale": 30, "ref": escaped * 200}, "mode": "final",
         "evaluated_at": "9998-12-31T23:59:58Z", "expires_at": "9999-01-30T23:59:58Z", "nonce": "a" * 86,

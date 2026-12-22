@@ -9,14 +9,14 @@ python3 conformance/run.py -- ./my-adapter
 ```
 
 ```
-pricebook.md conformance for my-impl 0.3 (pricebook.md/0.1)
+pricebook.md conformance for my-impl 0.3 (pricebook.md/0.2)
 
   parse.json         35/35   section 3
-  schema.json        78/78   section 4
-  verify.json        59/59   sections 5 and 6
+  schema.json        92/92   section 4
+  verify.json        79/79   sections 5 and 6
   pin.json           29/29   section 2.1
   succession.json     8/8    section 10
-  evaluate.json     117/119  sections 7 to 9, 2 failed
+  evaluate.json     123/125  sections 7 to 9, 2 failed
   large.json          1/1    section 9.4
 
 Failures (2):
@@ -30,7 +30,7 @@ Roles (SPEC.md section 11):
   Evaluator  fail         needs parse, schema, evaluate, large
   Verifier   pass         needs parse, schema, verify, pin, succession
 
-327/329 cases passed
+367/369 cases passed
 ```
 
 The runner needs Python 3.9 or later and nothing else. It does not use any pricebook.md
@@ -98,7 +98,7 @@ Most ops either succeed or refuse:
 | `hello` | `spec` | `{"name", "spec"}`, with `spec` the version you implement; `name` is shown in the report | |
 | `parse` | `bytes_b64`, `limit` | `canonical_b64`, the canonical form (RFC 8785), and `digest` | 3 |
 | `validate` | `pricebook`, a body | `pricebook_digest` | 4 |
-| `verify` | `file_b64`; `keys` (a JWK Set as JSON) or `keys_b64` (its bytes); optional `pin` and `origin` | `pricebook_digest`, `key_id` | 5, 6 |
+| `verify` | `file_b64`; `keys` (a JWK Set as JSON) or `keys_b64` (its bytes); optional `pin`, `origin` and `book` | `pricebook_digest`, `key_id` | 5, 6 |
 | `pin` | `markdown_b64`, the bytes of a `PRICEBOOK.md` | `url`, `digest` | 2.1 |
 | `succession` | `known` (`null` or `{"serial", "digest"}`), `candidate` (a body) | `result`: `first`, `unchanged` or `advanced` | 10 |
 | `evaluate` | `pricebook` (a body), `request` | `receipt_b64`, the receipt in canonical form | 7 to 9 |

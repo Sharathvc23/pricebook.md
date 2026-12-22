@@ -3,7 +3,7 @@
 
 import { PricebookError } from './canonical.mjs';
 
-export const SPEC = 'pricebook.md/0.1';
+export const SPEC = 'pricebook.md/0.2';
 
 const ID = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 const AMOUNT = /^(?:0|[1-9][0-9]{0,29})$/;
@@ -19,6 +19,7 @@ const NONCE = /^[A-Za-z0-9_-]{22,86}$/;
 const KEY_ID = /^[A-Za-z0-9_-]{43}$/;
 const ALG = /^[A-Za-z0-9-]{1,32}$/;
 const SIG = /^[A-Za-z0-9_-]{1,131072}$/;
+const BOOK = /^[a-z0-9][a-z0-9-]{0,31}$/;
 
 const MODELS = ['fixed', 'per_unit', 'graduated', 'volume'];
 const MAX_ITEMS = 1024;
@@ -27,6 +28,9 @@ const MAX_ENTITLEMENTS = 64;
 const MAX_LINES = 256;
 const MAX_SIGNATURES = 8;
 const MAX_TTL_SECONDS = 2_592_000;
+const MAX_PROFILES = 8;
+const PROFILES = ['usage'];
+export const DEFAULT_BOOK = 'default';
 
 class Fail extends Error {}
 
@@ -152,7 +156,7 @@ function body(value) {
     value,
     'pricebook',
     ['spec', 'seller', 'serial', 'valid_from', 'valid_until', 'quote_ttl_seconds', 'asset', 'items'],
-    ['previous', 'entitlements', 'extensions'],
+    ['previous', 'entitlements', 'extensions', 'book', 'profiles'],
   );
   if (value.spec !== SPEC) fail('spec: not the version string');
   const seller = obj(value.seller, 'seller', ['origin'], ['name']);
@@ -194,6 +198,29 @@ function body(value) {
     if (has(entitlement, 'description')) text(entitlement.description, `${where}.description`, 500);
   });
   if (has(value, 'extensions') && !isObject(value.extensions)) fail('extensions: not an object');
+  if (has(value, 'book') && match(value.book, BOOK, 'book') === DEFAULT_BOOK) fail('book: the default book is written by leaving book out');
+  if (has(value, 'profiles')) {
+    const named = new Set();
+    for (const profile of list(value.profiles, 'profiles', 1, MAX_PROFILES)) {
+      if (!PROFILES.includes(profile) || named.has(profile)) fail('profiles: unknown or repeated profile');
+      named.add(profile);
+    }
+  }
+}
+
+/** The book a valid body belongs to (SPEC.md 4.8): its `book`, or 'default'. */
+export function bookOf(body) {
+  return has(body, 'book') ? body.book : DEFAULT_BOOK;
+}
+
+/** Whether a valid body uses `profile` (SPEC.md 4.9). */
+export function hasProfile(body, profile) {
+  return has(body, 'profiles') && body.profiles.includes(profile);
+}
+
+/** Whether `value` names a book: 'default', or a `book` a body may carry (SPEC.md 4.8). */
+export function isBookName(value) {
+  return typeof value === 'string' && BOOK.test(value);
 }
 
 function guarded(reason, check) {

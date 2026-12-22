@@ -27,7 +27,7 @@ function handle(req) {
       return { ok: true, pricebook_digest: digest(req.pricebook) };
     case 'verify': {
       const keys = req.keys_b64 === undefined ? req.keys : unb64(req.keys_b64);
-      const result = verifyFile(unb64(req.file_b64), keys, req.pin ?? null, req.origin ?? null);
+      const result = verifyFile(unb64(req.file_b64), keys, req.pin ?? null, req.origin ?? null, req.book ?? null);
       if (result.result !== 'verified') return { ok: false, reason: result.reason };
       return { ok: true, pricebook_digest: result.pricebook_digest, key_id: result.key_id };
     }

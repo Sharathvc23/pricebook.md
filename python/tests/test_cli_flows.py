@@ -167,7 +167,7 @@ def test_check_separates_recomputing_from_being_live(seller, capsys):
 
 def test_check_does_not_crash_on_a_quote_that_expires_in_year_9999(tmp_path, capsys):
     body = {
-        "spec": "pricebook.md/0.1", "seller": {"origin": ORIGIN}, "serial": 1,
+        "spec": "pricebook.md/0.2", "seller": {"origin": ORIGIN}, "serial": 1,
         "valid_from": "9998-12-01T00:00:00Z", "valid_until": "9998-12-31T23:59:59Z", "quote_ttl_seconds": 2592000,
         "asset": {"code": "USD", "scale": 2}, "items": [{"id": "a", "model": "fixed", "amount": "1"}],
     }
@@ -183,12 +183,13 @@ def test_check_accepts_a_receipt_larger_than_the_reading_limit(tmp_path, capsys)
     bands = [{"up_to": str(step * (i + 1)), "amount": "9" * 27} for i in range(63)] + [{"up_to": None, "amount": "9" * 27}]
     items = [{"id": "x" * 60 + f"{n:04d}", "model": "graduated", "per": "9" * 18, "bands": bands} for n in range(215)]
     body = {
-        "spec": "pricebook.md/0.1", "seller": {"origin": ORIGIN}, "serial": 1, "valid_from": "2027-01-01T00:00:00Z",
+        "spec": "pricebook.md/0.2", "seller": {"origin": ORIGIN}, "serial": 1, "valid_from": "2027-01-01T00:00:00Z",
         "valid_until": "2027-02-01T00:00:00Z", "quote_ttl_seconds": 60, "asset": {"code": "USD", "scale": 2}, "items": items,
     }
     folder = _bundle(tmp_path, body, {item["id"]: 65 * step - 1 for item in items}, "2027-01-02T00:00:00Z")
     assert (folder / "pricebook.json").stat().st_size <= 1_048_576 < (folder / "receipt.json").stat().st_size
-    assert main(["check", str(folder), "--origin", ORIGIN, "--historical"]) == 3  # recomputes; 215 graduated lines outstanding
+    # Recomputes, and holds: without the usage profile no graduated line assumes prior usage.
+    assert main(["check", str(folder), "--origin", ORIGIN, "--historical"]) == 0
 
 
 def _bundle(folder, body, order, evaluated_at):
@@ -225,4 +226,4 @@ def test_explain(capsys):
     assert main(["explain", "digest_mismach"]) == 2
     assert "did you mean `digest_mismatch`" in capsys.readouterr().err
     assert main(["explain"]) == 0
-    assert capsys.readouterr().out.count("\n") == 36
+    assert capsys.readouterr().out.count("\n") == 38
