@@ -232,7 +232,7 @@ function guarded(reason, check) {
   }
 }
 
-/** Throw unsupported_spec or schema_invalid unless the value is a valid v0.1 pricebook body. */
+/** Throw unsupported_spec or schema_invalid unless the value is a valid pricebook body of this version. */
 export function validatePricebook(value) {
   if (isObject(value) && has(value, 'spec') && typeof value.spec === 'string' && value.spec !== SPEC) {
     throw new PricebookError('unsupported_spec', value.spec.slice(0, 64));
@@ -255,7 +255,7 @@ export function validateFile(document) {
   validatePricebook(document.pricebook);
 }
 
-/** Throw request_invalid unless the value is a valid v0.1 quote request. */
+/** Throw request_invalid unless the value is a valid quote request of this version. */
 export function validateRequest(request) {
   guarded('request_invalid', () => {
     obj(request, 'request', ['spec', 'pricebook_digest', 'asset', 'evaluated_at', 'nonce', 'mode', 'lines'], ['entitlements']);
