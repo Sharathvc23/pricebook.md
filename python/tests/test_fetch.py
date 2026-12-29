@@ -1,10 +1,12 @@
 """One-call buying: build_request, fetch_pricebook and fetch_quote, over fakes and over real TLS."""
 
+import contextlib
 import datetime
 import functools
 import re
 import http.server
 import shutil
+import socket
 import ssl
 import threading
 
@@ -213,7 +215,7 @@ def tls_site(tmp_path_factory):
     server.socket = context.wrap_socket(server.socket, server_side=True)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    yield {"port": server.server_address[1], "cafile": str(folder / "cert.pem"), "root": root}
+    yield {"port": server.server_address[1], "cafile": str(folder / "cert.pem"), "keyfile": str(folder / "key.pem"), "root": root}
     server.shutdown()
     shutil.rmtree(folder, ignore_errors=True)
 
@@ -248,3 +250,97 @@ def test_over_real_tls_a_seller_on_localhost_quotes(tls_site, tmp_path):
     transport = https_transport(context=ssl.create_default_context(cafile=tls_site["cafile"]))
     quote = fetch_quote(origin, {"api.call": 2500}, transport=transport)
     assert quote.ok and quote.total_text == "12.50 USD" and quote.fetched.pinned
+
+
+# ------------------------------------------------------------------ a server that misbehaves
+
+
+@pytest.fixture
+def raw_tls(tls_site):
+    """Start an HTTPS server that sends exactly the given bytes, and then closes, or drips
+    one byte at a time for good. Returns a function from those to its origin."""
+    stop, listeners, threads = threading.Event(), [], []
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(tls_site["cafile"], tls_site["keyfile"])
+
+    def start(answer, *, drip=False, handshake=True):
+        listener = socket.create_server(("127.0.0.1", 0))
+        listeners.append(listener)
+
+        def serve():
+            connection, _ = listener.accept()
+            with contextlib.suppress(OSError):
+                if not handshake:
+                    stop.wait(10)
+                    connection.close()
+                    return
+                with context.wrap_socket(connection, server_side=True) as secure:
+                    secure.recv(65536)
+                    secure.sendall(answer)
+                    while drip and not stop.wait(0.05):
+                        secure.sendall(b" ")
+
+        threads.append(threading.Thread(target=serve, daemon=True))
+        threads[-1].start()
+        return f"https://localhost:{listener.getsockname()[1]}"
+
+    yield start
+    stop.set()
+    for thread in threads:
+        thread.join(5)
+    for listener in listeners:
+        listener.close()
+
+
+def failure(origin, cafile, timeout):
+    """What fetching raises, or None if it is still waiting after 5 seconds."""
+    caught = []
+
+    def fetch():
+        try:
+            fetch_pricebook(origin, transport=https_transport(timeout=timeout, context=ssl.create_default_context(cafile=cafile)))
+        except Exception as exc:
+            caught.append(exc)
+
+    thread = threading.Thread(target=fetch, daemon=True)
+    thread.start()
+    thread.join(5)
+    return caught[0] if caught else None
+
+
+OK = b"HTTP/1.1 200 OK\r\n"
+
+
+@pytest.mark.parametrize(
+    ("answer", "handshake"),
+    [(b"", True), (OK + b"X-Slow: ", True), (OK + b"Content-Length: 1000000\r\n\r\n", True), (OK + b"\r\n", True), (b"", False)],
+    ids=["status line", "header", "body", "body to the end", "handshake"],
+)
+def test_the_timeout_is_for_the_whole_file_not_for_each_byte(raw_tls, tls_site, answer, handshake):
+    caught = failure(raw_tls(answer, drip=True, handshake=handshake), tls_site["cafile"], 0.5)
+    assert type(caught) is FetchError and "timed out" in str(caught), repr(caught)
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        b"",
+        b"NOT HTTP\x1b[2K\r\n\r\n",
+        OK + b"A: " + b"a" * 70_000 + b"\r\n\r\n",
+        OK + b"A: a\r\n" * 200 + b"\r\n",
+        OK + b"Transfer-Encoding: chunked\r\n\r\nzz\r\nabc",
+        OK + b"Transfer-Encoding: chunked\r\n\r\nff\r\nabc",
+        OK + b"Content-Length: 100\r\n\r\n{}",
+    ],
+    ids=["nothing", "not HTTP", "long header", "many headers", "bad chunk", "cut chunk", "cut body"],
+)
+def test_an_answer_that_breaks_http_is_a_fetch_error(raw_tls, tls_site, answer):
+    caught = failure(raw_tls(answer), tls_site["cafile"], 5)
+    assert type(caught) is FetchError, repr(caught)
+    assert "\x1b" not in str(caught)
+
+
+@pytest.mark.parametrize("origin", ["https://localhost", "https://127.0.0.1", "https://10.0.0.1:8443"])
+def test_an_origin_is_checked_for_its_form_not_for_where_it_leads(origin):
+    """Refusing private addresses is the caller's job (docs/security.md)."""
+    assert check_origin(origin) == origin

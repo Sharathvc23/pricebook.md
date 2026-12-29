@@ -164,7 +164,7 @@ pricebook keygen --private PRIVATE --public PUBLIC
 | Argument | Meaning |
 |---|---|
 | `--private PRIVATE` | path for the private JWK (must not exist); required |
-| `--public PUBLIC` | path for the public JWK Set; required |
+| `--public PUBLIC` | path for the public JWK Set (must not exist); required |
 
 ## pricebook sign
 

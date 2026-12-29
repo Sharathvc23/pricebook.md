@@ -25,7 +25,7 @@ from .evaluate import evaluate
 from .keys import b64url_decode, b64url_encode, key_id, trusted_keys
 from .pin import parse_pin
 from .reasons import REASONS, closest, diagnose, explain, render_reasons_markdown
-from .render import format_amount, render_markdown, render_receipt
+from .render import format_amount, printable, render_markdown, render_receipt
 from .schema import SPEC, _Fail, format_time, parse_time, validate_file, validate_pricebook, validate_request
 from .verify import sign_pricebook, verify_file
 
@@ -76,7 +76,7 @@ def _time(text: str | None, flag: str = "--now") -> int:
 def _refused(reason: str, detail: str = "") -> None:
     """Say why something was refused and what to do, on standard error."""
     help_text = explain(reason)
-    _note(f"refused: {reason}" + (f" ({detail})" if detail else ""))
+    _note(f"refused: {reason}" + (f" ({printable(detail)})" if detail else ""))
     if help_text:
         _note(f"  {help_text['meaning']}\n  what to do: {help_text['fix']}")
 
@@ -201,7 +201,7 @@ def _build(args: argparse.Namespace) -> int:
     for warning in warnings(source, body, now=now):
         _note(f"warning: {warning}")
     named = "" if book == "default" else f", book {book}"
-    print(f"built {body['seller'].get('name', origin)} pricebook{named}, serial {body['serial']}")
+    print(f"built {printable(body['seller'].get('name', origin))} pricebook{named}, serial {body['serial']}")
     print(f"  digest  {check['pricebook_digest']}")
     print(f"  valid   {body['valid_from']} until {body['valid_until']}")
     print(f"  items   {len(body['items'])}, prices in {body['asset']['code']}")
@@ -220,7 +220,7 @@ def _kind(path: Path, data: bytes) -> str:
         return "pin"
     try:
         value = json.loads(data)
-    except ValueError:
+    except (ValueError, RecursionError):  # strict_parse says which, with a reason code
         return "json"
     if isinstance(value, dict):
         for member, kind in (("signatures", "signed"), ("keys", "keys"), ("lines", "request"), ("outcome", "receipt"), ("items", "body")):
@@ -270,7 +270,7 @@ def _lint_one(path: Path, keys: str | None, origin: str | None, now: int) -> lis
     except SourceError as exc:
         return [f"error: {exc.message}"] + ([f"  hint: {exc.hint}"] if exc.hint else [])
     except PricebookError as exc:
-        out = [f"error: {exc.reason}" + (f" ({exc.detail})" if exc.detail else "")]
+        out = [f"error: {exc.reason}" + (f" ({printable(exc.detail)})" if exc.detail else "")]
         help_text = explain(exc.reason)
         if help_text:
             out.append(f"  hint: {help_text['fix']}")
@@ -315,8 +315,14 @@ def _keygen(args: argparse.Namespace) -> int:
     # Refuse before writing anything, so a bad --public never leaves a private key behind.
     if not Path(args.public).resolve().parent.is_dir():
         raise ToolError(f"no folder for --public {args.public}")
+    if os.path.lexists(args.public):
+        raise ToolError(
+            f"{args.public} already exists",
+            "a key set can hold keys that quotes still depend on: write to a new file, or add a key with pricebook build",
+        )
     _write_private(Path(args.private), private)
-    Path(args.public).write_text(json.dumps({"keys": [jwk]}, indent=2) + "\n")
+    with open(args.public, "x") as handle:
+        handle.write(json.dumps({"keys": [jwk]}, indent=2) + "\n")
     print(f"private key: {args.private} (keep secret)\npublic key set: {args.public} (publish at /.well-known/pricebook-keys.json)")
     return 0
 
@@ -384,14 +390,16 @@ def _pairs(values: list[str], flag: str) -> dict[str, str]:
     return out
 
 
-def _load_state(path: str | None) -> dict[str, Any]:
+def _load_state(path: str | None, remembered: str) -> dict[str, Any]:
+    """What a --state file holds. Its entry for ``remembered``, the one relied on, must be whole."""
     if path is None or not Path(path).exists():
         return {}
     try:
         state = json.loads(_read(path))
     except ValueError:
         state = None
-    if not isinstance(state, dict):
+    entry = state.get(remembered, {"serial": 1, "digest": ""}) if isinstance(state, dict) else None
+    if not isinstance(entry, dict) or type(entry.get("serial")) is not int or not isinstance(entry.get("digest"), str):
         raise ToolError(f"{path} is not a state file written by pricebook quote --state")
     return state
 
@@ -405,10 +413,10 @@ def _source_pricebook(args: argparse.Namespace) -> tuple[dict[str, Any], bytes |
         if args.keys or args.unverified:
             raise ToolError("--keys and --unverified apply to a local file; an origin serves its own keys")
         transport = directory_transport(origin, args.from_dir) if args.from_dir else None
-        state = _load_state(args.state)
         # Each book has its own serials (SPEC.md 10), so the state remembers each one apart.
         book = args.book or "default"
         remembered = origin if book == "default" else f"{origin} {book}"
+        state = _load_state(args.state, remembered)
         fetched = fetch_pricebook(origin, book=book, known=state.get(remembered), transport=transport)
         if args.state:
             state[remembered] = fetched.known
@@ -650,7 +658,7 @@ def _parser() -> argparse.ArgumentParser:
 
     keygen = commands.add_parser("keygen", help="create an Ed25519 signing key and its public key set")
     keygen.add_argument("--private", required=True, help="path for the private JWK (must not exist)")
-    keygen.add_argument("--public", required=True, help="path for the public JWK Set")
+    keygen.add_argument("--public", required=True, help="path for the public JWK Set (must not exist)")
     keygen.set_defaults(run=_keygen)
 
     sign = commands.add_parser("sign", help="sign a pricebook body and write the canonical signed file")

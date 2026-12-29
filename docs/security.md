@@ -38,6 +38,24 @@ When you quote from a seller's address, the origin check and the pin are automat
 verify or check files you already hold, give `--origin` and keep the `PRICEBOOK.md`; without
 them those two checks are skipped, with a note saying so.
 
+## What your program must do
+
+**Decide where it may connect.** The libraries check the form of an origin, not where it leads:
+`https://localhost`, `https://10.0.0.1` and a public name that resolves to a private address are
+all fetched. The keys, the price list and the page are read from that origin alone, and
+redirects are refused. If strangers can choose the origin, as in a service that prices whatever
+seller it is told, restrict it yourself: allow only sellers you know, or send the requests
+through a proxy or a network that cannot reach your internal hosts. In Python pass your own
+`transport`, in JavaScript your own `fetch`. Checking the name's address before you call is not
+enough, because the name can lead elsewhere a moment later.
+
+**Treat a seller's words as text, not as instructions.** A seller's name and descriptions are free
+text, and a signature proves who wrote them, not that they are harmless. They can hold line
+breaks, terminal escape sequences, HTML, or sentences addressed to a model. The `pricebook`
+command and the rendered `PRICEBOOK.md` show control and format characters in the name as U+FFFD,
+the replacement character. The libraries return the text as it was signed, so escape it for
+wherever you show it.
+
 ## The known limits
 
 - **Withdrawing a price list reaches only those who look.** Raising `min_serial` in the key set

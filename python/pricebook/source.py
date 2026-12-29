@@ -213,7 +213,10 @@ def _moment(value: Any, where: str) -> int:
             raise SourceError(f"{where}: the time has no zone", "end it with Z, for example 2027-01-04T00:00:00Z")
         if value.microsecond:
             raise SourceError(f"{where}: times are whole seconds")
-        value = value.astimezone(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        try:
+            value = value.astimezone(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        except OverflowError:  # in UTC it falls before year 1 or after year 9999
+            value = None
     elif isinstance(value, _dt.date):
         value = value.strftime("%Y-%m-%dT00:00:00Z")
     try:

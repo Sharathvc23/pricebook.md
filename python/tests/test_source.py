@@ -140,6 +140,12 @@ def test_bad_headers_are_refused(head):
     refused('[[item]]\nid = "a"\nprice = "1"\n', head=head)
 
 
+@pytest.mark.parametrize("moment", ["0001-01-01T00:00:00+05:00", "9999-12-31T23:59:59-05:00"])
+def test_a_time_that_leaves_the_calendar_in_utc_is_refused(moment):
+    head = HEAD.replace('valid_for = "30d"\n', f"valid_until = {moment}\n")
+    assert "not a time this format accepts" in refused('[[item]]\nid = "a"\nprice = "1"\n', head=head).message
+
+
 def test_durations():
     assert [parse_duration(text, "x") for text in ("90s", "15m", "12h", "30d", "2w", 7)] == [90, 900, 43200, 2592000, 1209600, 7]
     for bad in ("0s", "1y", "15 m", "-1d", 0, True, "1.5h"):

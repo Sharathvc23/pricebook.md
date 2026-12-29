@@ -28,7 +28,12 @@ the well-known address, and a seller keeps the two in step.
 
 from __future__ import annotations
 
+import functools
+import http.client
+import io
+import socket
 import ssl
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping
@@ -40,7 +45,7 @@ from .canonical import MAX_BYTES, digest
 from .errors import PricebookError, ToolError
 from .evaluate import evaluate
 from .pin import parse_pin
-from .render import format_amount
+from .render import format_amount, printable
 from .request import Lines, build_request
 from .schema import DEFAULT_BOOK, _Fail, _origin, is_book_name
 from .succession import check_succession
@@ -128,14 +133,96 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         raise FetchError(f"{req.full_url} answered with a redirect ({code})", "a seller's files are served by the seller's own origin; redirects are not followed")
 
 
+class _Deadline:
+    """``timeout`` seconds for one file, however many reads it takes.
+
+    A socket timeout alone starts again at every byte that arrives, so a server sending one
+    byte at a time would hold its reader for as long as it liked.
+    """
+
+    def __init__(self, timeout: float) -> None:
+        self._ends = time.monotonic() + timeout
+
+    def remaining(self) -> float:
+        left = self._ends - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("timed out")
+        return left
+
+
+class _DeadlineReader(io.RawIOBase):
+    """The bytes a socket receives until the deadline."""
+
+    def __init__(self, sock: socket.socket, raw: Any, deadline: _Deadline) -> None:
+        self._sock, self._raw, self._deadline = sock, raw, deadline
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, buffer: Any) -> int | None:
+        self._sock.settimeout(self._deadline.remaining())
+        return self._raw.readinto(buffer)
+
+    def close(self) -> None:
+        self._raw.close()
+        super().close()
+
+
+class _DeadlineResponse(http.client.HTTPResponse):
+    def __init__(self, sock: socket.socket, *args: Any, deadline: _Deadline, **kwargs: Any) -> None:
+        super().__init__(sock, *args, **kwargs)
+        self.fp = io.BufferedReader(_DeadlineReader(sock, self.fp.detach(), deadline))
+
+
+def _connection(host: str, *, timeout: float, context: ssl.SSLContext, **kwargs: Any) -> http.client.HTTPSConnection:
+    """A connection for one request, all of it held to one deadline from now."""
+    connection = http.client.HTTPSConnection(host, timeout=timeout, context=context, **kwargs)
+    deadline = _Deadline(timeout)
+
+    def connect(address: Any, _timeout: Any, source: Any = None) -> socket.socket:
+        # As socket.create_connection, whose timeout is for each address it tries.
+        failure = OSError("the name has no address")
+        for family, kind, protocol, _, target in socket.getaddrinfo(address[0], address[1], type=socket.SOCK_STREAM):
+            sock = socket.socket(family, kind, protocol)
+            try:
+                if source:
+                    sock.bind(source)
+                sock.settimeout(deadline.remaining())
+                sock.connect(target)
+                sock.settimeout(deadline.remaining())
+                return sock
+            except OSError as exc:
+                sock.close()
+                failure = exc
+        raise failure
+
+    # The attribute http.client opens its socket with. The TLS handshake and the request that
+    # follow are bounded by the timeout the socket is left with.
+    connection._create_connection = connect  # type: ignore[attr-defined]
+    connection.response_class = functools.partial(_DeadlineResponse, deadline=deadline)  # type: ignore[assignment]
+    return connection
+
+
+class _DeadlineHandler(urllib.request.HTTPSHandler):
+    def __init__(self, context: ssl.SSLContext) -> None:
+        super().__init__(context=context)
+        self._connect = functools.partial(_connection, context=context)
+
+    def https_open(self, req: urllib.request.Request) -> http.client.HTTPResponse:
+        return self.do_open(self._connect, req)  # type: ignore[arg-type]
+
+
 def https_transport(timeout: float = 10.0, context: ssl.SSLContext | None = None) -> Transport:
     """A transport that makes real HTTPS requests with the standard library.
 
+    ``timeout`` is the seconds one file may take, from connecting to its last byte (a name
+    lookup is left to the system). Up to three files are read for one pricebook.
     Certificates are checked against the system trust store unless ``context`` says otherwise.
     Redirects are refused. At most 1 MiB and one byte is read, so an oversized file is noticed
-    without being downloaded.
+    without being downloaded. It connects wherever the name leads, private addresses included:
+    see :func:`check_origin`.
     """
-    opener = urllib.request.build_opener(_NoRedirect, urllib.request.HTTPSHandler(context=context or ssl.create_default_context()))
+    opener = urllib.request.build_opener(_NoRedirect, _DeadlineHandler(context or ssl.create_default_context()))
 
     def get(url: str) -> tuple[int, bytes]:
         if not url.startswith("https://"):
@@ -143,13 +230,17 @@ def https_transport(timeout: float = 10.0, context: ssl.SSLContext | None = None
         request = urllib.request.Request(url, headers={"Accept": "application/json, text/markdown;q=0.9, */*;q=0.1", "User-Agent": "pricebook-md"})
         try:
             with opener.open(request, timeout=timeout) as response:
-                return response.status, response.read(MAX_BYTES + 1)
+                data = response.read(MAX_BYTES + 1)
+                if response.length and len(data) <= MAX_BYTES:
+                    raise http.client.IncompleteRead(data, response.length)
+                return response.status, data
         except urllib.error.HTTPError as exc:
+            exc.close()
             return exc.code, b""
         except FetchError:
             raise
-        except (urllib.error.URLError, OSError, ValueError) as exc:
-            reason = getattr(exc, "reason", exc)
+        except (OSError, http.client.HTTPException, ValueError) as exc:
+            reason = printable(str(getattr(exc, "reason", exc)))[:200]
             raise FetchError(f"could not reach {url}: {reason}", "check the origin and your connection") from None
 
     return get
@@ -182,7 +273,12 @@ def directory_transport(origin: str, directory: str | Path) -> Transport:
 
 
 def check_origin(origin: Any) -> str:
-    """Return ``origin`` if it is a seller origin, or raise :class:`ToolError` saying what one looks like."""
+    """Return ``origin`` if it is a seller origin, or raise :class:`ToolError` saying what one looks like.
+
+    This is about its form only. ``https://localhost`` and private addresses are origins, and a
+    public name can lead to one. A service that fetches from origins strangers give it must
+    restrict where they may lead itself: see docs/security.md.
+    """
     try:
         _origin(origin)
     except _Fail:

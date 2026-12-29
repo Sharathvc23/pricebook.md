@@ -31,6 +31,20 @@ def test_keygen_refuses_to_overwrite_a_private_key(published, capsys):
     assert (published / "key.json").stat().st_mode & 0o077 == 0
 
 
+def test_keygen_refuses_to_overwrite_a_key_set(published, capsys):
+    """A key set can hold keys that quotes still depend on; one new key must not replace them."""
+    before = (published / "keys.json").read_bytes()
+    assert main(["keygen", "--private", str(published / "new.json"), "--public", str(published / "keys.json")]) == 2
+    assert "already exists" in capsys.readouterr().err
+    assert (published / "keys.json").read_bytes() == before
+    assert not (published / "new.json").exists()
+
+
+def test_keygen_leaves_no_key_set_without_its_private_key(published):
+    assert main(["keygen", "--private", str(published / "key.json"), "--public", str(published / "other.json")]) == 2
+    assert not (published / "other.json").exists()
+
+
 def test_keygen_writes_nothing_when_the_public_path_has_no_folder(tmp_path, capsys):
     assert main(["keygen", "--private", str(tmp_path / "key.json"), "--public", str(tmp_path / "missing" / "keys.json")]) == 2
     assert "no folder for --public" in capsys.readouterr().err

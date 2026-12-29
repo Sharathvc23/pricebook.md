@@ -26,12 +26,18 @@ For JavaScript, use a checkout until the package is on npm:
 
 `fetch_quote` and `fetchQuote` fetch the seller's key set, signed file and `PRICEBOOK.md`,
 verify them, and price the order. [Get a quote your agent can prove](buy.md) shows both. They
-are the only functions that touch the network, and they never follow a redirect.
+are the only functions that touch the network, and they never follow a redirect. They connect
+to whatever origin they are given, private addresses included:
+[restrict it](security.md#what-your-program-must-do) if strangers can choose it.
 
 | Python | JavaScript | Returns |
 |---|---|---|
-| `fetch_pricebook(origin, *, book=, known=None)` | `fetchPricebook(origin, { book, known })` | the verified price list, its digest and key id, and `known` to pass next time |
-| `fetch_quote(origin, lines, mode=, claims=, prior=, book=, known=)` | `fetchQuote(origin, lines, { mode, claims, prior, book, known })` | `ok`, the `request`, the `receipt`, its digest, and what was fetched |
+| `fetch_pricebook(origin, *, book=, known=None)` | `fetchPricebook(origin, { book, known, timeout })` | the verified price list, its digest and key id, and `known` to pass next time |
+| `fetch_quote(origin, lines, mode=, claims=, prior=, book=, known=)` | `fetchQuote(origin, lines, { mode, claims, prior, book, known, timeout })` | `ok`, the `request`, the `receipt`, its digest, and what was fetched |
+
+Each file must arrive whole within 10 seconds, or the call raises `FetchError`. To change that,
+pass `transport=https_transport(timeout=30)` in Python (from `pricebook.fetch`, in seconds) or
+`{ timeout: 30_000 }` in JavaScript (in milliseconds).
 
 A price list that is refused or cannot be fetched raises `PricebookError` or `FetchError`. An
 order that names an item or discount the price list does not have, or a quantity that is not a
