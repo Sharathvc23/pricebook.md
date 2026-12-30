@@ -56,7 +56,7 @@ seller                                             buyer / relying party
 | [`QUICKSTART.md`](QUICKSTART.md) | Publish, buy and check a receipt in ten minutes |
 | [`docs/`](docs/) | The documentation: guides, reference and concepts. Every example in it runs in CI, apart from install and deploy commands |
 | [`SPEC.md`](SPEC.md) | The specification |
-| [`vectors/`](vectors/) | 329 conformance vectors; 218 of them are things that must be refused |
+| [`vectors/`](vectors/) | 369 conformance vectors; 244 of them are things that must be refused |
 | [`conformance/`](conformance/) | Runs the vectors against your own implementation, in any language, through a small adapter |
 | [`python/`](python/) | Reference implementation and the `pricebook` command line tool |
 | [`js/`](js/) | A second implementation for Node.js that shares no code with the first |

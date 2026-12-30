@@ -17,7 +17,7 @@ This file is generated from `python/pricebook/reasons.py`. Edit that, then run
 
 The file is larger than 1,048,576 bytes. (A receipt is the exception: its limit is 2,097,152 bytes, because it can be larger than its pricebook.)
 
-**What to do.** Publish a smaller file. A pricebook has at most 1,024 items; split a larger catalog across sellers or origins.
+**What to do.** Publish a smaller file. A pricebook has at most 1,024 items; split a larger catalog across books, sellers or origins.
 
 ### `invalid_utf8`
 
