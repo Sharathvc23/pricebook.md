@@ -17,9 +17,14 @@ import pricebook "github.com/Sharathvc23/pricebook.md/go"
 ```
 
 ```sh
-go test ./...
+go test -race ./...
 go run ./cmd/vectors            # runs ../vectors, exits 1 on any failure
 ```
+
+Includes offline verification and evaluation (`Verify`, `Evaluate`, `ParsePin`, `Succeed`),
+signing and request building (`GenerateKeyPair`, `SignPricebook`, `BuildRequest`), relying-party
+and seller acceptance (`CheckReceipt`, `CheckPriorUsage`, `Archive`, `Acceptor`, `MemoryStore`),
+and standard `net/http` handlers (`StaticHandler`, `AcceptHandler`, `UsageHandler`, `SellerMux`).
 
 Go's `crypto/ed25519` checks the signature equation and the range of `S`. The rules of
 sections 5.2 and 5.3 that it does not enforce (small-order `R`, and public keys that are

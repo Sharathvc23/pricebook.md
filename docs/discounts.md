@@ -65,5 +65,6 @@ fingerprint is the claim's `proof_digest`, and checks that it proves the entitle
 
 ## Next
 
+- [Accept receipts in your backend](accept.md)
 - [Prices by band and prior usage](tiered-pricing.md)
 - [What a receipt proves](receipts.md)

@@ -131,6 +131,7 @@ printed. Exit status 2 means the command itself could not run, for example a mis
 
 ## Next
 
+- [Accept receipts in your backend](accept.md)
 - [What a receipt proves](receipts.md)
 - [Check receipts in CI](ci.md)
 - [Check a receipt in the playground](https://www.pricebook.md/playground/)

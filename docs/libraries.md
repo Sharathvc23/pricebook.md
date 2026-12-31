@@ -6,10 +6,11 @@ program; [Implementations and conformance](implementations.md) says how they are
 
 | | Python | JavaScript | Go |
 |---|---|---|---|
-| Needs | Python 3.11+, `cryptography` | Node.js 20+, nothing else | Go 1.24+, standard library |
+| Needs | Python 3.11+, `cryptography` | Node.js 20+, nothing else (`.d.ts` included) | Go 1.24+, standard library |
 | Source | [`python/`](../python/) | [`js/`](../js/) | [`go/`](../go/) |
 | Fetches from a seller | yes | yes | no: works on bytes you hold |
-| Signs price lists | yes, and the `pricebook` command | no | no |
+| Signs price lists | yes, and the `pricebook` command | yes | yes |
+| Checks & accepts receipts | yes (`check_receipt`, `SellerAcceptor`, WSGI) | yes (`checkReceipt`, `SellerAcceptor`, Web/Node HTTP) | yes (`CheckReceipt`, `Acceptor`, `net/http`) |
 
 ## Install
 
@@ -135,8 +136,9 @@ func main() {
 ## The functions
 
 Python names are shown; JavaScript uses the same names in camelCase (`verifyFile`,
-`buildRequest`). Go has `ParsePin`, `Verify`, `Parse`, `Evaluate`, `Canonical`, `Digest` and
-`Succeed` for the same steps; `go doc github.com/Sharathvc23/pricebook.md/go` lists them all.
+`buildRequest`, `checkReceipt`, `signPricebook`). Go has `ParsePin`, `Verify`, `Parse`,
+`BuildRequest`, `Evaluate`, `CheckPriorUsage`, `CheckReceipt`, `SignPricebook`, `Canonical`,
+`Digest`, `Succeed`, `Archive`, `Acceptor`, and `SellerMux`; `go doc github.com/Sharathvc23/pricebook.md/go` lists them all.
 
 | Function | What it does | Spec |
 |---|---|---|
@@ -146,9 +148,11 @@ Python names are shown; JavaScript uses the same names in camelCase (`verifyFile
 | `verify_file(file, keys, pin, origin, book)` | Verify a signed price list; returns the body or a reason | [6](../SPEC.md#6-verification) |
 | `build_request(pricebook, lines, ...)` | A quote request, with the time and a random nonce | [7](../SPEC.md#7-the-quote-request) |
 | `evaluate(pricebook, request)` | Price a request: pure, integer-only, no clock, no network | [8](../SPEC.md#8-evaluation) |
+| `check_receipt(file, keys, request, receipt, ...)` | Run all six relying-party steps against a receipt or `sha256:` digest | [9.3](../SPEC.md#93-relying-on-a-receipt) |
+| `check_prior_usage(...)` | The seller's check of a graduated line's prior usage | [9.6](../SPEC.md#96-prior-usage-usage-profile) |
+| `PricebookArchive`, `SellerAcceptor` | Seller backend acceptance: archive lookup, live `min_serial`, replay protection and serialized per-buyer usage | [9.6](../SPEC.md#96-prior-usage-usage-profile), [11](../SPEC.md#11-conformance) |
 | `check_succession(known, pricebook)` | Refuse an older price list than one already accepted | [10](../SPEC.md#10-replacing-a-pricebook) |
-| `check_prior_usage(...)` | The seller's check of a graduated line's prior usage (Python only) | [9.6](../SPEC.md#96-prior-usage-usage-profile) |
-| `sign_pricebook(body, seed)` | Sign a price list body (Python only) | [5.2](../SPEC.md#52-what-is-signed) |
+| `sign_pricebook(body, seed, ...)` | Sign a price list body with one to eight Ed25519 keys (Python, JS, Go) | [5.2](../SPEC.md#52-what-is-signed) |
 
 A function that refuses raises `PricebookError` (in Go, returns a `*Refusal`) whose `reason`
 is one of the [reason codes](REASONS.md). Two return their refusal instead: `verify_file`
@@ -156,5 +160,6 @@ returns `{"result": "failed", "reason": ...}`, and `evaluate` returns a rejected
 
 ## Next
 
+- [Accept receipts in your backend](accept.md)
 - [Command line](cli.md)
 - [Implementations and conformance](implementations.md)

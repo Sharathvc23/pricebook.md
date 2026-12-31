@@ -41,8 +41,9 @@ three files you publish. See [Publish a price list](https://www.pricebook.md/doc
 
 | Module | What |
 |---|---|
-| `pricebook` | `verify_file`, `evaluate`, `build_request`, `check_prior_usage`, `check_succession`, `parse_pin`, canonical JSON. Works on bytes you hold; opens no socket. |
-| `pricebook.fetch` | `fetch_pricebook` and `fetch_quote`: fetch from a seller's origin, verify, price. The only network code, and opt-in. |
+| `pricebook` | `verify_file`, `evaluate`, `build_request`, `check_receipt`, `check_prior_usage`, `check_succession`, `parse_pin`, `PricebookArchive`, `SellerAcceptor`, `MemoryReceiptStore`, canonical JSON. Works on bytes you hold; opens no socket. |
+| `pricebook.fetch` | `fetch_pricebook` and `fetch_quote`: fetch from a seller's origin, verify, price. The only outbound network code, and opt-in. |
+| `pricebook.http` | Zero-dependency WSGI and static-file helpers (`static_response`, `make_wsgi_app`) for serving pricebooks and accepting receipts. |
 | `pricebook.source` | `pricebook.toml`, the hand-written source that `pricebook build` compiles. A convenience, not part of the standard. |
 | `pricebook.reasons` | What each reason code means and what to do about it. |
 

@@ -19,6 +19,7 @@ serves. A page that stops working fails the build.
 ## Guides
 
 - [Host the files](hosting.md): serve the three files from any static host, with the headers browsers need.
+- [Accept receipts in your backend](accept.md): verify incoming quotes, stop replays, check entitlements and track prior usage in Python, JavaScript or Go.
 - [Change prices safely](change-prices.md): serials, validity windows, and refusing an old price list.
 - [Rotate your signing key](rotate-keys.md): add a new key, keep the old one long enough, remove it when a key leaks.
 - [Prices by band and prior usage](tiered-pricing.md): graduated and volume prices, and the usage profile, under which a buyer states its usage so far.

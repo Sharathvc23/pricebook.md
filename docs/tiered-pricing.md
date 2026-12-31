@@ -75,7 +75,7 @@ $ pricebook check usage --origin https://www.pricebook.md --prior tokens=900000
 ```
 
 A seller accepts one receipt at a time, each against the count that includes every receipt
-accepted before it. A buyer that quotes a second order before the first is accepted may find
+accepted before it ([Accept receipts in your backend](accept.md)). A buyer that quotes a second order before the first is accepted may find
 that one of them fails, so wait for each acceptance. The rules are in section 9.6 of the
 [specification](../SPEC.md#96-prior-usage-usage-profile).
 
