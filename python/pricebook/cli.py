@@ -18,12 +18,12 @@ import time
 from pathlib import Path
 from typing import Any
 
-from .canonical import MAX_RECEIPT_BYTES, canonicalize, digest, strict_parse
+from .canonical import canonicalize, digest, strict_parse
+from .check import CLOCK_ALLOWANCE_SECONDS, check_receipt
 from .errors import PricebookError, ToolError
 from .evaluate import evaluate
 from .keys import b64url_decode, b64url_encode, key_id, trusted_keys
 from .pin import parse_pin
-from .prior import check_prior_usage
 from .reasons import REASONS, closest, diagnose, explain, render_reasons_markdown
 from .render import format_amount, render_markdown, render_receipt
 from .schema import SPEC, _Fail, format_time, parse_time, validate_file, validate_pricebook, validate_request
@@ -31,7 +31,6 @@ from .verify import sign_pricebook, verify_file
 
 SOURCE = "pricebook.toml"
 PRIVATE_KEY = "pricebook.private.json"
-CLOCK_ALLOWANCE_SECONDS = 60
 
 
 # ---------------------------------------------------------------- helpers
@@ -519,89 +518,36 @@ def _check(args: argparse.Namespace) -> int:
             args.pin = str(folder / "PRICEBOOK.md")
     if not (args.request and args.receipt and args.keys):
         raise ToolError("check needs the pricebook, the request, the receipt and --keys", "or a folder written by pricebook quote --save")
-    body, result = _verified_body(args)
-    if body is None:
-        _print(result, args.pretty)
-        _refused(result["reason"])
+    pin = args.digest
+    if getattr(args, "pin", None):
+        pin = parse_pin(_read(args.pin))["digest"]
+    file_bytes = _read(args.file)
+    keys_bytes = _read(args.keys)
+    verified = verify_file(file_bytes, keys_bytes, pin, args.origin, args.book)
+    if verified["result"] != "verified":
+        _print({"result": "failed", "reason": verified["reason"]}, args.pretty)
+        _refused(verified["reason"])
         return 1
-    request = _load(args.request)
-    receipt = evaluate(body, request)
-    expected = canonicalize(receipt)
-    claimed = _read(args.receipt)
-    # Compared as bytes first, so a receipt need not be parsed at all (SPEC.md 9.3 step 3). One
-    # that is parsed is read with the receipt limit of section 9.4, not the 1 MiB of section 3.1.
-    recomputes = claimed.rstrip(b"\r\n") == expected
-    if not recomputes:
-        try:
-            recomputes = canonicalize(strict_parse(claimed, max_bytes=MAX_RECEIPT_BYTES)) == expected
-        except PricebookError:
-            recomputes = False
-    out: dict[str, Any] = {
-        "recomputes": recomputes,
-        "receipt_digest": digest(receipt),
-        "pricebook_digest": receipt["pricebook_digest"],
-        "request_digest": receipt["request_digest"],
-        "outcome": receipt["outcome"],
-        "reason": receipt["reason"],
-        "origin_checked": args.origin is not None,
-        "pin_checked": bool(args.pin or args.digest),
-    }
-    outstanding: list[dict[str, Any]] = []
-    live: bool | None = None
-    if receipt["outcome"] == "quoted":
-        out.update(
-            seller_origin=receipt["seller_origin"],
-            serial=receipt["serial"],
-            asset=receipt["asset"],
-            mode=receipt["mode"],
-            total=receipt["total"],
-            evaluated_at=receipt["evaluated_at"],
-            expires_at=receipt["expires_at"],
-        )
-        if not args.historical:
-            now = _time(args.now)
-            starts = parse_time(receipt["evaluated_at"])
-            ends = starts + body["quote_ttl_seconds"]  # not read back from expires_at, which can fall in year 9999
-            live = starts - CLOCK_ALLOWANCE_SECONDS <= now < ends
-            out["checked_at"] = format_time(now)
-        for claim in request.get("entitlements", []):
-            outstanding.append({"check": "entitlement_evidence", "entitlement": claim["id"], "proof_digest": claim["proof_digest"]})
-        # Every graduated line of a usage receipt, stated or not: leaving prior_quantity out
-        # states 0 (SPEC.md 9.6). Without the usage profile there is nothing to check.
-        recorded = _pairs(args.prior, "--prior")
-        if recorded:
-            out["prior_usage"] = check_prior_usage(body, request, receipt, recorded)
-        for asked, priced in zip(request["lines"], receipt["lines"]):
-            if "prior_quantity" in priced and priced["item"] not in recorded:
-                prior = priced["prior_quantity"]
-                outstanding.append({"check": "prior_usage", "item": priced["item"], "prior_quantity": prior, "stated": "prior_quantity" in asked})
-    elif args.prior:
-        raise ToolError("--prior checks the prices of a quoted receipt; this one was rejected")
-    out["live"] = live
-    out["outstanding"] = outstanding
-    wrong_prior = [entry for entry in out.get("prior_usage", []) if not entry["passes"]]
-    passes = recomputes and (args.historical or receipt["outcome"] != "quoted" or bool(live)) and not wrong_prior
-    result = "failed" if not passes else "incomplete" if outstanding else "holds"
-    out = {"result": result, **out}
-    if not recomputes:
-        out["failed_step"] = 3
-        out["problem"] = "the receipt is not what this pricebook and request produce"
-    elif live is False:
-        out["failed_step"] = 4
-        out["problem"] = "the quote is not live at the time checked: it has expired, or it is dated in the future"
-    elif wrong_prior:
-        out["failed_step"] = 6
-        entry = wrong_prior[0]
-        if "rejected" in entry:
-            out["problem"] = f"with the seller's figures for prior usage the order cannot be priced: {entry['rejected']} (SPEC.md 9.6)"
-        else:
-            out["problem"] = (
-                f"prior usage of {entry['item']}: the receipt states {entry['stated']}, the seller's figure is {entry['recorded']}, "
-                f"which prices the line at {entry['net_at_recorded']}, not {entry['net']} (SPEC.md 9.6)"
-            )
+    recorded = _pairs(args.prior, "--prior")
+    out = check_receipt(
+        file_bytes,
+        keys_bytes,
+        _read(args.request),
+        _read(args.receipt),
+        origin=args.origin,
+        book=args.book,
+        pin=pin,
+        now=_time(args.now) if not args.historical else None,
+        historical=args.historical,
+        clock_allowance=CLOCK_ALLOWANCE_SECONDS,
+        prior=recorded or None,
+    )
+    receipt = out.pop("receipt")
+    passes = out["result"] != "failed"
+    outstanding = out["outstanding"]
     _print(out, args.pretty)
     if passes and receipt["outcome"] == "quoted":
-        _note(f"{result}: {format_amount(receipt['total'], receipt['asset']['scale'])} {receipt['asset']['code']}, {receipt['mode']}")
+        _note(f"{out['result']}: {format_amount(receipt['total'], receipt['asset']['scale'])} {receipt['asset']['code']}, {receipt['mode']}")
     if passes and outstanding:
         _note(f"{len(outstanding)} thing(s) a recomputation cannot see are listed under outstanding; check them before relying on the quote")
     if not (args.pin or args.digest):
