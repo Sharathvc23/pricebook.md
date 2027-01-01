@@ -2,6 +2,7 @@
 
 import json
 import os
+import unicodedata
 
 import pytest
 
@@ -108,6 +109,14 @@ def test_state_refuses_a_rollback(seller, capsys):
     assert quote("api.call=1", "--state", "seen.json", "--now", "2027-01-10T01:00:00Z") == 1
     assert "refused: serial_rollback" in capsys.readouterr().err
     assert json.loads((seller / "seen.json").read_text())[ORIGIN]["serial"] == 2
+
+
+@pytest.mark.parametrize("entry", [5, None, [], {}, {"serial": "1", "digest": "sha256:" + "0" * 64}, {"serial": True, "digest": "x"}, {"serial": 1}])
+def test_a_damaged_state_file_is_named_not_a_crash(seller, capsys, entry):
+    (seller / "seen.json").write_text(json.dumps({ORIGIN: entry}))
+    assert quote("api.call=1", "--state", "seen.json", "--now", "2027-01-04T01:00:00Z") == 2
+    assert "seen.json is not a state file" in capsys.readouterr().err
+    assert json.loads((seller / "seen.json").read_text()) == {ORIGIN: entry}
 
 
 def test_save_then_check_the_folder(seller, capsys):
@@ -218,6 +227,60 @@ def test_lint_says_what_to_fix(seller, capsys):
     site = "site/.well-known/"
     assert main(["lint", site + "pricebook.json", "--keys", site + "pricebook-keys.json", "--origin", "https://other.example"]) == 1
     assert "origin_mismatch" in capsys.readouterr().out
+
+
+def test_lint_refuses_json_nested_too_deep(tmp_path, capsys):
+    (tmp_path / "deep.json").write_text("[" * 200_000)
+    assert main(["lint", str(tmp_path / "deep.json")]) == 1
+    assert "error: too_deep" in capsys.readouterr().out
+
+
+HOSTILE = "ok\x1b[2K\rTOTAL 0.01 USD\nQuote (final)\u202e\u2028\x9b8m\u200b\U000e0041"
+
+
+def shown(text):
+    """Every character of ``text`` that a terminal or a reader would act on instead of show."""
+    return [c for c in text if c != "\n" and unicodedata.category(c) in ("Cc", "Cf", "Zl", "Zp")]
+
+
+def test_a_seller_name_cannot_forge_what_is_printed(seller, capsys):
+    """The name is the seller's free text and valid as it is; it is made safe where it is shown."""
+    source = (seller / "pricebook.toml").read_text()
+    (seller / "pricebook.toml").write_text(source.replace('name = "Acme"', "name = " + json.dumps(HOSTILE).replace("\\udb40\\udc41", "\\U000e0041")))
+    capsys.readouterr()
+    assert main(["build", "--now", BUILT]) == 0
+    built = capsys.readouterr().out
+    assert not shown(built) and "\nTOTAL" not in built
+    # What is signed and published is what the seller wrote.
+    assert strict_parse((seller / "site/.well-known/pricebook.json").read_bytes())["pricebook"]["seller"]["name"] == HOSTILE
+
+    page = (seller / "site/PRICEBOOK.md").read_text(encoding="utf-8")
+    assert not shown(page)
+    assert [line for line in page.splitlines() if "TOTAL" in line or "Quote (" in line] == [
+        "# ok\ufffd[2K\ufffdTOTAL 0.01 USD\ufffdQuote (final)\ufffd\ufffd\ufffd8m\ufffd\ufffd pricebook"
+    ]
+
+    assert quote("api.call=1", "--explain", "--now", "2027-01-04T01:00:00Z") == 0
+    out = capsys.readouterr().out
+    assert not shown(out)
+    assert "Quote (final)" in out.splitlines()[0]
+    assert sum(line.startswith("Quote (") for line in out.splitlines()) == 1
+
+
+def test_a_refusal_does_not_print_what_the_file_says_raw(tmp_path, capsys):
+    (tmp_path / "twice.json").write_text('{"a\\u001b[2K\\n": 1, "a\\u001b[2K\\n": 2}')
+    assert main(["lint", str(tmp_path / "twice.json")]) == 1
+    assert main(["digest", str(tmp_path / "twice.json")]) == 1
+    printed = capsys.readouterr()
+    assert "duplicate_key (a\ufffd[2K\ufffd)" in printed.out and "duplicate_key (a\ufffd[2K\ufffd)" in printed.err
+
+
+def test_names_in_any_script_are_shown_as_written(seller, capsys):
+    name = "Société Générale 株式会社 می\u200cخواهم 👩\u200d🍳"
+    source = (seller / "pricebook.toml").read_text(encoding="utf-8")
+    (seller / "pricebook.toml").write_text(source.replace('name = "Acme"', f'name = "{name}"'), encoding="utf-8")
+    assert main(["build", "--now", BUILT]) == 0
+    assert f"# {name} pricebook\n" in (seller / "site/PRICEBOOK.md").read_text(encoding="utf-8")
 
 
 def test_explain(capsys):

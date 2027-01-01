@@ -6,10 +6,25 @@ the pin only points at the signed JSON. Generate this file; do not edit prices i
 
 from __future__ import annotations
 
+import unicodedata
 from typing import Any
 
 from .canonical import digest
 from .schema import SPEC, validate_pricebook
+
+
+def printable(text: str) -> str:
+    """``text`` on one line, with every character that would be acted on instead of shown replaced.
+
+    A seller's name is free text (SPEC.md 4), signed as the seller wrote it. Printed raw, a line
+    break in it starts a line of its own, an escape sequence rewrites the terminal, and a
+    bidirectional control reorders what surrounds it. Control and format characters and line
+    separators become U+FFFD. The two joiners stay, since ordinary words and emoji need them.
+    """
+    return "".join(
+        "\ufffd" if unicodedata.category(char) in ("Cc", "Cf", "Cs", "Zl", "Zp") and char not in "\u200c\u200d" else char
+        for char in text
+    )
 
 
 def format_amount(amount: str, scale: int) -> str:
@@ -57,7 +72,7 @@ def render_markdown(body: dict[str, Any], url: str) -> str:
     """Return the text of a PRICEBOOK.md that pins ``body`` as published at ``url``."""
     validate_pricebook(body)
     asset = body["asset"]
-    seller = body["seller"].get("name", body["seller"]["origin"])
+    seller = printable(body["seller"].get("name", body["seller"]["origin"]))
     out = [
         "---",
         f'pricebook_spec: "{SPEC}"',
@@ -137,7 +152,7 @@ def render_receipt(body: dict[str, Any], receipt: dict[str, Any]) -> str:
     def money(amount: str | int) -> str:
         return format_amount(str(amount), scale)
 
-    seller = body["seller"].get("name", body["seller"]["origin"])
+    seller = printable(body["seller"].get("name", body["seller"]["origin"]))
     out = [f"{seller} ({body['seller']['origin']}), pricebook serial {body['serial']}, prices in {code}"]
     if receipt["outcome"] != "quoted":
         out.append(f"Refused: {receipt['reason']}")

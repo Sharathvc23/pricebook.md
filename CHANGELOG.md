@@ -3,6 +3,35 @@
 Each version of the format is a `spec` string. Implementations refuse a version they do not
 know, so a new version is never half understood. Drafts before 1.0 may break compatibility.
 
+## Unreleased
+
+Fixes to the Python and JavaScript packages. The format does not change: no schema, signed byte,
+reason code or vector does, and every price list that was valid still is. The Go package has none
+of the code concerned.
+
+- **A slow or broken server is a `FetchError`, in bounded time.** The Python `timeout` was the wait
+  for the next byte, so a server sending one byte at a time could hold a buyer without end, and
+  JavaScript set no limit of its own. Now each file has 10 seconds to arrive whole, from connecting to its
+  last byte: `https_transport(timeout=)` in Python, and a new `timeout` option, in milliseconds, of
+  `fetchPricebook` and `fetchQuote`. If you fetch over a link slower than that, raise it. A
+  JavaScript `fetch` you pass in is now given a `signal`. An answer that is not HTTP, or is cut
+  short, was an `http.client` exception, a `TypeError`, or a refusal of the part that arrived; it
+  is a `FetchError` too.
+- **A seller's name cannot forge what is printed.** `quote --explain`, `build`, `render_receipt`
+  and the rendered `PRICEBOOK.md` wrote the name as it was signed, so a line break or a terminal
+  escape in it could add a false total or hide the real one. Control and format characters and
+  line separators in it are now shown as U+FFFD, the replacement character, as they are in the
+  details of a refusal. This is a change to rendering only: the schema still accepts such a name,
+  its signature and digest verify as before, and the libraries return it unchanged.
+- **`pricebook keygen` refuses a `--public` file that exists.** It replaced it, which in a published
+  key set removed the keys current quotes depend on. Nothing is written when it refuses. To
+  add a key to a published set, use `pricebook build`.
+- `pricebook lint` reports deeply nested JSON as `too_deep`, a time in `pricebook.toml` that falls
+  outside the years 1 to 9999 in UTC is a source error, and a damaged `--state` entry is named.
+  Each was a traceback, except a `null` state entry, which was taken for a first visit.
+- The documentation says that private and loopback addresses are not blocked, and what a program
+  that lets strangers choose the origin must do.
+
 ## pricebook.md/0.2 (draft)
 
 Five changes from review of 0.1. A 0.1 pricebook is refused as `unsupported_spec`.

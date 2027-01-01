@@ -334,6 +334,7 @@ export function fetchPricebook(
     book?: string;
     known?: { serial: number; digest: string } | null;
     usePin?: boolean;
+    timeout?: number;
     fetch?: (url: string, init?: RequestInit) => Promise<Response>;
   },
 ): Promise<{
@@ -361,6 +362,7 @@ export function fetchQuote(
     book?: string;
     known?: { serial: number; digest: string } | null;
     usePin?: boolean;
+    timeout?: number;
     fetch?: (url: string, init?: RequestInit) => Promise<Response>;
   },
 ): Promise<{

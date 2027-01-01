@@ -150,6 +150,62 @@ test('a file over the size limit is refused without being read to the end', asyn
   assert.ok(pulled < 2 * 1_048_576 + 65536 * 4);
 });
 
+test('a connection lost in the middle of a file is a fetch error', async () => {
+  const cut = async () => new Response(new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array(3));
+      setTimeout(() => controller.error(new TypeError('terminated')), 5);
+    },
+  }), { status: 200 });
+  await assert.rejects(fetchPricebook(ORIGIN, { fetch: cut }), (error) => error instanceof FetchError && /terminated/.test(error.message));
+  const buffered = async () => ({ status: 200, body: null, arrayBuffer: async () => { throw new TypeError('terminated'); } });
+  await assert.rejects(fetchPricebook(ORIGIN, { fetch: buffered }), FetchError);
+});
+
+/** Settles as `promise` does, or with 'still waiting' after two seconds. */
+const within = (promise) => {
+  let timer;
+  const waiting = new Promise((resolve) => { timer = setTimeout(resolve, 2000, 'still waiting'); });
+  return Promise.race([promise.then(() => 'fetched', (error) => error), waiting]).finally(() => clearTimeout(timer));
+};
+
+test('timeout is for the whole file, not for each byte', async () => {
+  let aborted = 0;
+  let pulled = 0;
+  const drip = async (_url, { signal }) => {
+    signal.addEventListener('abort', () => { aborted += 1; });
+    return new Response(new ReadableStream({
+      async pull(controller) {
+        await new Promise((resolve) => { setTimeout(resolve, 10); });
+        pulled += 1;
+        controller.enqueue(new Uint8Array(1));
+      },
+    }), { status: 200 });
+  };
+  const silent = () => new Promise(() => {}); // a fetch that never answers and ignores its signal
+  const stalled = async () => new Response(new ReadableStream({}), { status: 200 });
+  for (const fetch of [drip, silent, stalled]) {
+    const error = await within(fetchQuote(ORIGIN, { 'attest.call': 1 }, { fetch, timeout: 100 }));
+    assert.ok(error instanceof FetchError && /100 ms/.test(error.message), String(error));
+  }
+  assert.equal(aborted, 1);
+  const seen = pulled;
+  await new Promise((resolve) => { setTimeout(resolve, 100); });
+  assert.ok(pulled <= seen + 1, 'the body is not read after the timeout');
+});
+
+test('a timeout is a number of milliseconds setTimeout can wait', async () => {
+  for (const timeout of [0, -1, NaN, Infinity, 2 ** 31, '100', null]) {
+    await assert.rejects(fetchPricebook(ORIGIN, { fetch: fakeFetch(), timeout }), ToolError, String(timeout));
+  }
+  assert.equal((await fetchPricebook(ORIGIN, { fetch: fakeFetch(), timeout: 5000 })).pinned, true);
+});
+
+test('an origin is checked for its form, not for where it leads', () => {
+  // Refusing private addresses is the caller's job (docs/security.md).
+  for (const origin of ['https://localhost', 'https://127.0.0.1', 'https://10.0.0.1:8443']) assert.equal(checkOrigin(origin), origin);
+});
+
 test('an origin with a slip in it is refused with the fix', () => {
   assert.throws(() => checkOrigin('https://Acme.example/'), (error) => error.hint.includes('https://acme.example'));
   assert.throws(() => checkOrigin('http://acme.example'), ToolError);

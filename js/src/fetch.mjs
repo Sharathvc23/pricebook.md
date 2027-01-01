@@ -42,9 +42,14 @@ export class FetchError extends ToolError {
   }
 }
 
-async function readCapped(response) {
+/** The longest a file may take, in milliseconds, unless the caller says otherwise. */
+const DEFAULT_TIMEOUT = 10_000;
+
+async function readCapped(response, signal) {
   if (response.body && typeof response.body.getReader === 'function') {
     const reader = response.body.getReader();
+    // A cancelled reader ends, so a body that ignores the signal is not read past the timeout.
+    signal.addEventListener('abort', () => { reader.cancel().catch(() => {}); }, { once: true });
     const chunks = [];
     let size = 0;
     for (;;) {
@@ -68,10 +73,25 @@ async function readCapped(response) {
   return new Uint8Array(await response.arrayBuffer());
 }
 
-async function get(fetchImpl, url, { optional = false } = {}) {
+/** One file within `timeout` milliseconds, from connecting to its last byte. */
+async function get(fetchImpl, url, { optional = false, timeout }) {
+  const controller = new AbortController();
+  let timer;
+  const late = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new FetchError(`could not fetch ${url}: no complete answer in ${timeout} ms`, 'check the origin and your connection, or give a longer timeout')), timeout);
+  });
+  try {
+    return await Promise.race([read(fetchImpl, url, optional, controller.signal), late]);
+  } finally {
+    clearTimeout(timer);
+    controller.abort();
+  }
+}
+
+async function read(fetchImpl, url, optional, signal) {
   let response;
   try {
-    response = await fetchImpl(url, { redirect: 'error', headers: { accept: 'application/json, text/markdown;q=0.9, */*;q=0.1' } });
+    response = await fetchImpl(url, { redirect: 'error', signal, headers: { accept: 'application/json, text/markdown;q=0.9, */*;q=0.1' } });
   } catch (error) {
     throw new FetchError(`could not fetch ${url}: ${error?.cause?.message ?? error.message}`, 'redirects are refused; check the origin and your connection');
   }
@@ -82,12 +102,23 @@ async function get(fetchImpl, url, { optional = false } = {}) {
   if (response.status !== 200) {
     throw new FetchError(`${url} answered ${response.status}`, response.status === 404 ? 'the seller does not publish a pricebook at this origin' : '');
   }
-  const bytes = await readCapped(response);
+  let bytes;
+  try {
+    bytes = await readCapped(response, signal);
+  } catch (error) {
+    throw new FetchError(`could not fetch ${url}: ${error?.cause?.message ?? error.message}`, 'the connection was lost before the end of the file');
+  }
   if (bytes.length > MAX_BYTES) throw new PricebookError('too_large', url);
   return bytes;
 }
 
-/** Throw ToolError unless `origin` is a seller origin, suggesting the fix for the usual slips. */
+/**
+ * Throw ToolError unless `origin` is a seller origin, suggesting the fix for the usual slips.
+ *
+ * This is about its form only. https://localhost and private addresses are origins, and a public
+ * name can lead to one. A service that fetches from origins strangers give it must restrict where
+ * they may lead itself: see docs/security.md.
+ */
 export function checkOrigin(origin) {
   if (isOrigin(origin)) return origin;
   let hint = 'an origin is https:// and a lower-case host name, with no path: https://seller.example';
@@ -105,17 +136,22 @@ export function checkOrigin(origin) {
  * `book` names one of the origin's books (SPEC.md 4.8); the default, 'default', is served at
  * /.well-known/pricebook.json. `known` is the `known` value an earlier call returned for this
  * origin and book; pass it back to refuse
- * a pricebook older than one already accepted. Throws PricebookError (with a reason code) when
+ * a pricebook older than one already accepted. `timeout` is the milliseconds each file may take,
+ * from connecting to its last byte (default 10000); up to three files are read. A `fetch` you
+ * pass in is given a `signal` that aborts then. Throws PricebookError (with a reason code) when
  * the pricebook is refused, FetchError when it could not be fetched.
  */
-export async function fetchPricebook(origin, { book = DEFAULT_BOOK, known = null, usePin = true, fetch: fetchImpl = globalThis.fetch } = {}) {
+export async function fetchPricebook(origin, { book = DEFAULT_BOOK, known = null, usePin = true, timeout = DEFAULT_TIMEOUT, fetch: fetchImpl = globalThis.fetch } = {}) {
   checkOrigin(origin);
+  if (typeof timeout !== 'number' || !(timeout > 0 && timeout < 2 ** 31)) {
+    throw new ToolError(`\`${timeout}\` is not a timeout`, 'give a number of milliseconds, less than 2^31');
+  }
   const path = bookPath(book);
-  const keys = await get(fetchImpl, origin + KEYS_PATH);
-  const file = await get(fetchImpl, origin + path);
+  const keys = await get(fetchImpl, origin + KEYS_PATH, { timeout });
+  const file = await get(fetchImpl, origin + path, { timeout });
   let pinned = null;
   if (usePin && book === DEFAULT_BOOK) {
-    const page = await get(fetchImpl, origin + PIN_PATH, { optional: true });
+    const page = await get(fetchImpl, origin + PIN_PATH, { optional: true, timeout });
     if (page !== null) pinned = parsePin(page).digest;
   }
   const result = verifyFile(file, keys, pinned, origin, book);
@@ -140,8 +176,8 @@ export async function fetchPricebook(origin, { book = DEFAULT_BOOK, known = null
  * {fetched, request, receipt, ok, reason, total, receiptDigest}. A refusal to price is not an
  * exception: it is a receipt whose outcome is 'rejected', and `ok` is false.
  */
-export async function fetchQuote(origin, lines, { book = DEFAULT_BOOK, known = null, usePin = true, fetch: fetchImpl = globalThis.fetch, ...requestOptions } = {}) {
-  const fetched = await fetchPricebook(origin, { book, known, usePin, fetch: fetchImpl });
+export async function fetchQuote(origin, lines, { book = DEFAULT_BOOK, known = null, usePin = true, timeout, fetch: fetchImpl = globalThis.fetch, ...requestOptions } = {}) {
+  const fetched = await fetchPricebook(origin, { book, known, usePin, timeout, fetch: fetchImpl });
   const request = buildRequest(fetched.pricebook, lines, requestOptions);
   const receipt = evaluate(fetched.pricebook, request);
   return {
