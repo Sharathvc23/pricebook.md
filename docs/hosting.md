@@ -113,5 +113,6 @@ a browser can read the files.
 
 ## Next
 
+- [Accept receipts in your backend](accept.md)
 - [Change prices safely](change-prices.md)
 - [Rotate your signing key](rotate-keys.md)

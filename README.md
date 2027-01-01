@@ -63,6 +63,7 @@ seller                                             buyer / relying party
 | [`go/`](go/) | A third, independent implementation, written from `SPEC.md` |
 | [`examples/acme/`](examples/acme/) | A complete worked example with a real signature |
 | [`examples/sample-seller/`](examples/sample-seller/) | The live sample seller at `https://www.pricebook.md` |
+| [`examples/seller-server/`](examples/seller-server/) | A minimal seller server serving static files, accepting receipts, and reporting prior usage |
 | [`docs/REASONS.md`](docs/REASONS.md) | Every reason code, what it means and what to do |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version |
 | [`schemas/`](schemas/) | JSON Schemas (informative) |

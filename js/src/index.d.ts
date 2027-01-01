@@ -422,3 +422,24 @@ export class SellerAcceptor {
     options?: AcceptOptions,
   ): Promise<AcceptanceResult>;
 }
+
+export const MAX_ACCEPT_BODY_BYTES: number;
+
+export interface HttpHandlerOptions {
+  acceptPath?: string;
+  usagePath?: string;
+  getBuyerId?: ((request: Request) => string | null | Promise<string | null>) | null;
+  allowUnauthenticatedBuyer?: boolean;
+  corsOrigin?: string | null;
+  verifyEntitlement?: AsyncEntitlementVerifier | null;
+  now?: number | string | (() => number | string) | null;
+}
+
+export function createStaticHandler(siteDir: string): (request: Request) => Promise<Response | null>;
+export function createAcceptHandler(acceptor: SellerAcceptor, options?: HttpHandlerOptions): (request: Request) => Promise<Response>;
+export function createUsageHandler(acceptor: SellerAcceptor, options?: HttpHandlerOptions): (request: Request) => Promise<Response>;
+export function createSellerHandler(siteDir: string, acceptor: SellerAcceptor, options?: HttpHandlerOptions): (request: Request) => Promise<Response>;
+export function createNodeHandler(
+  webHandler: (request: Request) => Promise<Response>,
+  options?: { maxBodyBytes?: number },
+): (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) => Promise<void>;
